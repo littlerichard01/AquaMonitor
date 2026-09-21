@@ -144,3 +144,6 @@ pnpm-lock.yaml
 *.pem
 signing.properties
 secrets.properties
+
+# Compilação local alternativa
+**/bin/
