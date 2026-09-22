@@ -1,5 +1,6 @@
 package com.example.backend.service
 
+import com.example.backend.config.CriptografiaUtil
 import com.example.backend.dto.UsuarioCadastroRequest
 import com.example.backend.dto.UsuarioLoginRequest
 import com.example.backend.dto.UsuarioResponse
@@ -10,7 +11,8 @@ import org.springframework.transaction.annotation.Transactional
 
 @Service
 class UsuarioService(
-    private val usuarioRepository: UsuarioRepository
+    private val usuarioRepository: UsuarioRepository,
+    private val criptografiaUtil: CriptografiaUtil
 ) {
 
     @Transactional
@@ -22,11 +24,13 @@ class UsuarioService(
             throw RuntimeException("Este e-mail já está cadastrado no sistema.")
         }
 
+        val senhaCriptografada = criptografiaUtil.criptografar(request.senha)
+
         //Transformar o DTO na Entidade
         val novoUsuario = Usuario(
             nome = request.nome.trim(),
             email = emailTratado,
-            senha = request.senha // TODO: Criptografar no futuro!
+            senha = senhaCriptografada
         )
 
         val usuarioSalvo = usuarioRepository.save(novoUsuario)
@@ -42,7 +46,7 @@ class UsuarioService(
             ?: throw RuntimeException("E-mail ou senha incorretos.")
 
         //Verificar a senha
-        if (usuario.senha != request.senha) {
+        if (!criptografiaUtil.verificar(request.senha, usuario.senha)) {
             throw RuntimeException("E-mail ou senha incorretos.")
         }
 
