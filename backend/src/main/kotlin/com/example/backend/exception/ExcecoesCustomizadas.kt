@@ -7,3 +7,11 @@ class RegraNaoEncontradoException(
 class ErroValidacaoException(
     mensagem: String
 ) : RuntimeException(mensagem)
+
+class EmailJaCadastradoException(
+    mensagem: String
+) : RuntimeException(mensagem)
+
+class CredenciaisIncorretasException(
+    mensagem: String
+) : RuntimeException(mensagem)

@@ -40,6 +40,18 @@ class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(dto)
     }
 
+    @ExceptionHandler(EmailJaCadastradoException::class)
+    fun tratarEmailDuplicado(ex: EmailJaCadastradoException): ResponseEntity<ErroDTO> {
+        val dto = ErroDTO(mensagem = ex.message ?: "Este e-mail já está cadastrado.", codigoHttp = 400)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(dto)
+    }
+
+    @ExceptionHandler(CredenciaisIncorretasException::class)
+    fun tratarCredenciaisIncorretas(ex: CredenciaisIncorretasException): ResponseEntity<ErroDTO> {
+        val dto = ErroDTO(mensagem = ex.message ?: "E-mail ou senha incorretos.", codigoHttp = 401)
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(dto)
+    }
+
     @ExceptionHandler(Exception::class)
     fun tratarGenerico(ex: Exception): ResponseEntity<ErroDTO> {
         val dto = ErroDTO(mensagem = "Erro interno no servidor: ${ex.message}", codigoHttp = 500)

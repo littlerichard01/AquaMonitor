@@ -4,6 +4,7 @@ import com.example.backend.dto.UsuarioCadastroRequest
 import com.example.backend.dto.UsuarioLoginRequest
 import com.example.backend.dto.UsuarioResponse
 import com.example.backend.service.UsuarioService
+import com.example.backend.dto.LoginResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
@@ -44,7 +45,7 @@ class AuthController(
             ApiResponse(responseCode = "401", description = "E-mail ou senha incorretos")
         ]
     )
-    fun login(@Valid @RequestBody request: UsuarioLoginRequest): String {
+    fun login(@Valid @RequestBody request: UsuarioLoginRequest): LoginResponse { 
         return usuarioService.login(request)
     }
 }

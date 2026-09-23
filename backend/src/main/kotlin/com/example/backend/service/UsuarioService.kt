@@ -6,13 +6,18 @@ import com.example.backend.dto.UsuarioLoginRequest
 import com.example.backend.dto.UsuarioResponse
 import com.example.backend.entity.Usuario
 import com.example.backend.repository.UsuarioRepository
+import com.example.backend.config.TokenUtil
+import com.example.backend.dto.LoginResponse
+import com.example.backend.exception.CredenciaisIncorretasException
+import com.example.backend.exception.EmailJaCadastradoException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class UsuarioService(
     private val usuarioRepository: UsuarioRepository,
-    private val criptografiaUtil: CriptografiaUtil
+    private val criptografiaUtil: CriptografiaUtil,
+    private val tokenUtil: TokenUtil
 ) {
 
     @Transactional
@@ -21,7 +26,7 @@ class UsuarioService(
 
         //Validar se o e-mail já está em uso
         if (usuarioRepository.existsByEmail(emailTratado)) {
-            throw RuntimeException("Este e-mail já está cadastrado no sistema.")
+            throw EmailJaCadastradoException("Este e-mail já está cadastrado no sistema.")
         }
 
         val senhaCriptografada = criptografiaUtil.criptografar(request.senha)
@@ -38,18 +43,19 @@ class UsuarioService(
         return UsuarioResponse.de(usuarioSalvo)
     }
 
-    fun login(request: UsuarioLoginRequest): String {
+    fun login(request: UsuarioLoginRequest): LoginResponse {
         val emailTratado = request.email.trim().lowercase()
 
         //Buscar o usuário pelo e-mail
         val usuario = usuarioRepository.findByEmail(emailTratado)
-            ?: throw RuntimeException("E-mail ou senha incorretos.")
+            ?: throw CredenciaisIncorretasException("E-mail ou senha incorretos.")
 
         //Verificar a senha
         if (!criptografiaUtil.verificar(request.senha, usuario.senha)) {
-            throw RuntimeException("E-mail ou senha incorretos.")
+            throw CredenciaisIncorretasException("E-mail ou senha incorretos.")
         }
 
-        return "Login realizado com sucesso! Bem-vindo, ${usuario.nome}."
+        val token = tokenUtil.gerarToken(usuario.email)
+        return LoginResponse(token = token)
     }
 }

@@ -24,3 +24,12 @@ data class UsuarioResponse(
         }
     }
 }
+
+@Schema(description = "Resposta contendo o token de acesso após o login")
+data class LoginResponse(
+    @Schema(description = "Token JWT de acesso", example = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
+    val token: String,
+
+    @Schema(description = "Tipo do token (padrão de mercado)", example = "Bearer")
+    val tipo: String = "Bearer"
+)
