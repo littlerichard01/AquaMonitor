@@ -102,27 +102,22 @@ private val DarkColorScheme = darkColorScheme(
 //   content -> conteudo composable a ser renderizado com o tema aplicado.
 @Composable
 fun AppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    // Escolhe qual colorScheme usar baseado no tema.
     val colorScheme = when {
-        // Se um dia quiser adicionar dynamic color, basta implementar
-        // uma funcao actual para Android usando createDynamicLightColorScheme.
         dynamicColor && darkTheme -> DarkColorScheme
         dynamicColor && !darkTheme -> LightColorScheme
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
 
-    // Aplica o tema Material3 e passa tipografia + shapes customizados.
     MaterialTheme(
         colorScheme = colorScheme,
         typography = AppTypography,
         shapes = AppShapes,
         content = {
-            // Garante que composables sem cor especifica herdem onSurface.
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                 content()
             }

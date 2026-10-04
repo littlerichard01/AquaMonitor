@@ -8,16 +8,13 @@ sealed class RotaApp {
     // Tela de Login (sem argumentos).
     data object Login : RotaApp()
 
+    // Tela de Registo / Cadastro (sem argumentos).
+    data object Cadastro : RotaApp()
+
     // Tela principal apos o login, recebe o nome do usuario como argumento.
     data class Home(val nomeUsuario: String = VALOR_PADRAO_NOME_USUARIO) : RotaApp()
 
-    // --- Como adicionar uma nova tela no futuro ---
-    // Basta criar uma nova subclasse aqui. Exemplos:
-    //   data object Perfil : RotaApp()
-    //   data class DetalhePedido(val idPedido: String) : RotaApp()
-
     companion object {
-        // Valor padrao para Home quando o nome do usuario nao eh informado.
         const val VALOR_PADRAO_NOME_USUARIO = "Usuario"
     }
 }

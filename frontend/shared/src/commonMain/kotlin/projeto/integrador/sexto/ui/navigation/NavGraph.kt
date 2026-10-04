@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import projeto.integrador.sexto.ui.screens.cadastro.RegistrationScreen
 import projeto.integrador.sexto.ui.screens.home.HomeScreen
 import projeto.integrador.sexto.ui.screens.home.lembrarHomeViewModel
 import projeto.integrador.sexto.ui.screens.login.LoginScreen
@@ -75,8 +76,26 @@ fun AppNavHost(navController: AppNavController) {
             val viewModel = lembrarLoginViewModel()
             LoginScreen(
                 viewModel = viewModel,
-                aoLogarComSucesso = { nomeUsuario ->
+                aoLogarComSucesso = { nomeUsuario: String ->
                     // Login com sucesso: limpa a pilha e vai para a Home.
+                    navController.navegarELimpar(RotaApp.Home(nomeUsuario))
+                },
+                aoNavegarParaCadastro = {
+                    // Clicou em Cadastre-se: empilha a tela de cadastro por cima
+                    navController.navegarPara(RotaApp.Cadastro)
+                }
+            )
+        }
+
+        // ----- Tela de Registro / Cadastro -----
+        is RotaApp.Cadastro -> {
+            RegistrationScreen(
+                aoVoltarParaLogin = {
+                    // Clicou em "Faça seu login": desempilha e volta ao Login
+                    navController.voltar()
+                },
+                aoRegistrarComSucesso = { nomeUsuario: String ->
+                    // Cadastro concluido com sucesso: limpa a pilha e entra direto na Home
                     navController.navegarELimpar(RotaApp.Home(nomeUsuario))
                 }
             )
@@ -93,24 +112,5 @@ fun AppNavHost(navController: AppNavController) {
                 }
             )
         }
-
-        // ---- NOVAS TELAS: adicionar abaixo seguindo o mesmo padrao ----
-        //
-        // Exemplo:
-        // is RotaApp.Perfil -> {
-        //     val vm = lembrarPerfilViewModel()
-        //     PerfilScreen(
-        //         viewModel = vm,
-        //         aoVoltar = { navController.voltar() }
-        //     )
-        // }
-        //
-        // is RotaApp.DetalhePedido -> {
-        //     val vm = lembrarDetalhePedidoViewModel(rota.idPedido)
-        //     DetalhePedidoScreen(
-        //         viewModel = vm,
-        //         aoVoltar = { navController.voltar() }
-        //     )
-        // }
     }
 }
