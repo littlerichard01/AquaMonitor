@@ -63,7 +63,7 @@ class SwaggerConfig {
                     .contact(
                         Contact()
                             .name("Projeto Integrador 6º Semestre")
-                            .url("https://github.com/")
+                            .url("https://github.com/littlerichard01/AquaMonitor")
                     )
                     .license(
                         License()

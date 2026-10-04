@@ -24,15 +24,6 @@ class LojaService(
     private val tokenUtil: TokenUtil
 ) {
 
-    fun listarTodos(): List<LojaResponse> {
-        return lojaRepository.findAll().map(LojaResponse::de)
-    }
-
-    fun buscarPorId(id: Long): LojaResponse {
-        val entidade = buscarEntidadeOuFalhar(id)
-        return LojaResponse.de(entidade)
-    }
-
     fun buscarPerfilAutenticado(): LojaResponse {
         return LojaResponse.de(buscarLojaAutenticada())
     }

@@ -25,20 +25,6 @@ class LojaController(
     private val service: LojaService
 ) {
 
-    @GetMapping
-    @Operation(
-        summary = "Lista todas as lojas",
-        description = "Retorna todas as lojas cadastradas no banco de dados."
-    )
-    @ApiResponses(
-        value = [
-            ApiResponse(responseCode = "200", description = "Lista retornada com sucesso", useReturnTypeSchema = true)
-        ]
-    )
-    fun listar(): ResponseEntity<List<LojaResponse>> {
-        return ResponseEntity.ok(service.listarTodos())
-    }
-
     @GetMapping("/perfil")
     @Operation(
         summary = "Retorna os dados da loja autenticada",
@@ -55,26 +41,6 @@ class LojaController(
     )
     fun buscarPerfil(): ResponseEntity<LojaResponse> {
         return ResponseEntity.ok(service.buscarPerfilAutenticado())
-    }
-
-    @GetMapping("/{id}")
-    @Operation(
-        summary = "Busca uma loja por ID",
-        description = "Retorna os dados de uma unica loja pelo seu identificador."
-    )
-    @ApiResponses(
-        value = [
-            ApiResponse(responseCode = "200", description = "Loja encontrada"),
-            ApiResponse(
-                responseCode = "404", description = "Loja nao encontrada",
-                content = [Content(schema = Schema(implementation = Any::class))]
-            )
-        ]
-    )
-    fun buscarPorId(
-        @Parameter(description = "ID da loja") @PathVariable id: Long
-    ): ResponseEntity<LojaResponse> {
-        return ResponseEntity.ok(service.buscarPorId(id))
     }
 
     @PutMapping("/{id}")
