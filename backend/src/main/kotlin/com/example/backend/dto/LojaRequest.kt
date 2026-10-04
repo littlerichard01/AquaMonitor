@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 
-@Schema(description = "Requisicao para criar ou atualizar uma Loja (conta de acesso).")
+@Schema(description = "Requisicao para CRIAR uma nova Loja (conta de acesso).")
 data class LojaRequest(
     @field:NotBlank(message = "Nome da loja e obrigatorio")
     @Schema(description = "Nome do responsavel ou identificacao da loja", example = "Aquarios Silva Ltda")
