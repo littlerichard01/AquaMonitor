@@ -1,658 +1,400 @@
-# Projeto Integrador 6 Semestre
+# AquaMonitor
 
-Projeto organizado em duas partes, ambas em Kotlin:
+ERP para lojas de aquarismo com monitoramento IoT via ESP32 + MQTT.
 
-- `frontendMultiplataforma`: aplicacao Kotlin Multiplatform com Compose Multiplatform (Android + Desktop + Web).
-- `backend`: aplicacao Spring Boot 4.1.1 + Kotlin + JPA + PostgreSQL (servidor REST).
+> **Guia rápido de execução:** depois de ler esta página, veja o [GUIA_PRATICO.md](file:///c:/Users/ricar/Projetos/AquaMonitor/GUIA_PRATICO.md) com passo a passo para rodar backend, frontend e instruções de desenvolvimento por tela/componente.
 
-O frontend possui os seguintes alvos:
+---
 
-- Android
-- Desktop JVM
-- Web com Kotlin/Wasm
-- Web com Kotlin/JS
+## 1. Objetivo geral
 
-***
+Auxiliar lojas de aquarismo no gerenciamento e monitoramento de seus aquários, criaturas, compradores e vendas.
+O sistema:
 
-## Estrutura principal
+- Centraliza informações sobre aquários, espécies, espécimes, compradores e vendas;
+- Registra (não executa) operações de venda — não funciona como plataforma de e-commerce;
+- Monitora temperatura da água dos aquários em tempo real através de dispositivos ESP32 + MQTT;
+- Mantém histórico de medições e exibe alertas configuráveis com severidade visual;
+- Permite definir programações de alimentação;
+- Exibe um dashboard principal com visão geral da loja (temperaturas atuais, itens disponíveis, alertas).
 
-```text
-ProjetoIntegrador6Sem/
-|-- README.md
-|-- backend/
-`-- frontendMultiplataforma/
-    |-- androidApp/              Aplicacao Android (entry point)
-    |-- desktopApp/              Aplicacao Desktop JVM (entry point)
-    |-- shared/                  Codigo e UI compartilhados (aqui fica 90% do app)
-    |   `-- src/
-    |       |-- commonMain/      Codigo comum a TODAS as plataformas (UI, logica)
-    |       |-- androidMain/     Implementacoes especificas de Android
-    |       |-- jvmMain/         Implementacoes especificas de Desktop
-    |       |-- jsMain/          Implementacoes especificas de Web/JS
-    |       |-- wasmJsMain/      Implementacoes especificas de Web/Wasm
-    |       `-- ...Test/         Testes por plataforma
-    `-- webApp/                  Aplicacoes Web Wasm e JS (entry point)
-```
+Cada loja possui **uma única conta de acesso**. O isolamento dos dados é resolvido pelo grafo de relacionamentos (Loja → Aquário → demais entidades), não por campos redundantes em todas as tabelas.
 
-O codigo compartilhado fica principalmente em `frontendMultiplataforma/shared/src/commonMain`.
+---
 
-***
+## 2. Stack tecnológica confirmada
 
-## Estrutura interna do commonMain (onde voce vai codar 95% do front)
+| Camada | Tecnologia |
+|---|---|
+| Frontend (Mobile, Web, Desktop) | Kotlin Multiplatform + Compose Multiplatform + Material3 |
+| Backend | Kotlin + Spring Boot 4.1.x |
+| Persistência | Spring Data JPA + Hibernate |
+| Banco de dados | PostgreSQL serverless (Neon.tech na nuvem, `sslmode=require`) |
+| Comunicação API | REST com autenticação JWT |
+| IoT | Dispositivos ESP32 enviam leituras via protocolo MQTT |
+| Build | Gradle (Kotlin DSL), wrappers independentes para frontend e backend |
+| Porta do backend | 8081 |
 
-```text
-shared/src/commonMain/kotlin/projeto/integrador/sexto/
-|
-|-- App.kt                             # Ponto de entrada UI: tema + NavHost
-|
-|-- ui/
-|   |-- theme/                         # Tema global (cores, fontes, shapes)
-|   |   |-- Color.kt                   # Paleta light/dark
-|   |   |-- Type.kt                    # Tipografia
-|   |   |-- Shape.kt                   # Arredondamentos
-|   |   `-- Theme.kt                   # AppTheme() - use em volta de tudo
-|   |
-|   |-- components/                    # Componentes reutilizaveis
-|   |   |-- BotaoPrimario.kt
-|   |   |-- CampoTexto.kt
-|   |   `-- CardSimples.kt
-|   |
-|   |-- navigation/                    # Navegacao entre telas (sem libs externas)
-|   |   |-- Rotas.kt                   # sealed class com as rotas (tipadas, sem typo)
-|   |   `-- NavGraph.kt                # AppNavController + when() que liga rota -> tela
-|   |
-|   `-- screens/                       # Uma pasta por tela do app
-|       |-- login/
-|       |   |-- LoginScreen.kt         # Layout da tela (sem logica)
-|       |   |-- LoginViewModel.kt      # Estado e logica da tela
-|       |   `-- LoginViewModelFactory.kt # Cria o VM (boilerplate)
-|       `-- home/
-|           |-- HomeScreen.kt
-|           |-- HomeViewModel.kt
-|           `-- HomeViewModelFactory.kt
-|
-`-- composeResources/                  # Imagens, strings, fontes compartilhadas
-    `-- drawable/
-        `-- compose-multiplatform.xml
-```
+---
 
-***
-
-## Como criar uma TELA NOVA (passo a passo)
-
-Suponha que voce queira criar a tela de **Perfil** (ex: Perfil do usuario). Siga esses 6 passos e tudo funcionara automaticamente em Android, Desktop e Web.
-
-### Passo 1 - Criar a pasta da tela dentro de `screens/`
+## 3. Estrutura do repositório
 
 ```text
-shared/src/commonMain/kotlin/projeto/integrador/sexto/ui/screens/perfil/
+AquaMonitor/
+|
+|-- README.md                   # Esta página: visão geral, regras, modelagem
+|-- GUIA_PRATICO.md             # Passo a passo para rodar, desenvolver telas, componentes, backend
+|-- DOCUMENTACAO_CONCEITUAL.md  # (mesmo conteúdo daqui, mantido para referência)
+|
+|-- backend/                    # API REST Spring Boot Kotlin
+|   |-- build.gradle.kts
+|   |-- .env.example
+|   `-- src/main/kotlin/com/example/backend/
+|       |-- BackendApplication.kt
+|       |-- config/             # Swagger, Spring Security, JWT, Beans
+|       |-- controller/         # Endpoints REST (@RestController)
+|       |-- dto/                # Request / Response JSON
+|       |-- entity/             # Entidades JPA (1:1 com tabelas)
+|       |-- exception/          # Exceptions customizadas + handler global
+|       |-- repository/         # Spring Data JPA interfaces
+|       `-- service/            # Regras de negócio
+|
+`-- frontend/                   # Compose Multiplatform (Android / Desktop / Web)
+    |-- build.gradle.kts
+    |-- androidApp/             # Entry point Android
+    |-- desktopApp/             # Entry point Desktop JVM
+    |-- webApp/                 # Entry point Web (JS + Wasm)
+    `-- shared/
+        `-- src/
+            |-- commonMain/     # 95% do código aqui (UI comum, navegação, tema)
+            |-- androidMain/    # Implementações específicas Android
+            |-- jvmMain/        # Implementações específicas Desktop
+            |-- jsMain/         # Implementações específicas Web JS
+            `-- wasmJsMain/     # Implementações específicas Web Wasm
 ```
 
-***
+---
 
-### Passo 2 - Criar o `PerfilViewModel.kt` (estado + logica)
+## 4. Modelagem — Metodologia Relacional Correta
 
-Todo estado da tela (texto digitado, carregando, lista de dados etc) fica no ViewModel. **Nunca guarde estado dentro do Screen.**
+> **Decisão arquitetural (06/09/2026):** Rejeitada a abordagem original do PDF que possuía `usuario_id` (denormalização/coluna redundante) em todas as entidades.
+> O modelo agora segue a metodologia relacional correta, com relacionamentos através de chaves estrangeiras e cardinalidades apropriadas.
+> A entidade "Usuário" do PDF foi renomeada semanticamente para **Loja**, pois cada loja tem exatamente uma conta de acesso.
 
-Copie esse modelo:
+### Convenção de nomenclatura
 
-```kotlin
-package projeto.integrador.sexto.ui.screens.perfil
+Nomes de **arquivos, classes, atributos e tabelas são em ASCII (sem acentos)**.
+Acentos só aparecem em textos de UI, labels em DTOs de exibição e mensagens.
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+Exemplos: `Loja`, `Aquario`, `Especie`, `Especime`, `Comprador`, `Alerta`, `ConfiguracaoTemperatura`, `ProgramacaoAlimentacao`, `LeituraTemperatura`, `DispositivoIoT`.
 
-// Nota: por simplicidade, ViewModel aqui eh uma classe Kotlin comum (nao herda de androidx.lifecycle.ViewModel).
-// Basta guardar a instancia com remember {} na tela (veja Factory).
-class PerfilViewModel {
+---
 
-    // 1. Defina TODO o que a tela precisa saber dentro de UiState.
-    data class UiState(
-        val nome: String = "",
-        val email: String = "",
-        val carregando: Boolean = false
-    )
+## 5. Entidades, campos e significado
 
-    // 2. Variavel observavel: quando muda, a tela se redesenha sozinha.
-    var uiState by mutableStateOf(UiState())
-        private set
+Todas as entidades possuem implicitamente:
+- `id` (PK, Long, auto-incremento);
+- `criado_em` (Instant / LocalDateTime, não nulo);
+- `atualizado_em` (Instant / LocalDateTime, não nulo).
 
-    // 3. Funcoes que a tela chama quando ocorre um evento (botao clicado etc).
-    init {
-        // Use o bloco init para carregar dados assim que a tela abre.
-        carregarPerfil()
-    }
+*Obs: LeituraTemperatura é append-only e não possui `atualizado_em` nem `@PreUpdate`.*
 
-    private fun carregarPerfil() {
-        uiState = uiState.copy(carregando = true)
-        // ... chame repositorio/API aqui ...
-        uiState = uiState.copy(
-            carregando = false,
-            nome = "Maria",
-            email = "maria@email.com"
-        )
-    }
-}
+### 5.1 Loja
+
+Conta de acesso de uma loja. 1 loja = 1 credencial.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| nome | String (não nulo) | Nome do responsável ou identificação da loja |
+| email | String (UNIQUE, não nulo) | E-mail usado para autenticação |
+| senha | String (não nulo) | Senha armazenada criptografada com BCrypt |
+| ativo | Boolean (não nulo) | Indica se a conta está habilitada |
+
+---
+
+### 5.2 Aquario
+
+Entidade central do sistema — representa um tanque da loja.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| nome | String (não nulo) | Ex.: "Aquário 01" |
+| descricao | String | Campo opcional |
+| volume_litros | Int / BigDecimal | Capacidade em litros |
+| tipo | Enum / String | Ex.: AGUA_DOCE, AGUA_SALGADA |
+| localizacao | String | Onde está na loja, ex.: "Corredor 3" |
+| status | Enum | **ATIVO** (em uso / monitorado) · **INATIVO** (disponível p/ venda) · **VENDIDO** |
+| preco | BigDecimal | Preço caso a loja queira vender o aquário |
+
+---
+
+### 5.3 Especie
+
+Cadastro de "tipo de criatura". Catálogo **global compartilhado** entre todas as lojas.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| nome_popular | String (não nulo) | Ex.: "Peixe-palhaço" |
+| nome_cientifico | String | Ex.: "Amphiprion ocellaris" |
+| tipo | Enum / String | PEIXE, CRUSTACEO, MOLUSCO, CNIDARIO, OUTRO |
+| descricao | String | Informações gerais |
+| temperatura_minima | BigDecimal | Limite recomendado para a espécie |
+| temperatura_maxima | BigDecimal | Limite recomendado para a espécie |
+
+---
+
+### 5.4 Especime
+
+Uma **criatura individual** pertencente à loja.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| identificacao | String (UNIQUE, não nulo) | Ex.: "PEIXE-034" |
+| preco | BigDecimal (não nulo) | Valor de venda |
+| status | Enum | **DISPONIVEL** · **VENDIDO** · **INDISPONIVEL** |
+| observacoes | String | Info específica do indivíduo |
+| data_entrada | LocalDate (não nulo) | Quando entrou na loja |
+| especie_id | FK → Especie (não nulo) | Obrigatório: todo espécime pertence a uma espécie |
+| aquario_id | FK → Aquario | **Pode ser NULL** se ainda não alocado |
+
+---
+
+### 5.5 Comprador
+
+Pessoas que compram espécimes ou aquários da loja.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| nome | String (não nulo) | Nome completo |
+| cpf | String | Pode ser UNIQUE por contexto de loja |
+| email | String | - |
+| telefone | String | - |
+| observacoes | String | Opcional |
+
+*Relação N:M entre Loja e Comprador através da join table `lojas_compradores`.*
+
+---
+
+### 5.6 Venda
+
+Apenas o **registro** de uma venda já realizada. Não executa pagamento.
+Registro **histórico imutável**: não há endpoints de edição ou exclusão.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| valor | BigDecimal (não nulo) | Valor pelo qual o item foi vendido |
+| data_venda | LocalDateTime (não nulo) | Data/hora do registro |
+| observacoes | String | Opcional |
+| comprador_id | FK → Comprador (não nulo) | Toda venda tem um comprador |
+| especime_id | FK → Especime | **Pode ser NULL** se a venda for de aquário |
+| aquario_id | FK → Aquario | **Pode ser NULL** se a venda for de espécime |
+
+**Regra XOR rígida (não negociável):**
+Uma venda tem **exatamente UM** entre `especime_id` e `aquario_id`.
+Nunca os dois ao mesmo tempo, nunca nenhum dos dois.
+Efeito colateral obrigatório ao registrar:
+- Se `especime_id` → trocar status do espécime para **VENDIDO**;
+- Se `aquario_id` → trocar status do aquário para **VENDIDO**.
+
+*Não é permitido re-vender um item que já está VENDIDO.*
+
+---
+
+### 5.7 Alerta
+
+Configuração de monitoramento criada pelo usuário.
+Representa a **condição que vai gerar avisos**, não o histórico de cada aviso disparado.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| tipo | Enum (não nulo) | **TEMPERATURA** · **ALIMENTACAO** |
+| severidade | Enum (não nulo) | **BAIXA** · **MEDIA** · **ALTA** — define a cor/estilo visual no front |
+| ativo | Boolean | Se a regra está ligada ou não |
+| aquario_id | FK → Aquario (não nulo) | Todo alerta pertence a um aquário |
+
+Regras:
+- Tipo `TEMPERATURA` → compara a última `LeituraTemperatura` do aquário com os limites da `ConfiguracaoTemperatura` do mesmo aquário;
+- Tipo `ALIMENTACAO` → verifica os horários de `ProgramacaoAlimentacao` do aquário.
+
+---
+
+### 5.8 DispositivoIoT
+
+Um ESP32 físico associado a um aquário.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| nome | String (não nulo) | Ex.: "ESP32 Aquário 03" |
+| identificacao | String (UNIQUE, não nulo) | MAC address ou código físico do dispositivo |
+| mqtt_topic | String (não nulo) | Tópico MQTT onde o dispositivo publica leituras |
+| status | Enum | **ONLINE** · **OFFLINE** · **INATIVO** |
+| ultima_comunicacao | LocalDateTime | Atualizado automaticamente pelo backend ao receber mensagem MQTT |
+| aquario_id | FK → Aquario | Aquário monitorado |
+
+---
+
+### 5.9 ConfiguracaoTemperatura
+
+Limites aceitáveis de temperatura para um aquário.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| temperatura_minima | BigDecimal (não nulo) | Limite inferior |
+| temperatura_maxima | BigDecimal (não nulo) | Limite superior |
+| ativo | Boolean | Se a configuração está ativa |
+| aquario_id | FK → Aquario (UNIQUE, não nulo) | 1:1 com Aquário |
+
+---
+
+### 5.10 ProgramacaoAlimentacao
+
+Horários agendados de alimentação de um aquário. **Não** registra a alimentação feita — só o agendamento.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| horario | String / LocalTime (não nulo) | Ex.: "08:00" |
+| descricao | String | Ex.: "Alimentação da manhã" |
+| ativo | Boolean | - |
+| aquario_id | FK → Aquario (não nulo) | 1 aquário → N programações |
+
+---
+
+### 5.11 LeituraTemperatura
+
+Medição automática recebida do ESP32 via MQTT.
+**Não é um CRUD de usuário.** O backend cria esses registros automaticamente ao receber mensagens no tópico MQTT.
+Também é exposto via endpoint POST para integrações manuais ou testes.
+
+| Atributo | Tipo | Regras |
+|---|---|---|
+| temperatura | BigDecimal (não nulo) | Valor medido pelo sensor |
+| data_hora | LocalDateTime (não nulo) | Momento da leitura |
+| aquario_id | FK → Aquario (não nulo) | De qual aquário é a leitura |
+| dispositivo_iot_id | FK → DispositivoIoT (não nulo) | De qual dispositivo veio a leitura |
+
+*Ao criar uma LeituraTemperatura, o campo `ultima_comunicacao` do DispositivoIoT associado é atualizado automaticamente.*
+
+---
+
+## 6. Diagrama de cardinalidades (resumo textual)
+
+Notação: `Lado Esquerdo  (Cardinalidade)  :  (Cardinalidade)  Lado Direito`
+
+```
+Loja  1  :  1..N  Aquario
+Loja  1  :  1..N  Especime
+Loja  1  :  0..N  Venda
+Loja  0..N  :  0..N  Comprador   (muitas lojas compartilham ou não compradores)
+
+Aquario  1  :  1  LeituraTemperatura      (a "atual" / última do aquário; histórico é todas)
+Aquario  1  :  1..N  Alerta                (um aquário tem múltiplas regras de alerta)
+Aquario  1  :  1  ConfiguracaoTemperatura  (1:1 exata)
+Aquario  0..N  :  0..1  Venda              (aquário pode ser vendido 0 ou 1 vez)
+Aquario  1..N  :  1  Loja                  (vários aquários pertencem a uma loja)
+Aquario  1  :  1..N  Especime              (vários espécimes num aquário)
+Aquario  1  :  1..N  ProgramacaoAlimentacao
+
+LeituraTemperatura  1  :  1  Aquario
+LeituraTemperatura  1  :  1  DispositivoIoT
+
+Alerta  1..N  :  1  Aquario
+
+ConfiguracaoTemperatura  1  :  1  Aquario
+
+Venda  0..1  :  0..N  Aquario
+Venda  0..N  :  1  Comprador
+Venda  1  :  0..N  Especime
+Venda  0..N  :  1  Loja
+
+Especime  1..N  :  1  Aquario
+Especime  1..N  :  1  Especie
+Especime  0..N  :  1  Venda
+Especime  1..N  :  1  Loja
+
+ProgramacaoAlimentacao  1..N  :  1  Aquario
+
+Especie  1  :  1..N  Especime
+
+Comprador  1  :  0..N  Venda
+Comprador  0..N  :  1..N  Loja
+
+DispositivoIoT  1  :  1  LeituraTemperatura
 ```
 
-***
-
-### Passo 3 - Criar o `PerfilViewModelFactory.kt` (boilerplate minimo)
-
-Usamos `remember{}` para guardar a mesma instancia do ViewModel enquanto a tela estiver ativa. Se a tela receber argumentos, passe-os por parametro.
-
-```kotlin
-package projeto.integrador.sexto.ui.screens.perfil
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-
-@Composable
-fun lembrarPerfilViewModel(): PerfilViewModel {
-    // remember {} = a instancia de PerfilViewModel so e criada UMA VEZ,
-    // e sobrevive a mudancas de estado da UI (recomposicoes).
-    return remember { PerfilViewModel() }
-}
-```
-
-Se sua tela receber **parametro via navegacao** (ex: id do usuario), faca assim:
-
-```kotlin
-@Composable
-fun lembrarPerfilViewModel(idUsuario: String): PerfilViewModel {
-    // note que o idUsuario foi passado para a chave de remember,
-    // assim sempre que o id mudar uma nova instancia do VM eh criada.
-    return remember(idUsuario) { PerfilViewModel(idUsuario) }
-}
-```
-
-***
-
-### Passo 4 - Criar o `PerfilScreen.kt` (só UI, sem logica)
-
-A tela recebe o ViewModel e os callbacks via parametro. Ela NAO toma decisoes; so le `uiState` e envia eventos para o ViewModel.
-
-```kotlin
-package projeto.integrador.sexto.ui.screens.perfil
-
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import projeto.integrador.sexto.ui.components.BotaoPrimario
-import projeto.integrador.sexto.ui.components.CardSimples
-
-@Composable
-fun PerfilScreen(
-    viewModel: PerfilViewModel,
-    aoVoltar: () -> Unit   // Callback para navegacao (definido no NavGraph)
-) {
-    val state = viewModel.uiState
-
-    Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        if (state.carregando) {
-            CircularProgressIndicator()
-        } else {
-            CardSimples(titulo = "Meu Perfil") {
-                Text(text = state.nome, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
-                Text(text = state.email, style = MaterialTheme.typography.bodyMedium)
-            }
-
-            BotaoPrimario(texto = "Voltar", onClick = aoVoltar)
-        }
-    }
-}
-```
-
-***
-
-### Passo 5 - Registrar a rota em `Rotas.kt`
-
-Abra `shared/src/commonMain/kotlin/projeto/integrador/sexto/ui/navigation/Rotas.kt` e adicione uma nova subclasse ao `sealed class RotaApp`:
-
-```kotlin
-sealed class RotaApp {
-    data object Login : RotaApp()
-    data class Home(val nomeUsuario: String = VALOR_PADRAO_NOME_USUARIO) : RotaApp()
-
-    // 👇 ADICIONE SUA NOVA ROTA AQUI
-    // Sem argumento: crie como data object
-    data object Perfil : RotaApp()
-
-    // Com argumento: crie como data class (o valor jah fica tipado no construtor)
-    // data class DetalhePedido(val idPedido: String) : RotaApp()
-
-    companion object {
-        const val VALOR_PADRAO_NOME_USUARIO = "Usuario"
-    }
-}
-```
-
-***
-
-### Passo 6 - Ligar tudo no `NavGraph.kt`
-
-Abra `shared/src/commonMain/kotlin/projeto/integrador/sexto/ui/navigation/NavGraph.kt` e adicione um novo `is` dentro do `when` da funcao `AppNavHost`:
-
-```kotlin
-@Composable
-fun AppNavHost(navController: AppNavController) {
-    when (val rota = navController.rotaAtual) {
-
-        // ... (Login e Home ja existentes) ...
-
-        // 👇 ADICIONE UM NOVO CASE AQUI
-        is RotaApp.Perfil -> {
-            val vm = lembrarPerfilViewModel()
-            PerfilScreen(
-                viewModel = vm,
-                aoVoltar = {
-                    // Volta uma tela (desempilha).
-                    navController.voltar()
-                }
-            )
-        }
-
-        // Exemplo com argumento:
-        // is RotaApp.DetalhePedido -> {
-        //     val vm = lembrarDetalhePedidoViewModel(rota.idPedido)
-        //     DetalhePedidoScreen(
-        //         viewModel = vm,
-        //         aoVoltar = { navController.voltar() }
-        //     )
-        // }
-    }
-}
-```
-
-***
-
-## Como navegar DE UMA TELA PARA OUTRA
-
-A navegacao sempre acontece atraves de callbacks que a tela recebe por parametro. **Nunca importe AppNavController dentro de uma Screen.**
-
-### Exemplo: navegar da Home para o Perfil
-
-**Passo A)** Adicione um callback no HomeScreen:
-
-```kotlin
-@Composable
-fun HomeScreen(
-    viewModel: HomeViewModel,
-    aoSair: () -> Unit,
-    aoAbrirPerfil: () -> Unit   // 👈 adicione este callback
-) {
-    // Dentro do layout, use num BotaoPrimario:
-    BotaoPrimario(texto = "Abrir Perfil", onClick = aoAbrirPerfil)
-}
-```
-
-**Passo B)** Implemente o callback dentro do bloco `is RotaApp.Home` do `AppNavHost` (em NavGraph.kt):
-
-```kotlin
-is RotaApp.Home -> {
-    val viewModel = lembrarHomeViewModel(rota.nomeUsuario)
-    HomeScreen(
-        viewModel = viewModel,
-        aoSair = { navController.navegarELimpar(RotaApp.Login) },
-        aoAbrirPerfil = {
-            // Empilha uma nova tela em cima.
-            navController.navegarPara(RotaApp.Perfil)
-            // Com argumento: navController.navegarPara(RotaApp.DetalhePedido(id = "123"))
-        }
-    )
-}
-```
-
-### Comandos uteis do AppNavController
-
-| Acao                                         | Codigo                                                       |
-| -------------------------------------------- | ------------------------------------------------------------ |
-| Ir para outra tela (empilha)                 | `navController.navegarPara(RotaApp.Perfil)`                  |
-| Ir e apagar TODA a pilha (ex: login -> home) | `navController.navegarELimpar(RotaApp.Home("Maria"))`        |
-| Voltar uma tela (desempilha)                 | `navController.voltar()`                                     |
-| Voltar ate uma tela especifica               | `navController.voltarAte(RotaApp.Home(), inclusive = false)` |
-
-***
-
-## Como usar os componentes prontos
-
-Foram criados 3 componentes reutilizaveis em `ui/components/`:
-
-### BotaoPrimario
-
-```kotlin
-BotaoPrimario(
-    texto = "Salvar",
-    onClick = { viewModel.salvar() },
-    habilitado = !state.carregando
-)
-```
-
-### CampoTexto
-
-```kotlin
-CampoTexto(
-    valor = state.nome,
-    aoMudarValor = viewModel::aoMudarNome,
-    rotulo = "Nome completo",
-    placeholder = "Digite seu nome",
-    eSenha = false,       // true = mostra bolinhas
-    mensagemErro = state.erroNome  // null ou "" = sem erro
-)
-```
-
-### CardSimples
-
-```kotlin
-CardSimples(titulo = "Dados do pedido") {
-    Text("Numero: 123")
-    Text("Total: R$ 99,90")
-}
-```
-
-Para criar componentes novos: basta criar um arquivo `.kt` em `ui/components/` seguindo o mesmo modelo.
-
-***
-
-## Como usar o tema (cores, fontes, shapes)
-
-**Nunca coloque cores hardcoded.** Sempre use as cores do tema via `MaterialTheme.colorScheme`:
-
-```kotlin
-import androidx.compose.material3.MaterialTheme
-
-// Dentro de um @Composable:
-Text(
-    text = "Ola mundo",
-    color = MaterialTheme.colorScheme.onBackground,   // 👈 use sempre isso
-    style = MaterialTheme.typography.titleMedium      // 👈 tipografia do tema
-)
-
-// Para fundo:
-Box(modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer))
-```
-
-Para mudar as cores do app (tema claro/escuro), edite apenas o arquivo
-`shared/src/commonMain/kotlin/projeto/integrador/sexto/ui/theme/Color.kt`.
-Todas as telas se atualizam automaticamente.
-
-***
-
-## Quando usar androidMain / jvmMain / jsMain / wasmJsMain
-
-Use somente quando precisar de uma API especifica de uma plataforma.
-Padrao: `expect` no commonMain, `actual` em cada source set.
-
-Exemplo ja existente no projeto:
-
-- `shared/src/commonMain/.../Platform.kt` → `expect fun getPlatform()`
-- `shared/src/androidMain/.../Platform.android.kt` → `actual fun getPlatform()`
-- `shared/src/jvmMain/.../Platform.jvm.kt` → `actual fun getPlatform()`
-- etc.
-
-Se for algo que funciona em todas (ex: uma tela, uma logica matematica,
-validacao, formatacao de texto), **sempre coloque no commonMain**.
-
-***
-
-## Execucao no Windows
-
-Abra o PowerShell na raiz do repositorio e entre na pasta do frontend:
+---
+
+## 7. Regras de negócio relevantes
+
+1. **Isolamento por loja:** uma loja só enxerga os próprios aquários, espécimes, compradores, vendas e alertas. *Especie é o único catálogo global compartilhado.*
+2. **Status do aquário:**
+   - `ATIVO` → aparece no monitoramento e no dashboard;
+   - `INATIVO` → aparece como disponível para venda;
+   - `VENDIDO` → não aparece mais nas listagens.
+3. **Status do espécime:**
+   - `DISPONIVEL` → pode ser escolhido em uma nova venda;
+   - `VENDIDO` → não volta a ser editável por edição comum de tela;
+   - `INDISPONIVEL` → reservado ou em tratamento.
+4. **ProgramacaoAlimentacao e Alerta de ALIMENTACAO são entidades distintas:**
+   - a Programacao só cadastra o horário;
+   - o Alerta define se aquele horário vai gerar notificação visual e com qual severidade.
+5. **Alertas de TEMPERATURA** não armazenam limites próprios — sempre reutilizam `ConfiguracaoTemperatura` do aquário dono.
+6. **LeituraTemperatura é append-only:** não se edita nem se exclui medição recebida do ESP32; serve para gráfico de histórico e temperatura atual (último registro).
+7. **A severidade do Alerta (BAIXA / MÉDIA / ALTA) influencia diretamente a UI do dashboard e da tela Detalhes do Aquário.**
+8. **Operações de Loja:** cada loja só pode ler, atualizar ou excluir a *própria* conta. O endpoint público de listar outras lojas foi removido por segurança.
+
+---
+
+## 8. Comunicação backend ↔ IoT
+
+- Dispositivos ESP32 publicam em tópicos MQTT (um por dispositivo, campo `mqtt_topic` da entidade DispositivoIoT);
+- Backend consome esses tópicos, identifica o dispositivo, cria um registro `LeituraTemperatura`, atualiza `ultima_comunicacao` e `status` do dispositivo;
+- Após cada nova leitura, o backend pode opcionalmente verificar `ConfiguracaoTemperatura` + `Alerta` do aquário associado para disparar notificações.
+
+---
+
+## 9. Convenções de desenvolvimento (backend)
+
+- Arquivos de entidades JPA em `backend/src/main/kotlin/com/example/backend/entity/`;
+- Interfaces JpaRepository em `backend/src/main/kotlin/com/example/backend/repository/`;
+- Regras de negócio em `backend/src/main/kotlin/com/example/backend/service/`;
+- Endpoints REST em `backend/src/main/kotlin/com/example/backend/controller/`;
+- Objetos Request/Response JSON em `backend/src/main/kotlin/com/example/backend/dto/`;
+- Beans de infraestrutura (CORS, JWT, Swagger, config MQTT) em `backend/src/main/kotlin/com/example/backend/config/`;
+- Exceptions customizadas e `@ControllerAdvice` global em `backend/src/main/kotlin/com/example/backend/exception/`;
+- Nome de tabelas em plural no banco, ex.: `lojas`, `aquarios`, `especies`, `especimes`, `compradores`, `vendas`, `alertas`, `dispositivos_iot`, `configuracoes_temperatura`, `programacoes_alimentacao`, `leituras_temperatura`;
+- Mapeamento Entity → Response é feito via factory `companion object fun de(entidade)` em cada DTO Response;
+- Senhas sempre usando BCrypt (`PasswordEncoder` bean do Spring Security) antes de persistir;
+- ddl-auto = update durante a fase de protótipo;
+- **Autenticação:** Spring Security STATELESS + filtro JWT (`JwtAuthenticationFilter`). Endpoints públicos: apenas `/api/auth/cadastrar`, `/api/auth/login` e Swagger UI + OpenAPI JSON. Todos os outros exigem cabeçalho `Authorization: Bearer <token>`.
+
+---
+
+## 10. Como rodar o projeto (links rápidos)
+
+> **Tudo isso, com passo a passo detalhado e snippets de código, está em:** [GUIA_PRATICO.md](file:///c:/Users/ricar/Projetos/AquaMonitor/GUIA_PRATICO.md)
+
+Resumo rápido:
 
 ```powershell
-cd .\frontendMultiplataforma
+# Backend (API REST na porta 8081)
+cd backend
+# Primeiro: copie .env.example para .env e preencha as credenciais
+.\gradlew.bat bootRun
+# Depois abra: http://localhost:8081/swagger
 ```
 
-### Desktop
-
-Execucao normal:
-
 ```powershell
+# Frontend Desktop
+cd frontend
 .\gradlew.bat :desktopApp:run
-```
 
-O aplicativo Desktop sera aberto em uma janela.
+# Frontend Web
+cd frontend
+.\gradlew.bat :webApp:jsBrowserDevelopmentRun      # ou wasmJs...
 
-### Web com Kotlin/JS
-
-Use esta opcao para maior compatibilidade com navegadores antigos:
-
-```powershell
-.\gradlew.bat :webApp:jsBrowserDevelopmentRun
-```
-
-Se quiser maior desempenho em navegadores mais modernos, use:
-
-```powershell
-.\gradlew.bat :webApp:wasmJsBrowserDevelopmentRun
-```
-
-O Gradle iniciara um servidor local. Abra no navegador o endereco informado no terminal, normalmente `http://localhost:8080`.
-
-### Android
-
-Para gerar o APK de debug:
-
-```powershell
+# Frontend Android APK
+cd frontend
 .\gradlew.bat :androidApp:assembleDebug
 ```
 
-O APK sera gerado em:
-
-```text
-frontendMultiplataforma/androidApp/build/outputs/apk/debug/androidApp-debug.apk
-```
-
-Com um emulador ou dispositivo conectado, instale e execute com:
-
-```powershell
-.\gradlew.bat :androidApp:installDebug
-```
-
-Outra opcao e abrir `frontendMultiplataforma` no Android Studio, aguardar a sincronizacao do Gradle, selecionar a configuracao `androidApp` e clicar em Run.
-
-***
-
-## Comandos uteis do Gradle
-
-Listar todas as tarefas disponiveis:
-
-```powershell
-.\gradlew.bat tasks
-```
-
-Limpar os artefatos gerados:
-
-```powershell
-.\gradlew.bat clean
-```
-
-Recompilar os modulos:
-
-```powershell
-.\gradlew.bat build
-```
-
-***
-
-## Cheat sheet rapido para quem vem de React / Android XML
-
-| O que voce quer fazer             | Compose Multiplatform                                                                                      |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Componente reutilizavel           | Funcao com `@Composable`                                                                                   |
-| Estado local dentro do componente | `var valor by remember { mutableStateOf("") }`                                                             |
-| Estado global da tela             | Classe ViewModel com UiState + mutableStateOf, instancia guardada com remember{}                           |
-| Efeito ao montar a tela           | `LaunchedEffect(Unit) { ... }`                                                                             |
-| Passa props pra filho             | Parametros normais da funcao composable                                                                    |
-| Botao clicavel                    | `Button(onClick = { ... }) { Text("Ok") }`                                                                 |
-| Lista de itens                    | `LazyColumn { items(lista) { item -> ... } }`                                                              |
-| Espacamento entre itens           | `Arrangement.spacedBy(8.dp)` ou `Spacer(Modifier.height(8.dp))`                                            |
-| Espacamento interno               | `Modifier.padding(16.dp)`                                                                                  |
-| Largura total                     | `Modifier.fillMaxWidth()`                                                                                  |
-| Centralizar                       | `Box(contentAlignment = Alignment.Center)` ou `Column(horizontalAlignment = Alignment.CenterHorizontally)` |
-| Condicional                       | `if (estado) { Componente() }`                                                                             |
-| Navegar para tela                 | callback passado pela NavGraph (ex: `aoAbrirPerfil = { navController.navegarPara(RotaApp.Perfil) }`)       |
-
-***
-
-***
-
-# Backend - Spring Boot + Kotlin + PostgreSQL
-
-## Estrutura de pastas do backend
-
-```text
-backend/
-|
-|-- .env.example                 # Copie para .env e preencha com seus dados (ESTE ARQUIVO NAO VAI PRO GITHUB)
-|
-|-- build.gradle.kts             # Plugins e dependencias
-|-- settings.gradle.kts
-|-- gradle.properties            # Permite auto-download do JDK 21
-|-- gradlew / gradlew.bat        # Wrapper do Gradle (igual ao frontend)
-|
-`-- src/
-    |
-    |-- main/
-    |   |
-    |   |-- kotlin/com/example/backend/
-    |   |   |
-    |   |   |-- BackendApplication.kt   # Ponto de entrada: runApplication (clica com shift+F10 p/ rodar)
-    |   |   |
-    |   |   |-- config/                 # Configuracoes de infra: CORS, Swagger, Beans de seguranca
-    |   |   |-- controller/             # Pontos de entrada REST: @RestController, @GetMapping, @PostMapping
-    |   |   |-- dto/                    # Objetos de Request/Response (o que entra e sai por JSON)
-    |   |   |-- entity/                 # Classes @Entity: 1 arquivo = 1 tabela do Postgres
-    |   |   |-- exception/              # Exceptions customizadas e @ControllerAdvice global
-    |   |   |-- repository/             # Interfaces Spring Data JPA (extends JpaRepository)
-    |   |   `-- service/                # Regras de negocio, orquestra repository + validacoes
-    |   |
-    |   `-- resources/
-    |       `-- application.properties  # Porta, conexao BD, configs do Hibernate (le variaveis do .env)
-    |
-    `-- test/                           # Testes unitarios e de integracao (atualmente vazio)
-        `-- kotlin/com/example/backend/
-```
-
-## Como RODAR o backend pela primeira vez
-
-### Passo 1 - Confira o arquivo `.env`
-
-O backend já está configurado para usar um **PostgreSQL serverless na nuvem (Neon.tech em São Paulo)**. NÃO é necessário instalar o Postgres localmente.
-
-Verifique se existe o arquivo `backend/.env` com as 3 variáveis abaixo. Os valores reais devem estar nesse arquivo (ele NÃO vai para o GitHub):
-
-```
-DB_URL=jdbc:postgresql://......../projeto_6_semestre?sslmode=require
-DB_USER=projeto_6_semestre_owner
-DB_PASSWORD=<senha_real_do_banco>
-```
-
-Se o `.env` não existir, copie do [.env.example](file:///c:/Users/ricar/Projetos/ProjetoIntegrador6Sem/backend/.env.example) e cole os valores corretos.
-
-### Passo 2 - Suba o servidor
-
-```powershell
-cd backend
-.\gradlew.bat bootRun
-```
-
-### Passo 3 - Teste
-
-Quando aparecer no terminal algo parecido com `85% EXECUTING`o backend esta no ar. Nao ha endpoints ainda, entao vai dar 404 em tudo ate voce criar os primeiros controllers.
-
-### Passo 4 - Abra a interface do Swagger (documentacao interativa da API)
-
-Enquanto o servidor estiver rodando, voce pode testar TODOS os endpoints sem precisar do frontend.
-
-| Endereco | O que e? |
-|---|---|
-| http://localhost:8081/swagger | **Atalho pratico (recomendado)** |
-| http://localhost:8081/swagger-ui/index.html | Pagina completa (o atalho /swagger redireciona para ca) |
-| http://localhost:8081/v3/api-docs | JSON bruto da especificacao OpenAPI (para Postman / clientes) |
-
-Conforme voce criar novos controllers no backend, eles aparecerao automaticamente nessa pagina, agrupados por tag e ordenados alfabeticamente.
-
-***
-
-## Swagger / OpenAPI - como documentar seus endpoints
-
-A dependencia `springdoc-openapi-starter-webmvc-ui` ja esta configurada globalmente. Basta voce anotar seus controllers com essas anotacoes opcionais:
-
-```kotlin
-@Tag(name = "Aquarios", description = "CRUD de aquarios da loja")
-@RestController
-@RequestMapping("/api/aquarios")
-class AquarioController(...) {
-
-    @Operation(summary = "Lista todos os aquarios", description = "Retorna todos os aquarios cadastrados para a loja autenticada.")
-    @ApiResponses(value = [
-        io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Lista carregada com sucesso"),
-        io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Nao autenticado")
-    ])
-    @GetMapping
-    fun listar(): List<AquarioResponse> = ...
-}
-```
-
-A classe de configuracao global esta em [backend/src/main/kotlin/com/example/backend/config/SwaggerConfig.kt](file:///c:/Users/ricar/Projetos/ProjetoIntegrador6Sem/backend/src/main/kotlin/com/example/backend/config/SwaggerConfig.kt).
-
-***
-
-## Resumo do que cada camada FAZ e NAO FAZ
-
-| Camada         | Responsabilidade                                           | Coisa que ELA NAO DEVE FAZER                                             |
-| -------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Controller** | Traduz HTTP (rotas, verbos, status codes) para Java/Kotlin | Conter regras de negocio, escrever SQL, acessar repository diretamente   |
-| **Service**    | Validacoes de negocio, orquestracao, calculos              | Conter anotações HTTP, manipular HttpServletRequest/Response diretamente |
-| **Repository** | Acesso aos dados (JPQL/SQL)                                | Conter logica de negocio ou validacao de input                           |
-| **Entity**     | Mapeamento 1:1 com a tabela                                | Ser usada em parametros de Controller (use DTOs)                         |
-| **DTO**        | Serializacao JSON de entrada/saida                         | Ter anotacoes @Entity ou logica                                          |
-| **Config**     | Beans de infraestrutura (CORS, Swagger, Security)          | Conter regras de negocio                                                 |
-| **Exception**  | Exceptions customizadas + tratamento global 404/400/500    | Conter regras de negocio                                                 |
-
-***
-
-## Comandos uteis do backend (PowerShell)
-
-```powershell
-cd backend
-
-# Roda o servidor em modo desenvolvimento (recomendado para codar)
-.\gradlew.bat bootRun
-
-# Compila tudo e gera o JAR executavel em backend/build/libs/backend-0.0.1-SNAPSHOT.jar
-.\gradlew.bat bootJar
-
-# Limpa a pasta build
-.\gradlew.bat clean
-
-# Compila sem rodar testes
-.\gradlew.bat assemble
-```
-
-## Inicializando Backend (resumo rapido)
-
-Entre no diretório do backend:
-
-```powershell
-cd .\backend
-```
-
-Use o comando a seguir para inicializar:
-
-```powershell
-.\gradlew.bat bootRun
-```
-
-Se o terminal mostrar "85% EXECUTING", o backend estará disponível em http\://localhost:8081.
+Para dúvidas de desenvolvimento: como criar telas novas no Compose, como usar os componentes reutilizáveis, como documentar endpoints no Swagger, como navegar entre telas — tudo no [GUIA_PRATICO.md](file:///c:/Users/ricar/Projetos/AquaMonitor/GUIA_PRATICO.md).
