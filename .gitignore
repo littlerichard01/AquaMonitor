@@ -147,3 +147,8 @@ secrets.properties
 
 # Compilação local alternativa
 **/bin/
+
+# ============================================================
+# Materiais de aula / extras (fora do escopo do repositório)
+# ============================================================
+zl-dsm-ldm/
