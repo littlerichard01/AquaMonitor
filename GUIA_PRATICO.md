@@ -235,7 +235,7 @@ sealed class RotaApp {
     data object Login : RotaApp()
     data class Home(val nomeUsuario: String = VALOR_PADRAO_NOME_USUARIO) : RotaApp()
 
-    // 👇 ADICIONE SUA NOVA ROTA AQUI
+    // ADICIONE SUA NOVA ROTA AQUI
     // Sem argumento: crie como data object
     data object Perfil : RotaApp()
 
@@ -261,7 +261,7 @@ fun AppNavHost(navController: AppNavController) {
 
         // ... (Login e Home ja existentes) ...
 
-        // 👇 ADICIONE UM NOVO CASE AQUI
+        // ADICIONE UM NOVO CASE AQUI
         is RotaApp.Perfil -> {
             val vm = lembrarPerfilViewModel()
             PerfilScreen(
@@ -300,7 +300,7 @@ A navegacao sempre acontece atraves de callbacks que a tela recebe por parametro
 fun HomeScreen(
     viewModel: HomeViewModel,
     aoSair: () -> Unit,
-    aoAbrirPerfil: () -> Unit   // 👈 adicione este callback
+    aoAbrirPerfil: () -> Unit   // adicione este callback
 ) {
     // Dentro do layout, use num BotaoPrimario:
     BotaoPrimario(texto = "Abrir Perfil", onClick = aoAbrirPerfil)
@@ -385,8 +385,8 @@ import androidx.compose.material3.MaterialTheme
 // Dentro de um @Composable:
 Text(
     text = "Ola mundo",
-    color = MaterialTheme.colorScheme.onBackground,   // 👈 use sempre isso
-    style = MaterialTheme.typography.titleMedium      // 👈 tipografia do tema
+    color = MaterialTheme.colorScheme.onBackground,   // use sempre isso
+    style = MaterialTheme.typography.titleMedium      // tipografia do tema
 )
 
 // Para fundo:
