@@ -37,13 +37,6 @@ import projeto.integrador.sexto.ui.theme.CoralPink
 import projeto.integrador.sexto.ui.theme.DeepAbyss
 import projeto.integrador.sexto.ui.theme.LiquidSlate
 
-// Tela de login. E uma funcao @Composable que NAO guarda estado diretamente:
-// todo estado fica no LoginViewModel, e a tela apenas le e envia eventos.
-//
-// Parametros:
-//   viewModel -> estado e logica da tela.
-//   aoLogarComSucesso -> callback que a camada acima (NavGraph) usa para navegar.
-//   aoNavegarParaCadastro -> callback disparado ao clicar em 'Cadastre-se' para abrir a tela de registro.
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel,
@@ -52,15 +45,12 @@ fun LoginScreen(
 ) {
     val state = viewModel.uiState
 
-    // Quando o login e bem sucedido, avisamos ao NavGraph para navegar.
-    // LaunchedEffect roda o bloco UMA VEZ sempre que a chave mudar.
     LaunchedEffect(state.loginRealizadoComSucesso) {
         state.loginRealizadoComSucesso?.let { nome ->
             aoLogarComSucesso(nome)
         }
     }
 
-    // Layout principal com fundo oceanico DeepAbyss centralizado.
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -69,14 +59,12 @@ fun LoginScreen(
         contentAlignment = Alignment.Center
     ) {
         Column(
-            // widthIn(max = 380.dp) garante a proporcao exata em telas Desktop e Mobile.
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 380.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Titulo bipartido estilizado conforme prototipo: "Aqua" em Branco e "Monitor" em Ciano.
             Text(
                 text = buildAnnotatedString {
                     withStyle(style = SpanStyle(color = Color.White, fontWeight = FontWeight.Bold)) {
@@ -91,7 +79,6 @@ fun LoginScreen(
 
             Spacer(Modifier.height(6.dp))
 
-            // Subtitulo da tela.
             Text(
                 text = "Monitore seu aquário",
                 style = MaterialTheme.typography.bodyLarge,
@@ -99,9 +86,19 @@ fun LoginScreen(
                 fontWeight = FontWeight.SemiBold
             )
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(24.dp))
 
-            // Campo de email com rotulo em caixa alta e icone descritivo a esquerda.
+            state.mensagemInformativa?.let { msg ->
+                Text(
+                    text = msg,
+                    color = BiolumeCyan,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+
             CampoTexto(
                 valor = state.email,
                 aoMudarValor = viewModel::aoMudarEmail,
@@ -117,7 +114,6 @@ fun LoginScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            // Campo de senha com mascara, icone de cadeado e alternador de visibilidade.
             CampoTexto(
                 valor = state.senha,
                 aoMudarValor = viewModel::aoMudarSenha,
@@ -132,7 +128,6 @@ fun LoginScreen(
                 )
             )
 
-            // Link 'Esqueci minha senha' em CoralPink alinhado a esquerda.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -142,13 +137,10 @@ fun LoginScreen(
                     text = "Esqueci minha senha",
                     color = CoralPink,
                     fontSize = 12.sp,
-                    modifier = Modifier.clickable {
-                        // Acao futura de recuperacao de credenciais
-                    }
+                    modifier = Modifier.clickable { }
                 )
             }
 
-            // Erro geral (autenticacao, rede etc).
             state.erroGeral?.let { msg ->
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -160,14 +152,12 @@ fun LoginScreen(
 
             Spacer(Modifier.height(28.dp))
 
-            // Botao primario com degradê oceanico.
             BotaoPrimario(
                 texto = if (state.carregando) "Entrando..." else "Entrar",
                 onClick = viewModel::tentarLogar,
                 habilitado = !state.carregando
             )
 
-            // Loader exibido durante processamento assincrono.
             if (state.carregando) {
                 Spacer(Modifier.height(12.dp))
                 CircularProgressIndicator(
@@ -177,7 +167,6 @@ fun LoginScreen(
 
             Spacer(Modifier.height(24.dp))
 
-            // Rodape de navegacao para cadastro de novo perfil.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "Ainda não tem uma conta? ",

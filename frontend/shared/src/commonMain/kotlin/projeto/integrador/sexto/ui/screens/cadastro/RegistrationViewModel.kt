@@ -5,13 +5,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.di.ProvedorDependencias
 
-// ViewModel da tela de cadastro/registro de perfil.
-// Guarda o estado do formulario e as regras de validacao de entrada.
-// Mantem o padrao arquitetural sem dependencias externas de ciclo de vida.
-class RegistrationViewModel {
+class RegistrationViewModel(
+    private val api: AquaMonitorApi = ProvedorDependencias.api
+) {
 
-    // Estado da tela com os 4 campos do Figma e mensagens de validacao.
     data class UiState(
         val nome: String = "",
         val email: String = "",
@@ -29,7 +35,8 @@ class RegistrationViewModel {
     var uiState by mutableStateOf(UiState())
         private set
 
-    // Atualizacoes dos campos de texto com limpeza de mensagens de erro.
+    private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
     fun aoMudarNome(novoNome: String) {
         uiState = uiState.copy(nome = novoNome, erroNome = null, erroGeral = null)
     }
@@ -46,12 +53,13 @@ class RegistrationViewModel {
         uiState = uiState.copy(confirmarSenha = novaConfirmacao, erroConfirmarSenha = null, erroGeral = null)
     }
 
-    // Valida os dados de entrada antes de submeter o cadastro.
-    fun tentarCadastrar(): Boolean {
+    fun tentarCadastrar() {
+        if (uiState.carregando) return
+
         val erros = mutableMapOf<String, String>()
 
         if (uiState.nome.isBlank()) {
-            erros["nome"] = "Informe o seu nome."
+            erros["nome"] = "Informe o nome da loja."
         }
 
         if (uiState.email.isBlank()) {
@@ -62,8 +70,8 @@ class RegistrationViewModel {
 
         if (uiState.senha.isBlank()) {
             erros["senha"] = "Defina uma senha."
-        } else if (uiState.senha.length < 4) {
-            erros["senha"] = "A senha deve ter pelo menos 4 caracteres."
+        } else if (uiState.senha.length < 6) {
+            erros["senha"] = "A senha deve ter pelo menos 6 caracteres."
         }
 
         if (uiState.confirmarSenha.isBlank()) {
@@ -79,17 +87,44 @@ class RegistrationViewModel {
                 erroSenha = erros["senha"],
                 erroConfirmarSenha = erros["confirmarSenha"]
             )
-            return false
+            return
         }
 
-        // Simulacao de registro bem-sucedido enquanto o backend final nao for acoplado.
-        val nomeUsuario = uiState.nome.ifBlank { uiState.email.substringBefore("@") }
-        uiState = uiState.copy(cadastroRealizadoComSucesso = nomeUsuario)
-        return true
+        scope.launch {
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null,
+                cadastroRealizadoComSucesso = null
+            )
+
+            when (val resultado = api.cadastrarLoja(
+                nome = uiState.nome,
+                email = uiState.email,
+                senha = uiState.senha
+            )) {
+                is ResultadoApi.Sucesso -> {
+                    val nomeLoja = resultado.dados.nome
+                    uiState = uiState.copy(
+                        carregando = false,
+                        cadastroRealizadoComSucesso = nomeLoja
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun onCleared() {
+        scope.cancel()
     }
 }
 
-// Helper para instanciar e manter o ViewModel em memoria durante recomposicoes.
 @Composable
 fun lembrarRegistrationViewModel(): RegistrationViewModel {
     return remember { RegistrationViewModel() }

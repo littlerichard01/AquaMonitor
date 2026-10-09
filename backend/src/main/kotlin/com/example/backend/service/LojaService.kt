@@ -64,7 +64,12 @@ class LojaService(
         }
 
         val token = tokenUtil.gerarToken(loja.email)
-        return LoginResponse(token = token)
+        return LoginResponse(
+            token = token,
+            lojaId = loja.id!!,
+            nomeLoja = loja.nome,
+            emailLoja = loja.email
+        )
     }
 
     @Transactional
