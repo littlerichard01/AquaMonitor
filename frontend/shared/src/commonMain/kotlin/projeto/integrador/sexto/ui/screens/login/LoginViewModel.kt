@@ -3,18 +3,21 @@ package projeto.integrador.sexto.ui.screens.login
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import projeto.integrador.sexto.data.local.AuthStore
+import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.di.ProvedorDependencias
 
-// ViewModel da tela de login.
-// Ele guarda o estado da tela e a logica de negocio (validacao, autenticacao).
-// Nunca coloque logica de UI dentro do ViewModel: ele so manipula estado.
-// A UI observa o estado e se redesenha automaticamente quando ele muda.
-//
-// Nota: nao usamos androidx.lifecycle.ViewModel aqui por simplicidade.
-// Basta manter uma instancia com remember{...} na tela (ver LoginViewModelFactory.kt).
-class LoginViewModel {
+class LoginViewModel(
+    private val api: AquaMonitorApi = ProvedorDependencias.api,
+    private val authStore: AuthStore = ProvedorDependencias.authStore
+) {
 
-    // Estado da tela. Tudo que a tela precisa saber fica encapsulado aqui.
-    // Usamos um data class para facilitar a leitura: a UI simplesmente le os campos.
     data class UiState(
         val email: String = "",
         val senha: String = "",
@@ -22,38 +25,40 @@ class LoginViewModel {
         val erroEmail: String? = null,
         val erroSenha: String? = null,
         val erroGeral: String? = null,
-        val loginRealizadoComSucesso: String? = null
+        val loginRealizadoComSucesso: String? = null,
+        val mensagemInformativa: String? = null
     )
 
-    // Estado observavel. Quando qualquer campo muda, a tela se recompõe.
     var uiState by mutableStateOf(UiState())
         private set
 
-    // Chamado pela UI quando o usuario digita no campo de email.
+    private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
     fun aoMudarEmail(novoEmail: String) {
-        // Copia o estado atual substituindo apenas o email.
-        // Tambem limpa o erro especifico do campo quando o usuario tenta editar.
         uiState = uiState.copy(
             email = novoEmail,
             erroEmail = null,
-            erroGeral = null
+            erroGeral = null,
+            mensagemInformativa = null
         )
     }
 
-    // Chamado pela UI quando o usuario digita no campo de senha.
     fun aoMudarSenha(novaSenha: String) {
         uiState = uiState.copy(
             senha = novaSenha,
             erroSenha = null,
-            erroGeral = null
+            erroGeral = null,
+            mensagemInformativa = null
         )
     }
 
-    // Chamado quando o usuario clica em "Entrar".
-    // Retorna true se a validacao passou, e ai a tela pode navegar.
-    // Retorna false se houve erro de validacao.
-    fun tentarLogar(): Boolean {
-        // 1. Validacao de campos.
+    fun definirMensagemInformativa(mensagem: String?) {
+        uiState = uiState.copy(mensagemInformativa = mensagem)
+    }
+
+    fun tentarLogar() {
+        if (uiState.carregando) return
+
         val erros = mutableMapOf<String, String>()
 
         if (uiState.email.isBlank()) {
@@ -64,8 +69,8 @@ class LoginViewModel {
 
         if (uiState.senha.isBlank()) {
             erros["senha"] = "Informe sua senha."
-        } else if (uiState.senha.length < 3) {
-            erros["senha"] = "Senha muito curta."
+        } else if (uiState.senha.length < 6) {
+            erros["senha"] = "Senha muito curta (minimo 6 caracteres)."
         }
 
         if (erros.isNotEmpty()) {
@@ -73,14 +78,43 @@ class LoginViewModel {
                 erroEmail = erros["email"],
                 erroSenha = erros["senha"]
             )
-            return false
+            return
         }
 
-        // 2. Se passou na validacao, simulamos um login simples.
-        // Nao tem backend ainda, entao consideramos qualquer email/senha >= 3
-        // como valido e extraimos o "nome" do usuario (parte antes do @).
-        val nomeUsuario = uiState.email.substringBefore("@").ifBlank { "Usuario" }
-        uiState = uiState.copy(loginRealizadoComSucesso = nomeUsuario)
-        return true
+        scope.launch {
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null,
+                loginRealizadoComSucesso = null
+            )
+
+            when (val resultado = api.login(uiState.email, uiState.senha)) {
+                is ResultadoApi.Sucesso -> {
+                    val dados = resultado.dados
+                    authStore.salvarSessao(
+                        token = dados.token,
+                        tipoToken = dados.tipo,
+                        lojaId = dados.lojaId,
+                        nomeLoja = dados.nomeLoja,
+                        emailLoja = dados.emailLoja
+                    )
+                    uiState = uiState.copy(
+                        carregando = false,
+                        loginRealizadoComSucesso = dados.nomeLoja
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun onCleared() {
+        scope.cancel()
     }
 }

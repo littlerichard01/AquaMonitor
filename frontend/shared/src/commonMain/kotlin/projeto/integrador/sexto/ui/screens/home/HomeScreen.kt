@@ -22,13 +22,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import projeto.integrador.sexto.ui.components.BotaoPrimario
-import projeto.integrador.sexto.ui.components.CardSimples
 
-// Tela Home.
-//
-// Parametros:
-//   viewModel -> estado e logica.
-//   aoSair -> callback executado ao clicar em "Sair" (usado pelo NavGraph).
+private val entidadesDashboard = listOf(
+    "Minha Loja",
+    "Especies",
+    "Aquarios",
+    "Compradores",
+    "Especimes",
+    "Configuracoes de Temperatura",
+    "Programacoes de Alimentacao",
+    "Alertas",
+    "Dispositivos IoT",
+    "Leituras de Temperatura",
+    "Vendas"
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -39,11 +47,10 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            // Barra superior com titulo do app.
             TopAppBar(
                 title = {
                     Text(
-                        text = "Projeto Integrador",
+                        text = "AquaMonitor",
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 },
@@ -62,13 +69,12 @@ fun HomeScreen(
             contentAlignment = Alignment.Center
         ) {
             when {
-                // Estado de carregamento.
                 state.carregando -> {
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                // Tela carregada: exibe a saudacao, lista e botao de sair.
+
                 else -> {
                     Column(
                         modifier = Modifier
@@ -76,38 +82,33 @@ fun HomeScreen(
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // Saudacao ao usuario logado.
                         Text(
                             text = state.saudacao,
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "Confira o que ja esta pronto:",
+                            text = "Escolha uma entidade para testar as rotas:",
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        // Lista (rolavel) com os cards de exemplo.
-                        // LazyColumn = RecyclerView = FlatList = map de divs.
                         LazyColumn(
                             modifier = Modifier.fillMaxWidth().weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            items(state.itens) { item ->
-                                CardSimples(titulo = item.titulo) {
-                                    Text(
-                                        text = item.descricao,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                            items(entidadesDashboard) { entidade ->
+                                BotaoPrimario(
+                                    texto = entidade,
+                                    onClick = {
+                                        viewModel.abrirEntidade(entidade)
+                                    }
+                                )
                             }
                         }
 
                         Spacer(Modifier.height(8.dp))
 
-                        // Botao para fazer logout e voltar para login.
                         BotaoPrimario(
                             texto = "Sair",
                             onClick = {
