@@ -17,6 +17,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import projeto.integrador.sexto.data.BASE_URL_BACKEND
+import projeto.integrador.sexto.data.dto.AquarioRequestDto
+import projeto.integrador.sexto.data.dto.AquarioResponseDto
 import projeto.integrador.sexto.data.dto.LojaLoginRequestDto
 import projeto.integrador.sexto.data.dto.LojaRequestDto
 import projeto.integrador.sexto.data.dto.LojaResponseDto
@@ -41,7 +43,7 @@ class AquaMonitorApi {
 
     suspend fun login(email: String, senha: String): ResultadoApi<LoginResponseDto> {
         return executarChamadaPost(
-            caminho = "/api/auth/login",
+            caminho = "/api/auth/signin",
             corpo = LojaLoginRequestDto(email = email.trim().lowercase(), senha = senha)
         )
     }
@@ -52,12 +54,21 @@ class AquaMonitorApi {
         senha: String
     ): ResultadoApi<LojaResponseDto> {
         return executarChamadaPost(
-            caminho = "/api/auth/cadastrar",
+            caminho = "/api/auth/signup",
             corpo = LojaRequestDto(
                 nome = nome.trim(),
                 email = email.trim().lowercase(),
                 senha = senha
             )
+        )
+    }
+
+    suspend fun criarAquario(
+        request: AquarioRequestDto
+    ): ResultadoApi<AquarioResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/aquarios",
+            corpo = request
         )
     }
 

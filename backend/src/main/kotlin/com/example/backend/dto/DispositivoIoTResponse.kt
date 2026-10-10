@@ -1,6 +1,5 @@
 package com.example.backend.dto
 
-import com.example.backend.entity.DispositivoIoT
 import com.example.backend.entity.StatusDispositivo
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDateTime
@@ -33,26 +32,4 @@ data class DispositivoIoTResponse(
 
     @Schema(description = "Data e hora da ultima atualizacao")
     val atualizadoEm: LocalDateTime
-) {
-    companion object {
-        fun de(entidade: DispositivoIoT): DispositivoIoTResponse {
-            return DispositivoIoTResponse(
-                id = entidade.id!!,
-                nome = entidade.nome,
-                identificacao = entidade.identificacao,
-                mqttTopic = entidade.mqttTopic,
-                status = entidade.status,
-                ultimaComunicacao = entidade.ultimaComunicacao,
-                aquario = entidade.aquario?.let {
-                    AquarioResumo(
-                        id = it.id!!,
-                        nome = it.nome,
-                        status = it.status
-                    )
-                },
-                criadoEm = entidade.criadoEm,
-                atualizadoEm = entidade.atualizadoEm
-            )
-        }
-    }
-}
+)

@@ -8,12 +8,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import projeto.integrador.sexto.di.ProvedorDependencias
+import projeto.integrador.sexto.ui.screens.aquario.AquarioFormularioTela
 import projeto.integrador.sexto.ui.screens.cadastro.RegistrationScreen
 import projeto.integrador.sexto.ui.screens.cadastro.lembrarRegistrationViewModel
 import projeto.integrador.sexto.ui.screens.home.HomeScreen
 import projeto.integrador.sexto.ui.screens.home.lembrarHomeViewModel
 import projeto.integrador.sexto.ui.screens.login.LoginScreen
 import projeto.integrador.sexto.ui.screens.login.lembrarLoginViewModel
+import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 
 class AppNavController {
 
@@ -97,7 +99,25 @@ fun AppNavHost(navController: AppNavController) {
                 aoSair = {
                     ProvedorDependencias.authStore.limparSessao()
                     navController.navegarELimpar(RotaApp.Login())
+                },
+                aoSelecionarEntidade = { entidade ->
+                    when (entidade) {
+                        "Cadastrar Loja" -> navController.navegarPara(RotaApp.FormularioLoja)
+                        "Aquarios" -> navController.navegarPara(RotaApp.FormularioAquario)
+                    }
                 }
+            )
+        }
+
+        is RotaApp.FormularioLoja -> {
+            LojaFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioAquario -> {
+            AquarioFormularioTela(
+                aoVoltar = { navController.voltar() }
             )
         }
     }

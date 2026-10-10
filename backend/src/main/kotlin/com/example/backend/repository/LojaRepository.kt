@@ -15,4 +15,7 @@ interface LojaRepository : JpaRepository<Loja, Long> {
 
     @Query("SELECT COUNT(l) > 0 FROM Loja l WHERE l.email = :email AND l.id <> :id")
     fun existsByEmailAndIdNot(@Param("email") email: String, @Param("id") id: Long): Boolean
+
+    @Query("SELECT l FROM Loja l WHERE LOWER(l.nome) LIKE LOWER(CONCAT('%', :nome, '%')) ORDER BY l.nome ASC")
+    fun buscarPorNomeParcial(@Param("nome") nome: String): List<Loja>
 }

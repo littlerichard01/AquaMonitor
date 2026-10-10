@@ -37,7 +37,7 @@ class SwaggerConfig {
                             .name(BEARER_JWT)
                             .description(
                                 "Autenticacao por Bearer Token JWT. " +
-                                    "Acesse POST /api/auth/login para obter um token, " +
+                                    "Acesse POST /api/auth/signin para obter um token, " +
                                     "depois clique em Authorize e cole o valor (sem a palavra 'Bearer')."
                             )
                     )
@@ -55,8 +55,8 @@ class SwaggerConfig {
                             "dispositivos IoT, configurações de temperatura, programações de alimentação e " +
                             "recebimento de leituras de temperatura via integração MQTT com ESP32.\n\n" +
                             "**Autenticacao**\n\n" +
-                            "1. Utilize `POST /api/auth/cadastrar` para criar uma conta de loja (publica).\n" +
-                            "2. Utilize `POST /api/auth/login` para obter um token JWT (publico).\n" +
+                            "1. Utilize `POST /api/auth/signup` para criar uma conta de loja (publica).\n" +
+                            "2. Utilize `POST /api/auth/signin` para obter um token JWT (publico).\n" +
                             "3. Clique no botao Authorize no topo da pagina e cole o token.\n" +
                             "4. Todos os outros endpoints exigem autenticacao via Bearer Token."
                     )
