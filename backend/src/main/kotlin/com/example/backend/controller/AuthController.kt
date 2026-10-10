@@ -22,7 +22,7 @@ class AuthController(
     private val lojaService: LojaService
 ) {
 
-    @PostMapping("/cadastrar")
+    @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cadastrar uma nova Loja no sistema")
     @ApiResponses(
@@ -35,7 +35,7 @@ class AuthController(
         return lojaService.cadastrar(request)
     }
 
-    @PostMapping("/login")
+    @PostMapping("/signin")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Realizar login de uma Loja")
     @ApiResponses(

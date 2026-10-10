@@ -3,9 +3,9 @@ package com.example.backend.service
 import com.example.backend.dto.DispositivoIoTRequest
 import com.example.backend.dto.DispositivoIoTResponse
 import com.example.backend.entity.DispositivoIoT
-import com.example.backend.entity.StatusDispositivo
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
+import com.example.backend.mapper.DispositivoIoTMapper
 import com.example.backend.repository.DispositivoIoTRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -14,16 +14,17 @@ import org.springframework.transaction.annotation.Transactional
 class DispositivoIoTService(
     private val repository: DispositivoIoTRepository,
     private val aquarioService: AquarioService,
-    private val lojaService: LojaService
+    private val lojaService: LojaService,
+    private val mapper: DispositivoIoTMapper
 ) {
 
     fun listarTodosDaLoja(): List<DispositivoIoTResponse> {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
-        return repository.findAllByLojaId(lojaAutenticada.id!!).map(DispositivoIoTResponse::de)
+        return repository.findAllByLojaId(lojaAutenticada.id!!).map(mapper::paraResponse)
     }
 
     fun buscarPorIdDaLoja(id: Long): DispositivoIoTResponse {
-        return DispositivoIoTResponse.de(buscarEntidadeDaLojaOuFalhar(id))
+        return mapper.paraResponse(buscarEntidadeDaLojaOuFalhar(id))
     }
 
     private fun buscarEntidadeDaLojaOuFalhar(id: Long): DispositivoIoT {
@@ -51,15 +52,8 @@ class DispositivoIoTService(
             throw ErroValidacaoException("Aquario com id ${request.aquarioId} nao pertence a sua loja.")
         }
 
-        val entidade = DispositivoIoT(
-            nome = request.nome.trim(),
-            identificacao = identificacaoNova,
-            mqttTopic = request.mqttTopic.trim(),
-            status = request.status ?: StatusDispositivo.OFFLINE,
-            ultimaComunicacao = null,
-            aquario = aquario
-        )
-        return DispositivoIoTResponse.de(repository.save(entidade))
+        val entidade = mapper.paraEntidade(request, aquario)
+        return mapper.paraResponse(repository.save(entidade))
     }
 
     @Transactional
@@ -76,13 +70,9 @@ class DispositivoIoTService(
             throw ErroValidacaoException("Aquario com id ${request.aquarioId} nao pertence a sua loja.")
         }
 
-        entidade.nome = request.nome.trim()
-        entidade.identificacao = identificacaoNova
-        entidade.mqttTopic = request.mqttTopic.trim()
-        entidade.status = request.status ?: StatusDispositivo.OFFLINE
-        entidade.aquario = aquario
+        mapper.atualizarEntidade(entidade, request, aquario)
 
-        return DispositivoIoTResponse.de(repository.save(entidade))
+        return mapper.paraResponse(repository.save(entidade))
     }
 
     @Transactional

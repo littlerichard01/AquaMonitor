@@ -1,6 +1,5 @@
 package com.example.backend.dto
 
-import com.example.backend.entity.Loja
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDateTime
 
@@ -23,17 +22,4 @@ data class LojaResponse(
 
     @Schema(description = "Data e hora da ultima atualizacao")
     val atualizadoEm: LocalDateTime
-) {
-    companion object {
-        fun de(entidade: Loja): LojaResponse {
-            return LojaResponse(
-                id = entidade.id!!,
-                nome = entidade.nome,
-                email = entidade.email,
-                ativo = entidade.ativo,
-                criadoEm = entidade.criadoEm,
-                atualizadoEm = entidade.atualizadoEm
-            )
-        }
-    }
-}
+)

@@ -14,6 +14,10 @@ sealed class RotaApp {
     // Tela principal apos o login, recebe o nome do usuario como argumento.
     data class Home(val nomeUsuario: String = VALOR_PADRAO_NOME_USUARIO) : RotaApp()
 
+    data object FormularioLoja : RotaApp()
+
+    data object FormularioAquario : RotaApp()
+
     companion object {
         const val VALOR_PADRAO_NOME_USUARIO = "Usuario"
     }

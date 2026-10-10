@@ -11,6 +11,7 @@ import com.example.backend.exception.CredenciaisIncorretasException
 import com.example.backend.exception.EmailJaCadastradoException
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
+import com.example.backend.mapper.LojaMapper
 import com.example.backend.repository.LojaRepository
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -21,11 +22,12 @@ import org.springframework.transaction.annotation.Transactional
 class LojaService(
     private val lojaRepository: LojaRepository,
     private val passwordEncoder: PasswordEncoder,
-    private val tokenUtil: TokenUtil
+    private val tokenUtil: TokenUtil,
+    private val lojaMapper: LojaMapper
 ) {
 
     fun buscarPerfilAutenticado(): LojaResponse {
-        return LojaResponse.de(buscarLojaAutenticada())
+        return lojaMapper.paraResponse(buscarLojaAutenticada())
     }
 
     @Transactional
@@ -41,15 +43,10 @@ class LojaService(
         val senhaCriptografadaRaw: CharSequence? = passwordEncoder.encode(senhaLimpa)
         val senhaCriptografada: String = senhaCriptografadaRaw.toString()
 
-        val novaLoja = Loja(
-            nome = request.nome.trim(),
-            email = emailTratado,
-            senha = senhaCriptografada,
-            ativo = request.ativo ?: true
-        )
+        val novaLoja = lojaMapper.paraEntidade(request, senhaCriptografada)
 
         val lojaSalva = lojaRepository.save(novaLoja)
-        return LojaResponse.de(lojaSalva)
+        return lojaMapper.paraResponse(lojaSalva)
     }
 
     fun login(request: LojaLoginRequest): LoginResponse {
@@ -82,9 +79,7 @@ class LojaService(
             throw EmailJaCadastradoException("Este email ja esta cadastrado no sistema.")
         }
 
-        lojaAlvo.nome = request.nome.trim()
-        lojaAlvo.email = emailTratado
-        lojaAlvo.ativo = request.ativo ?: true
+        lojaMapper.atualizarEntidade(lojaAlvo, request)
 
         val senhaInformada: String? = request.senha?.trim()?.ifBlank { null }
         if (senhaInformada != null) {
@@ -96,7 +91,7 @@ class LojaService(
         }
 
         val atualizada = lojaRepository.save(lojaAlvo)
-        return LojaResponse.de(atualizada)
+        return lojaMapper.paraResponse(atualizada)
     }
 
     @Transactional

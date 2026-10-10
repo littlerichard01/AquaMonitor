@@ -33,7 +33,8 @@ import projeto.integrador.sexto.ui.components.CardSimples
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
-    aoSair: () -> Unit
+    aoSair: () -> Unit,
+    aoSelecionarEntidade: (String) -> Unit
 ) {
     val state = viewModel.uiState
 

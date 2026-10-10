@@ -11,6 +11,7 @@ import projeto.integrador.sexto.ui.screens.home.HomeScreen
 import projeto.integrador.sexto.ui.screens.home.lembrarHomeViewModel
 import projeto.integrador.sexto.ui.screens.login.LoginScreen
 import projeto.integrador.sexto.ui.screens.login.lembrarLoginViewModel
+import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 
 // Controlador de navegacao customizado, sem dependencias de bibliotecas externas.
 // Funciona da mesma forma em Android, Desktop e Web.
@@ -110,6 +111,18 @@ fun AppNavHost(navController: AppNavController) {
                     // Logout: limpa a pilha e volta para o Login.
                     navController.navegarELimpar(RotaApp.Login)
                 }
+            )
+        }
+
+        is RotaApp.FormularioLoja -> {
+            LojaFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioAquario -> {
+            AquarioFormularioTela(
+                aoVoltar = { navController.voltar() }
             )
         }
     }

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/lojas")
 @Tag(
     name = "Lojas",
-    description = "CRUD de Lojas (contas de acesso). O cadastro publico fica em POST /api/auth/cadastrar."
+    description = "CRUD de Lojas (contas de acesso). O cadastro publico fica em POST /api/auth/signup."
 )
 class LojaController(
     private val service: LojaService

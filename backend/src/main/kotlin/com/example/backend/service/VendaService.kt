@@ -9,6 +9,7 @@ import com.example.backend.entity.StatusEspecime
 import com.example.backend.entity.Venda
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
+import com.example.backend.mapper.VendaMapper
 import com.example.backend.repository.AquarioRepository
 import com.example.backend.repository.EspecimeRepository
 import com.example.backend.repository.VendaRepository
@@ -25,16 +26,17 @@ class VendaService(
     private val compradorService: CompradorService,
     private val aquarioService: AquarioService,
     private val especimeService: EspecimeService,
-    private val lojaService: LojaService
+    private val lojaService: LojaService,
+    private val mapper: VendaMapper
 ) {
 
     fun listarTodosDaLoja(): List<VendaResponse> {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
-        return repository.findAllByLojaId(lojaAutenticada.id!!).map(VendaResponse::de)
+        return repository.findAllByLojaId(lojaAutenticada.id!!).map(mapper::paraResponse)
     }
 
     fun buscarPorIdDaLoja(id: Long): VendaResponse {
-        return VendaResponse.de(buscarEntidadeDaLojaOuFalhar(id))
+        return mapper.paraResponse(buscarEntidadeDaLojaOuFalhar(id))
     }
 
     private fun buscarEntidadeDaLojaOuFalhar(id: Long): Venda {
@@ -79,16 +81,9 @@ class VendaService(
             aquarioRepository.save(aquarioAlvo)
         }
 
-        val venda = Venda(
-            valor = request.valor,
-            dataVenda = request.dataVenda ?: LocalDateTime.now(),
-            observacoes = request.observacoes?.trim()?.ifBlank { null },
-            comprador = comprador,
-            especime = especimeAlvo,
-            aquario = aquarioAlvo,
-            loja = lojaAutenticada
-        )
-        return VendaResponse.de(repository.save(venda))
+
+        val venda = mapper.paraEntidade(request, comprador, especimeAlvo, aquarioAlvo, lojaAutenticada)
+        return mapper.paraResponse(repository.save(venda))
     }
 
     @Transactional
