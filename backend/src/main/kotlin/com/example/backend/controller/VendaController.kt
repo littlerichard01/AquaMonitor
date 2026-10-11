@@ -72,11 +72,51 @@ class VendaController(
                 responseCode = "400",
                 description = "Regra XOR violada, item ja vendido, valor <= 0, data futura ou itens de outra loja"
             ),
-            ApiResponse(responseCode = "404", description = "Comprador ou item (especime/aquario) nao encontrado na loja")
+            ApiResponse(
+                responseCode = "404",
+                description = "Comprador ou item (especime/aquario) nao encontrado na loja"
+            )
         ]
     )
     fun criar(@Valid @RequestBody request: VendaRequest): ResponseEntity<VendaResponse> {
         val nova = service.criar(request)
         return ResponseEntity.status(HttpStatus.CREATED).body(nova)
+    }
+
+    @PutMapping("/{id}")
+    @Operation(
+        summary = "Atualiza uma venda existente",
+        description = "Atualiza valor, data, comprador, especime ou aquario. 404 se a venda nao pertencer a loja."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Venda atualizada com sucesso"),
+            ApiResponse(responseCode = "400", description = "Dados invalidos, regra XOR violada ou item ja vendido"),
+            ApiResponse(responseCode = "404", description = "Venda nao encontrada na loja")
+        ]
+    )
+    fun atualizar(
+        @Parameter(description = "ID da venda") @PathVariable id: Long,
+        @Valid @RequestBody request: VendaRequest
+    ): ResponseEntity<VendaResponse> {
+        return ResponseEntity.ok(service.atualizar(id, request))
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+        summary = "Exclui uma venda",
+        description = "Remove uma venda do banco e restaura o status do item para DISPONIVEL. 404 se nao pertencer a loja autenticada."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "204", description = "Venda excluida com sucesso"),
+            ApiResponse(responseCode = "404", description = "Venda nao encontrada na loja")
+        ]
+    )
+    fun remover(
+        @Parameter(description = "ID da venda") @PathVariable id: Long
+    ): ResponseEntity<Void> {
+        service.remover(id)
+        return ResponseEntity.noContent().build()
     }
 }
