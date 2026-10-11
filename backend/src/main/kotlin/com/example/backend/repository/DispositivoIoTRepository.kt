@@ -25,4 +25,11 @@ interface DispositivoIoTRepository : JpaRepository<DispositivoIoT, Long> {
 
     @Query("SELECT COUNT(d) > 0 FROM DispositivoIoT d JOIN d.aquario a WHERE d.id = :id AND a.loja.id = :lojaId")
     fun existsByIdAndLojaId(@Param("id") id: Long, @Param("lojaId") lojaId: Long): Boolean
+
+    @Query("SELECT d FROM DispositivoIoT d JOIN d.aquario a WHERE a.loja.id = :lojaId AND LOWER(d.nome) LIKE LOWER(CONCAT('%', :nome, '%')) ORDER BY d.nome ASC")
+    fun buscarPorNomeParcial(
+        @Param("nome") nome: String,
+        @Param("lojaId") lojaId: Long
+    ): List<DispositivoIoT>
+
 }
