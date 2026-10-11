@@ -13,7 +13,7 @@ class ProgramacaoAlimentacao(
     @Column(name = "horario", nullable = false, length = 5)
     var horario: String,
 
-    @Column(name = "descricao")
+    @Column(name = "descricao", length = 255)
     var descricao: String? = null,
 
     @Column(name = "ativo", nullable = false)
