@@ -5,6 +5,7 @@ import com.example.backend.dto.EspecieResponse
 import com.example.backend.entity.Especie
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
+import com.example.backend.mapper.EspecieMapper
 import com.example.backend.repository.EspecieRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -12,45 +13,34 @@ import java.math.BigDecimal
 
 @Service
 class EspecieService(
-    private val repository: EspecieRepository
+    private val repository: EspecieRepository,
+    private val mapper: EspecieMapper
 ) {
 
     fun listarTodos(): List<EspecieResponse> {
-        return repository.findAll().map(EspecieResponse::de)
+        return repository.findAll().map(mapper::paraResponse)
     }
 
     fun buscarPorId(id: Long): EspecieResponse {
         val entidade = buscarEntidadeOuFalhar(id)
-        return EspecieResponse.de(entidade)
+        return mapper.paraResponse(entidade)
     }
 
     @Transactional
     fun criar(request: EspecieRequest): EspecieResponse {
         validarRequest(request)
-        val entidade = Especie(
-            nomePopular = request.nomePopular.trim(),
-            nomeCientifico = request.nomeCientifico?.trim()?.ifBlank { null },
-            tipo = request.tipo,
-            descricao = request.descricao?.trim()?.ifBlank { null },
-            temperaturaMinima = request.temperaturaMinima,
-            temperaturaMaxima = request.temperaturaMaxima
-        )
+        val entidade = mapper.paraEntidade(request)
         val salva = repository.save(entidade)
-        return EspecieResponse.de(salva)
+        return mapper.paraResponse(salva)
     }
 
     @Transactional
     fun atualizar(id: Long, request: EspecieRequest): EspecieResponse {
         validarRequest(request)
         val entidade = buscarEntidadeOuFalhar(id)
-        entidade.nomePopular = request.nomePopular.trim()
-        entidade.nomeCientifico = request.nomeCientifico?.trim()?.ifBlank { null }
-        entidade.tipo = request.tipo
-        entidade.descricao = request.descricao?.trim()?.ifBlank { null }
-        entidade.temperaturaMinima = request.temperaturaMinima
-        entidade.temperaturaMaxima = request.temperaturaMaxima
-        val atualizada = repository.save(entidade)
-        return EspecieResponse.de(atualizada)
+        val atualizada = mapper.atualizarEntidade(entidade, request)
+        val salva = repository.save(atualizada)
+        return mapper.paraResponse(atualizada)
     }
 
     @Transactional

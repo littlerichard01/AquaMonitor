@@ -34,20 +34,4 @@ data class EspecieResponse(
 
     @Schema(description = "Data e hora da ultima atualizacao")
     val atualizadoEm: LocalDateTime
-) {
-    companion object {
-        fun de(entidade: Especie): EspecieResponse {
-            return EspecieResponse(
-                id = entidade.id!!,
-                nomePopular = entidade.nomePopular,
-                nomeCientifico = entidade.nomeCientifico,
-                tipo = entidade.tipo,
-                descricao = entidade.descricao,
-                temperaturaMinima = entidade.temperaturaMinima,
-                temperaturaMaxima = entidade.temperaturaMaxima,
-                criadoEm = entidade.criadoEm,
-                atualizadoEm = entidade.atualizadoEm
-            )
-        }
-    }
-}
+)
