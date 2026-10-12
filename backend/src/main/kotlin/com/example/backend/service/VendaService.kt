@@ -139,7 +139,7 @@ class VendaService(
         venda.aquario = novoAquario
 
         val atualizada = repository.save(venda)
-        return VendaResponse.de(atualizada)
+        return mapper.paraResponse(atualizada)
     }
 
     private fun validarRequest(request: VendaRequest) {

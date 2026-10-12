@@ -6,6 +6,7 @@ import com.example.backend.entity.LeituraTemperatura
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
 import com.example.backend.repository.DispositivoIoTRepository
+import com.example.backend.mapper.LeituraTemperaturaMapper
 import com.example.backend.repository.LeituraTemperaturaRepository
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
@@ -19,7 +20,8 @@ class LeituraTemperaturaService(
     private val aquarioService: AquarioService,
     private val dispositivoIoTRepository: DispositivoIoTRepository,
     private val dispositivoIoTService: DispositivoIoTService,
-    private val lojaService: LojaService
+    private val lojaService: LojaService,
+    private val mapper: LeituraTemperaturaMapper
 ) {
 
     companion object {
@@ -31,10 +33,13 @@ class LeituraTemperaturaService(
         val tamanho = if (limite in 1..TAMANHO_PAGINA_PADRAO) limite else TAMANHO_PAGINA_PADRAO
         val pageable = PageRequest.of(0, tamanho, Sort.by(Sort.Direction.DESC, "dataHora"))
         return repository.findAllByLojaId(lojaAutenticada.id!!, pageable)
-            .map(LeituraTemperaturaResponse::de)
+            .map(mapper::paraResponse)
     }
 
-    fun listarUltimasPorAquario(aquarioId: Long, limite: Int = TAMANHO_PAGINA_PADRAO): List<LeituraTemperaturaResponse> {
+    fun listarUltimasPorAquario(
+        aquarioId: Long,
+        limite: Int = TAMANHO_PAGINA_PADRAO
+    ): List<LeituraTemperaturaResponse> {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
         if (!aquarioService.entidadePertenceALoja(aquarioId)) {
             throw RegraNaoEncontradoException("Aquario com id $aquarioId nao pertence a sua loja.")
@@ -42,14 +47,14 @@ class LeituraTemperaturaService(
         val tamanho = if (limite in 1..TAMANHO_PAGINA_PADRAO) limite else TAMANHO_PAGINA_PADRAO
         val pageable = PageRequest.of(0, tamanho, Sort.by(Sort.Direction.DESC, "dataHora"))
         return repository.findAllByAquarioDaLoja(lojaAutenticada.id!!, aquarioId, pageable)
-            .map(LeituraTemperaturaResponse::de)
+            .map(mapper::paraResponse)
     }
 
     fun buscarPorIdDaLoja(id: Long): LeituraTemperaturaResponse {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
         val entidade = repository.findByIdAndLojaId(id, lojaAutenticada.id!!)
             ?: throw RegraNaoEncontradoException("LeituraTemperatura com id $id nao foi encontrada na sua loja.")
-        return LeituraTemperaturaResponse.de(entidade)
+        return mapper.paraResponse(entidade)
     }
 
     @Transactional
@@ -69,16 +74,12 @@ class LeituraTemperaturaService(
             throw ErroValidacaoException("Data/hora da leitura nao pode ser no futuro.")
         }
 
-        val entidade = LeituraTemperatura(
-            temperatura = request.temperatura,
-            dataHora = dataHora,
-            aquario = aquario,
-            dispositivoIoT = dispositivo
-        )
+        val entidade = mapper.paraEntidade(request, aquario, dispositivo, dataHora)
+
         dispositivo.ultimaComunicacao = dataHora
         dispositivoIoTRepository.save(dispositivo)
 
         val salva = repository.save(entidade)
-        return LeituraTemperaturaResponse.de(salva)
+        return mapper.paraResponse(entidade)
     }
 }

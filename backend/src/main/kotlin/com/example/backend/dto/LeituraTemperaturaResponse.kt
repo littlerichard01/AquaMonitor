@@ -22,28 +22,7 @@ data class LeituraTemperaturaResponse(
 
     @Schema(description = "Resumo do DispositivoIoT medidor")
     val dispositivoIoT: DispositivoIoTResumo
-) {
-    companion object {
-        fun de(entidade: LeituraTemperatura): LeituraTemperaturaResponse {
-            return LeituraTemperaturaResponse(
-                id = entidade.id!!,
-                temperatura = entidade.temperatura,
-                dataHora = entidade.dataHora,
-                aquario = AquarioResumo(
-                    id = entidade.aquario.id!!,
-                    nome = entidade.aquario.nome,
-                    status = entidade.aquario.status
-                ),
-                dispositivoIoT = DispositivoIoTResumo(
-                    id = entidade.dispositivoIoT.id!!,
-                    nome = entidade.dispositivoIoT.nome,
-                    identificacao = entidade.dispositivoIoT.identificacao,
-                    status = entidade.dispositivoIoT.status
-                )
-            )
-        }
-    }
-}
+)
 
 @Schema(description = "Resumo simplificado de um DispositivoIoT (para embutir em responses).")
 data class DispositivoIoTResumo(
