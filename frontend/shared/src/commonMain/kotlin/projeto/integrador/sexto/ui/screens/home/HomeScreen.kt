@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import projeto.integrador.sexto.ui.components.BotaoPrimario
 
 private val entidadesDashboard = listOf(
-    "Minha Loja",
+    "Cadastrar Loja",
     "Especies",
     "Aquarios",
     "Compradores",
@@ -103,6 +103,7 @@ fun HomeScreen(
                                     texto = entidade,
                                     onClick = {
                                         viewModel.abrirEntidade(entidade)
+                                        aoSelecionarEntidade(entidade)
                                     }
                                 )
                             }
