@@ -12,7 +12,7 @@ class Especime(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    @Column(name = "identificacao", nullable = false, unique = true)
+    @Column(name = "identificacao", nullable = false, unique = true,  length = 150)
     var identificacao: String,
 
     @Column(name = "preco", nullable = false, precision = 12, scale = 2)

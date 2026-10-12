@@ -17,4 +17,10 @@ interface VendaRepository : JpaRepository<Venda, Long> {
 
     @Query("SELECT COUNT(v) > 0 FROM Venda v WHERE v.id = :id AND v.loja.id = :lojaId")
     fun existsByIdAndLojaId(@Param("id") id: Long, @Param("lojaId") lojaId: Long): Boolean
+
+    @Query("SELECT v FROM Venda v JOIN v.comprador c WHERE v.loja.id = :lojaId AND LOWER(c.nome) LIKE LOWER(CONCAT('%', :nomeComprador, '%')) ORDER BY v.dataVenda DESC")
+    fun buscarPorNomeCompradorParcial(
+        @Param("nomeComprador") nomeComprador: String,
+        @Param("lojaId") lojaId: Long
+    ): List<Venda>
 }

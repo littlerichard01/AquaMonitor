@@ -22,5 +22,6 @@ data class AlertaRequest(
 
     @field:NotNull(message = "ID do aquario e obrigatorio")
     @Schema(description = "ID do Aquario associado ao alerta", example = "3")
+    @Positive(message = "ID do aquario deve ser maior que zero")
     val aquarioId: Long
 )

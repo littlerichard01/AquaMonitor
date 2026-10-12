@@ -7,23 +7,28 @@ import com.example.backend.exception.RegraNaoEncontradoException
 import com.example.backend.repository.CompradorRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import com.example.backend.mapper.CompradorMapper
 
 @Service
 class CompradorService(
     private val repository: CompradorRepository,
-    private val lojaService: LojaService
+    private val lojaService: LojaService,
+    private val mapper: CompradorMapper
 ) {
 
     fun listarTodosDaLoja(): List<CompradorResponse> {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
-        return repository.findAllByLojaId(lojaAutenticada.id!!).map(CompradorResponse::de)
+
+        return repository.findAllByLojaId(lojaAutenticada.id!!)
+            .map(mapper::paraResponse)
     }
 
     fun buscarPorIdDaLoja(id: Long): CompradorResponse {
-        return CompradorResponse.de(buscarEntidadeDaLojaOuFalhar(id))
+        return mapper.paraResponse(buscarEntidadeDaLojaOuFalhar(id))
     }
 
     fun buscarEntidadeDaLojaOuFalhar(id: Long): Comprador {
+
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
         return repository.findByIdAndLojaId(id, lojaAutenticada.id!!)
             ?: throw RegraNaoEncontradoException("Comprador com id $id nao foi encontrado na sua loja.")
@@ -38,31 +43,24 @@ class CompradorService(
     fun criar(request: CompradorRequest): CompradorResponse {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
 
-        val entidade = Comprador(
-            nome = request.nome.trim(),
-            cpf = request.cpf?.trim()?.replace("[^0-9]".toRegex(), "")?.ifBlank { null },
-            email = request.email?.trim()?.lowercase()?.ifBlank { null },
-            telefone = request.telefone?.trim()?.replace("[^0-9+]".toRegex(), "")?.ifBlank { null },
-            observacoes = request.observacoes?.trim()?.ifBlank { null }
-        )
-        entidade.lojas.add(lojaAutenticada)
-        lojaAutenticada.compradores.add(entidade)
-
+        val entidade = mapper.paraEntidade(request, lojaAutenticada)
         val salvo = repository.save(entidade)
-        return CompradorResponse.de(salvo)
+
+        return mapper.paraResponse(salvo)
     }
 
     @Transactional
-    fun atualizar(id: Long, request: CompradorRequest): CompradorResponse {
+    fun atualizar(
+        id: Long,
+        request: CompradorRequest
+    ): CompradorResponse {
         val entidade = buscarEntidadeDaLojaOuFalhar(id)
 
-        entidade.nome = request.nome.trim()
-        entidade.cpf = request.cpf?.trim()?.replace("[^0-9]".toRegex(), "")?.ifBlank { null }
-        entidade.email = request.email?.trim()?.lowercase()?.ifBlank { null }
-        entidade.telefone = request.telefone?.trim()?.replace("[^0-9+]".toRegex(), "")?.ifBlank { null }
-        entidade.observacoes = request.observacoes?.trim()?.ifBlank { null }
+        mapper.atualizarEntidade(entidade, request)
 
-        return CompradorResponse.de(repository.save(entidade))
+        val salvo = repository.save(entidade)
+
+        return mapper.paraResponse(salvo)
     }
 
     @Transactional

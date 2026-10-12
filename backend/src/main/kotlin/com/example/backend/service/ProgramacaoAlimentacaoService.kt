@@ -4,6 +4,7 @@ import com.example.backend.dto.ProgramacaoAlimentacaoRequest
 import com.example.backend.dto.ProgramacaoAlimentacaoResponse
 import com.example.backend.entity.ProgramacaoAlimentacao
 import com.example.backend.exception.RegraNaoEncontradoException
+import com.example.backend.mapper.ProgramacaoAlimentacaoMapper
 import com.example.backend.repository.ProgramacaoAlimentacaoRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -12,20 +13,26 @@ import org.springframework.transaction.annotation.Transactional
 class ProgramacaoAlimentacaoService(
     private val repository: ProgramacaoAlimentacaoRepository,
     private val aquarioService: AquarioService,
-    private val lojaService: LojaService
+    private val lojaService: LojaService,
+    private val mapper: ProgramacaoAlimentacaoMapper
 ) {
 
     fun listarTodosDaLoja(): List<ProgramacaoAlimentacaoResponse> {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
-        return repository.findAllByLojaId(lojaAutenticada.id!!).map(ProgramacaoAlimentacaoResponse::de)
+
+        return repository.findAllByLojaId(lojaAutenticada.id!!)
+            .map(mapper::paraResponse)
     }
 
     fun buscarPorIdDaLoja(id: Long): ProgramacaoAlimentacaoResponse {
-        return ProgramacaoAlimentacaoResponse.de(buscarEntidadeDaLojaOuFalhar(id))
+        return mapper.paraResponse(buscarEntidadeDaLojaOuFalhar(id))
     }
 
-    private fun buscarEntidadeDaLojaOuFalhar(id: Long): ProgramacaoAlimentacao {
+    private fun buscarEntidadeDaLojaOuFalhar(
+        id: Long
+    ): ProgramacaoAlimentacao {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
+
         return repository.findByIdAndLojaId(id, lojaAutenticada.id!!)
             ?: throw RegraNaoEncontradoException(
                 "ProgramacaoAlimentacao com id $id nao foi encontrada na sua loja."
@@ -33,28 +40,34 @@ class ProgramacaoAlimentacaoService(
     }
 
     @Transactional
-    fun criar(request: ProgramacaoAlimentacaoRequest): ProgramacaoAlimentacaoResponse {
-        val aquario = aquarioService.buscarEntidadeDaLojaOuFalhar(request.aquarioId)
-        val entidade = ProgramacaoAlimentacao(
-            horario = request.horario.trim(),
-            descricao = request.descricao?.trim()?.ifBlank { null },
-            ativo = request.ativo ?: true,
-            aquario = aquario
+    fun criar(
+        request: ProgramacaoAlimentacaoRequest
+    ): ProgramacaoAlimentacaoResponse {
+        val aquario = aquarioService.buscarEntidadeDaLojaOuFalhar(
+            request.aquarioId
         )
-        return ProgramacaoAlimentacaoResponse.de(repository.save(entidade))
+
+        val entidade = mapper.paraEntidade(request, aquario)
+        val salvo = repository.save(entidade)
+
+        return mapper.paraResponse(salvo)
     }
 
     @Transactional
-    fun atualizar(id: Long, request: ProgramacaoAlimentacaoRequest): ProgramacaoAlimentacaoResponse {
+    fun atualizar(
+        id: Long,
+        request: ProgramacaoAlimentacaoRequest
+    ): ProgramacaoAlimentacaoResponse {
         val entidade = buscarEntidadeDaLojaOuFalhar(id)
-        val aquario = aquarioService.buscarEntidadeDaLojaOuFalhar(request.aquarioId)
+        val aquario = aquarioService.buscarEntidadeDaLojaOuFalhar(
+            request.aquarioId
+        )
 
-        entidade.horario = request.horario.trim()
-        entidade.descricao = request.descricao?.trim()?.ifBlank { null }
-        entidade.ativo = request.ativo ?: true
-        entidade.aquario = aquario
+        mapper.atualizarEntidade(entidade, request, aquario)
 
-        return ProgramacaoAlimentacaoResponse.de(repository.save(entidade))
+        val salvo = repository.save(entidade)
+
+        return mapper.paraResponse(salvo)
     }
 
     @Transactional

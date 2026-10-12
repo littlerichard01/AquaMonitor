@@ -17,4 +17,10 @@ interface AquarioRepository : JpaRepository<Aquario, Long> {
 
     @Query("SELECT COUNT(a) > 0 FROM Aquario a WHERE a.id = :id AND a.loja.id = :lojaId")
     fun existsByIdAndLojaId(@Param("id") id: Long, @Param("lojaId") lojaId: Long): Boolean
+
+    @Query("SELECT a FROM Aquario a WHERE a.loja.id = :lojaId AND LOWER(a.nome) LIKE LOWER(CONCAT('%', :nome, '%')) ORDER BY a.nome ASC")
+    fun buscarPorNomeParcial(
+        @Param("nome") nome: String,
+        @Param("lojaId") lojaId: Long
+    ): List<Aquario>
 }
