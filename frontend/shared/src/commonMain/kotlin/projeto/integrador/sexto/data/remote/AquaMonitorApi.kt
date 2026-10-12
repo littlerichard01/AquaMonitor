@@ -72,6 +72,15 @@ class AquaMonitorApi {
         )
     }
 
+    suspend fun criarConfiguracaoTemperatura(
+        request: ConfiguracaoTemperaturaRequestDto
+    ): ResultadoApi<ConfiguracaoTemperaturaResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/configuracoes-temperatura",
+            corpo = request
+        )
+    }
+
     private suspend inline fun <reified T : Any> executarChamadaPost(
         caminho: String,
         corpo: Any
@@ -84,24 +93,29 @@ class AquaMonitorApi {
             when (response.status) {
                 HttpStatusCode.OK,
                 HttpStatusCode.Created -> ResultadoApi.Sucesso(response.body<T>())
+
                 HttpStatusCode.BadRequest -> {
                     val mensagem = extrairMensagemErro(response)
                         ?: "Dados invalidos. Verifique os campos e tente novamente."
                     ResultadoApi.Falha(codigo = 400, mensagem = mensagem)
                 }
+
                 HttpStatusCode.Unauthorized -> {
                     val mensagem = extrairMensagemErro(response)
                         ?: "Email ou senha incorretos, ou conta inativa."
                     ResultadoApi.Falha(codigo = 401, mensagem = mensagem)
                 }
+
                 HttpStatusCode.NotFound -> ResultadoApi.Falha(
                     codigo = 404,
                     mensagem = "Recurso nao encontrado no servidor."
                 )
+
                 HttpStatusCode.InternalServerError -> ResultadoApi.Falha(
                     codigo = 500,
                     mensagem = "Erro interno no servidor. Tente novamente mais tarde."
                 )
+
                 else -> ResultadoApi.Falha(
                     codigo = response.status.value,
                     mensagem = "Falha na requisicao (codigo ${response.status.value})."
@@ -111,6 +125,7 @@ class AquaMonitorApi {
             val mensagem = when {
                 ex.message?.contains("Connection refused", ignoreCase = true) == true ->
                     "Nao foi possivel conectar ao servidor. Verifique se o backend esta rodando na porta 8081."
+
                 else -> "Falha de comunicacao: ${ex.message ?: "erro desconhecido"}"
             }
             ResultadoApi.Falha(codigo = 0, mensagem = mensagem)

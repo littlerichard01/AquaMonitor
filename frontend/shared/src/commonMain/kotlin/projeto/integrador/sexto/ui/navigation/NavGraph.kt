@@ -16,6 +16,7 @@ import projeto.integrador.sexto.ui.screens.home.lembrarHomeViewModel
 import projeto.integrador.sexto.ui.screens.login.LoginScreen
 import projeto.integrador.sexto.ui.screens.login.lembrarLoginViewModel
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
+import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
 
 class AppNavController {
 
@@ -102,6 +103,7 @@ fun AppNavHost(navController: AppNavController) {
                 },
                 aoSelecionarEntidade = { entidade ->
                     when (entidade) {
+                        "Configuracoes de Temperatura" -> navController.navegarPara(RotaApp.FormularioConfiguracaoTemperatura)
                         "Cadastrar Loja" -> navController.navegarPara(RotaApp.FormularioLoja)
                         "Aquarios" -> navController.navegarPara(RotaApp.FormularioAquario)
                     }
@@ -117,6 +119,12 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.FormularioAquario -> {
             AquarioFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioConfiguracaoTemperatura -> {
+            ConfiguracaoTemperaturaFormularioTela(
                 aoVoltar = { navController.voltar() }
             )
         }
