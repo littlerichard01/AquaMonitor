@@ -1,6 +1,5 @@
 package com.example.backend.dto
 
-import com.example.backend.entity.Aquario
 import com.example.backend.entity.StatusAquario
 import com.example.backend.entity.TipoAquario
 import io.swagger.v3.oas.annotations.media.Schema
@@ -41,22 +40,4 @@ data class AquarioResponse(
 
     @Schema(description = "Data e hora da ultima atualizacao")
     val atualizadoEm: LocalDateTime
-) {
-    companion object {
-        fun de(entidade: Aquario): AquarioResponse {
-            return AquarioResponse(
-                id = entidade.id!!,
-                nome = entidade.nome,
-                descricao = entidade.descricao,
-                volumeLitros = entidade.volumeLitros,
-                tipo = entidade.tipo,
-                localizacao = entidade.localizacao,
-                status = entidade.status,
-                preco = entidade.preco,
-                lojaId = entidade.loja.id!!,
-                criadoEm = entidade.criadoEm,
-                atualizadoEm = entidade.atualizadoEm
-            )
-        }
-    }
-}
+)
