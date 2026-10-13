@@ -81,6 +81,15 @@ class AquaMonitorApi {
         )
     }
 
+    suspend fun criarLeituraTemperatura(
+        request: LeituraTemperaturaRequestDto
+    ): ResultadoApi<LeituraTemperaturaResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/leituras-temperatura",
+            corpo = request
+        )
+    }
+
     private suspend inline fun <reified T : Any> executarChamadaPost(
         caminho: String,
         corpo: Any

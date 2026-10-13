@@ -1,0 +1,108 @@
+package projeto.integrador.sexto.ui.screens.leituratemperatura
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import projeto.integrador.sexto.ui.components.BotaoPrimario
+import projeto.integrador.sexto.ui.components.CampoTexto
+import projeto.integrador.sexto.ui.components.IconesApp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LeituraTemperaturaFormularioTela(
+    aoVoltar: () -> Unit
+) {
+    val viewModel = remember { LeituraTemperaturaFormularioViewModel() }
+    val state = viewModel.uiState
+    val scrollState = rememberScrollState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = "Simular Leitura de Sensor", color = MaterialTheme.colorScheme.onPrimary) },
+                navigationIcon = {
+                    IconButton(onClick = aoVoltar) {
+                        Icon(imageVector = IconesApp.ArrowBack, contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingInterno ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingInterno)
+                .padding(16.dp)
+                .verticalScroll(scrollState),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            CampoTexto(
+                valor = state.temperatura,
+                aoMudarValor = viewModel::aoMudarTemperatura,
+                rotulo = "TEMPERATURA MEDIDA (°C)",
+                placeholder = "Ex: 26.4",
+                mensagemErro = state.erroTemperatura,
+                tecladoOpcoes = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
+            )
+
+            CampoTexto(
+                valor = state.aquarioId,
+                aoMudarValor = viewModel::aoMudarAquarioId,
+                rotulo = "ID DO AQUÁRIO",
+                placeholder = "Ex: 2",
+                mensagemErro = state.erroAquarioId,
+                tecladoOpcoes = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
+            )
+
+            CampoTexto(
+                valor = state.dispositivoIoTId,
+                aoMudarValor = viewModel::aoMudarDispositivoIoTId,
+                rotulo = "ID DO DISPOSITIVO IOT",
+                placeholder = "Ex: 4",
+                mensagemErro = state.erroDispositivoIoTId,
+                tecladoOpcoes = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
+            )
+
+            state.erroGeral?.let { msg ->
+                Text(text = msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+
+            state.mensagemSucesso?.let { msg ->
+                Text(text = msg, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            BotaoPrimario(
+                texto = if (state.carregando) "Enviando..." else "Enviar Leitura",
+                onClick = { viewModel.gravar() },
+                habilitado = !state.carregando
+            )
+
+            BotaoPrimario(
+                texto = "Limpar Campos",
+                onClick = { viewModel.limparCampos() },
+                habilitado = !state.carregando
+            )
+
+            if (state.carregando) {
+                Spacer(Modifier.height(8.dp))
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}

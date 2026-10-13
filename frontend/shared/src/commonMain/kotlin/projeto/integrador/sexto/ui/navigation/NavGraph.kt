@@ -104,6 +104,7 @@ fun AppNavHost(navController: AppNavController) {
                 aoSelecionarEntidade = { entidade ->
                     when (entidade) {
                         "Configuracoes de Temperatura" -> navController.navegarPara(RotaApp.FormularioConfiguracaoTemperatura)
+                        "Leituras de Temperatura" -> navController.navegarPara(RotaApp.FormularioLeituraTemperatura)
                         "Cadastrar Loja" -> navController.navegarPara(RotaApp.FormularioLoja)
                         "Aquarios" -> navController.navegarPara(RotaApp.FormularioAquario)
                     }
@@ -125,6 +126,12 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.FormularioConfiguracaoTemperatura -> {
             ConfiguracaoTemperaturaFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioLeituraTemperatura -> {
+            LeituraTemperaturaFormularioTela(
                 aoVoltar = { navController.voltar() }
             )
         }
