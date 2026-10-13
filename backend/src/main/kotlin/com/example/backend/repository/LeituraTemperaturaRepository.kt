@@ -44,4 +44,19 @@ interface LeituraTemperaturaRepository : JpaRepository<LeituraTemperatura, Long>
         @Param("aquarioId") aquarioId: Long,
         pageable: Pageable
     ): List<LeituraTemperatura>
+
+    @Query(
+        """
+        SELECT lt FROM LeituraTemperatura lt
+        JOIN lt.aquario a
+        WHERE a.loja.id = :lojaId
+          AND LOWER(a.nome) LIKE LOWER(CONCAT(CONCAT('%', :nomeAquario), '%'))
+        ORDER BY lt.dataHora DESC
+        """
+    )
+    fun buscarPorNomeAquarioParcial(
+        @Param("lojaId") lojaId: Long,
+        @Param("nomeAquario") nomeAquario: String,
+        pageable: Pageable
+    ): List<LeituraTemperatura>
 }
