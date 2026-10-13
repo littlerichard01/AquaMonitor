@@ -5,6 +5,7 @@ import com.example.backend.dto.ConfiguracaoTemperaturaResponse
 import com.example.backend.entity.ConfiguracaoTemperatura
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
+import com.example.backend.mapper.ConfiguracaoTemperaturaMapper
 import com.example.backend.repository.ConfiguracaoTemperaturaRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -14,16 +15,17 @@ import java.math.BigDecimal
 class ConfiguracaoTemperaturaService(
     private val repository: ConfiguracaoTemperaturaRepository,
     private val aquarioService: AquarioService,
-    private val lojaService: LojaService
+    private val lojaService: LojaService,
+    private val mapper: ConfiguracaoTemperaturaMapper
 ) {
 
     fun listarTodosDaLoja(): List<ConfiguracaoTemperaturaResponse> {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
-        return repository.findAllByLojaId(lojaAutenticada.id!!).map(ConfiguracaoTemperaturaResponse::de)
+        return repository.findAllByLojaId(lojaAutenticada.id!!).map(mapper::paraResponse)
     }
 
     fun buscarPorIdDaLoja(id: Long): ConfiguracaoTemperaturaResponse {
-        return ConfiguracaoTemperaturaResponse.de(buscarEntidadeDaLojaOuFalhar(id))
+        return mapper.paraResponse(buscarEntidadeDaLojaOuFalhar(id))
     }
 
     private fun buscarEntidadeDaLojaOuFalhar(id: Long): ConfiguracaoTemperatura {
@@ -45,13 +47,8 @@ class ConfiguracaoTemperaturaService(
             )
         }
 
-        val entidade = ConfiguracaoTemperatura(
-            temperaturaMinima = request.temperaturaMinima,
-            temperaturaMaxima = request.temperaturaMaxima,
-            ativo = request.ativo ?: true,
-            aquario = aquario
-        )
-        return ConfiguracaoTemperaturaResponse.de(repository.save(entidade))
+        val entidade = mapper.paraEntidade(request, aquario)
+        return mapper.paraResponse(repository.save(entidade))
     }
 
     @Transactional
@@ -66,12 +63,8 @@ class ConfiguracaoTemperaturaService(
             )
         }
 
-        entidade.temperaturaMinima = request.temperaturaMinima
-        entidade.temperaturaMaxima = request.temperaturaMaxima
-        entidade.ativo = request.ativo ?: true
-        entidade.aquario = novoAquario
-
-        return ConfiguracaoTemperaturaResponse.de(repository.save(entidade))
+        mapper.atualizarEntidade(entidade, request, novoAquario)
+        return mapper.paraResponse(repository.save(entidade))
     }
 
     @Transactional

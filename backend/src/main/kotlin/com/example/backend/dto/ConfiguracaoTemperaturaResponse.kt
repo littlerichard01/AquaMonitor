@@ -1,6 +1,5 @@
 package com.example.backend.dto
 
-import com.example.backend.entity.ConfiguracaoTemperatura
 import io.swagger.v3.oas.annotations.media.Schema
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -27,22 +26,4 @@ data class ConfiguracaoTemperaturaResponse(
 
     @Schema(description = "Data e hora da ultima atualizacao")
     val atualizadoEm: LocalDateTime
-) {
-    companion object {
-        fun de(entidade: ConfiguracaoTemperatura): ConfiguracaoTemperaturaResponse {
-            return ConfiguracaoTemperaturaResponse(
-                id = entidade.id!!,
-                temperaturaMinima = entidade.temperaturaMinima,
-                temperaturaMaxima = entidade.temperaturaMaxima,
-                ativo = entidade.ativo,
-                aquario = AquarioResumo(
-                    id = entidade.aquario.id!!,
-                    nome = entidade.aquario.nome,
-                    status = entidade.aquario.status
-                ),
-                criadoEm = entidade.criadoEm,
-                atualizadoEm = entidade.atualizadoEm
-            )
-        }
-    }
-}
+)
