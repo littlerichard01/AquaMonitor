@@ -23,6 +23,8 @@ import projeto.integrador.sexto.data.dto.LojaLoginRequestDto
 import projeto.integrador.sexto.data.dto.LojaRequestDto
 import projeto.integrador.sexto.data.dto.LojaResponseDto
 import projeto.integrador.sexto.data.dto.LoginResponseDto
+import projeto.integrador.sexto.data.dto.EspecimeRequestDto
+import projeto.integrador.sexto.data.dto.EspecimeResponseDto
 
 class AquaMonitorApi {
 
