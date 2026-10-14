@@ -6,6 +6,7 @@ import com.example.backend.entity.Especime
 import com.example.backend.entity.StatusEspecime
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
+import com.example.backend.mapper.EspecimeMapper
 import com.example.backend.repository.EspecieRepository
 import com.example.backend.repository.EspecimeRepository
 import org.springframework.stereotype.Service
@@ -18,16 +19,17 @@ class EspecimeService(
     private val repository: EspecimeRepository,
     private val especieRepository: EspecieRepository,
     private val aquarioService: AquarioService,
-    private val lojaService: LojaService
+    private val lojaService: LojaService,
+    private val mapper: EspecimeMapper
 ) {
 
     fun listarTodosDaLoja(): List<EspecimeResponse> {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
-        return repository.findAllByLojaId(lojaAutenticada.id!!).map(EspecimeResponse::de)
+        return repository.findAllByLojaId(lojaAutenticada.id!!).map(mapper::paraResponse)
     }
 
     fun buscarPorIdDaLoja(id: Long): EspecimeResponse {
-        return EspecimeResponse.de(buscarEntidadeDaLojaOuFalhar(id))
+        return mapper.paraResponse(buscarEntidadeDaLojaOuFalhar(id))
     }
 
     fun buscarEntidadeDaLojaOuFalhar(id: Long): Especime {
@@ -52,7 +54,7 @@ class EspecimeService(
             dataEntrada = request.dataEntrada
         )
 
-        if (repository.existsByIdentificacao(request.identificacao.trim())) {
+        if (repository.existsByIdentificacao(request.identificacao)) {
             throw ErroValidacaoException("Ja existe um especime com esta identificacao.")
         }
 
@@ -61,18 +63,9 @@ class EspecimeService(
         }
         val aquario = request.aquarioId?.let(aquarioService::buscarEntidadeDaLojaOuFalhar)
 
-        val entidade = Especime(
-            identificacao = request.identificacao.trim(),
-            preco = request.preco,
-            status = request.status ?: StatusEspecime.DISPONIVEL,
-            observacoes = request.observacoes?.trim()?.ifBlank { null },
-            dataEntrada = request.dataEntrada ?: LocalDate.now(),
-            especie = especie,
-            aquario = aquario,
-            loja = lojaAutenticada
-        )
+        val entidade = mapper.paraEntidade(request, especie, aquario, lojaAutenticada)
 
-        return EspecimeResponse.de(repository.save(entidade))
+        return mapper.paraResponse(repository.save(entidade))
     }
 
     @Transactional
@@ -86,7 +79,8 @@ class EspecimeService(
         )
         val entidade = buscarEntidadeDaLojaOuFalhar(id)
 
-        val identificacaoNova = request.identificacao.trim()
+        // Removido o .trim()
+        val identificacaoNova = request.identificacao
         if (repository.existsByIdentificacaoAndIdNot(identificacaoNova, id)) {
             throw ErroValidacaoException("Ja existe outro especime com esta identificacao.")
         }
@@ -96,15 +90,9 @@ class EspecimeService(
         }
         val aquario = request.aquarioId?.let(aquarioService::buscarEntidadeDaLojaOuFalhar)
 
-        entidade.identificacao = identificacaoNova
-        entidade.preco = request.preco
-        entidade.status = request.status ?: StatusEspecime.DISPONIVEL
-        entidade.observacoes = request.observacoes?.trim()?.ifBlank { null }
-        entidade.dataEntrada = request.dataEntrada ?: LocalDate.now()
-        entidade.especie = especie
-        entidade.aquario = aquario
+        mapper.atualizarEntidade(request, entidade, especie, aquario)
 
-        return EspecimeResponse.de(repository.save(entidade))
+        return mapper.paraResponse(repository.save(entidade))
     }
 
     @Transactional

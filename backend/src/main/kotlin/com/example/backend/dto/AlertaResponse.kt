@@ -28,22 +28,4 @@ data class AlertaResponse(
 
     @Schema(description = "Data e hora da ultima atualizacao")
     val atualizadoEm: LocalDateTime
-) {
-    companion object {
-        fun de(entidade: Alerta): AlertaResponse {
-            return AlertaResponse(
-                id = entidade.id!!,
-                tipo = entidade.tipo,
-                severidade = entidade.severidade,
-                ativo = entidade.ativo,
-                aquario = AquarioResumo(
-                    id = entidade.aquario.id!!,
-                    nome = entidade.aquario.nome,
-                    status = entidade.aquario.status
-                ),
-                criadoEm = entidade.criadoEm,
-                atualizadoEm = entidade.atualizadoEm
-            )
-        }
-    }
-}
+)

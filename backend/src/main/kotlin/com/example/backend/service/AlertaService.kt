@@ -12,16 +12,17 @@ import org.springframework.transaction.annotation.Transactional
 class AlertaService(
     private val repository: AlertaRepository,
     private val aquarioService: AquarioService,
-    private val lojaService: LojaService
+    private val lojaService: LojaService,
+    private val mapper: AlertaMapper
 ) {
 
     fun listarTodosDaLoja(): List<AlertaResponse> {
         val lojaAutenticada = lojaService.buscarLojaAutenticada()
-        return repository.findAllByLojaId(lojaAutenticada.id!!).map(AlertaResponse::de)
+        return repository.findAllByLojaId(lojaAutenticada.id!!).map(mapper::paraResponse)
     }
 
     fun buscarPorIdDaLoja(id: Long): AlertaResponse {
-        return AlertaResponse.de(buscarEntidadeDaLojaOuFalhar(id))
+        return mapper.paraResponse(buscarEntidadeDaLojaOuFalhar(id))
     }
 
     private fun buscarEntidadeDaLojaOuFalhar(id: Long): Alerta {
@@ -33,13 +34,10 @@ class AlertaService(
     @Transactional
     fun criar(request: AlertaRequest): AlertaResponse {
         val aquario = aquarioService.buscarEntidadeDaLojaOuFalhar(request.aquarioId)
-        val entidade = Alerta(
-            tipo = request.tipo,
-            severidade = request.severidade,
-            ativo = request.ativo ?: true,
-            aquario = aquario
-        )
-        return AlertaResponse.de(repository.save(entidade))
+
+        val entidade = mapper.paraEntidade(request, aquario)
+
+        return mapper.paraResponse(repository.save(entidade))
     }
 
     @Transactional
@@ -47,12 +45,9 @@ class AlertaService(
         val entidade = buscarEntidadeDaLojaOuFalhar(id)
         val aquario = aquarioService.buscarEntidadeDaLojaOuFalhar(request.aquarioId)
 
-        entidade.tipo = request.tipo
-        entidade.severidade = request.severidade
-        entidade.ativo = request.ativo ?: true
-        entidade.aquario = aquario
+        mapper.atualizarEntidade(request, entidade, aquario)
 
-        return AlertaResponse.de(repository.save(entidade))
+        return mapper.paraResponse(repository.save(entidade))
     }
 
     @Transactional

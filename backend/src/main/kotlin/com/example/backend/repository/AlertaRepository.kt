@@ -17,4 +17,8 @@ interface AlertaRepository : JpaRepository<Alerta, Long> {
 
     @Query("SELECT COUNT(a) > 0 FROM Alerta a JOIN a.aquario aq WHERE a.id = :id AND aq.loja.id = :lojaId")
     fun existsByIdAndLojaId(@Param("id") id: Long, @Param("lojaId") lojaId: Long): Boolean
+
+    @Query("SELECT a FROM Alerta a JOIN a.aquario aq WHERE aq.loja.id = :lojaId AND LOWER(aq.nome) LIKE LOWER(CONCAT('%', :nomeAquario, '%')) ORDER BY a.id DESC")
+    fun buscarPorNomeAquarioParcial(@Param("nomeAquario") nomeAquario: String, @Param("lojaId") lojaId: Long
+    ): List<Alerta>
 }

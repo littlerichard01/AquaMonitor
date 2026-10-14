@@ -10,13 +10,13 @@ class Loja(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    @Column(name = "nome", nullable = false)
+    @Column(name = "nome", nullable = false, length = 100 )
     var nome: String,
 
-    @Column(name = "email", nullable = false, unique = true)
+    @Column(name = "email", nullable = false, unique = true, length = 255)
     var email: String,
 
-    @Column(name = "senha", nullable = false)
+    @Column(name = "senha", nullable = false, length = 60 )
     var senha: String,
 
     @Column(name = "ativo", nullable = false)
