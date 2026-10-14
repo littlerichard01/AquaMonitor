@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -27,6 +26,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import projeto.integrador.sexto.ui.components.BotaoPrimario
+import projeto.integrador.sexto.ui.components.CampoSelect
 import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.components.IconesApp
 
@@ -38,6 +38,9 @@ fun AquarioFormularioTela(
     val viewModel = remember { AquarioFormularioViewModel() }
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
+
+    val tiposAquario = listOf("AGUA_DOCE", "AGUA_SALGADA")
+    val statusAquario = listOf("ATIVO", "INATIVO", "VENDIDO")
 
     Scaffold(
         topBar = {
@@ -109,16 +112,13 @@ fun AquarioFormularioTela(
                 )
             )
 
-            CampoTexto(
+            CampoSelect(
                 valor = state.tipo,
-                aoMudarValor = viewModel::aoMudarTipo,
+                opcoes = tiposAquario,
+                aoSelecionar = viewModel::aoMudarTipo,
                 rotulo = "TIPO",
-                placeholder = "Ex: MARINHO, DOCE",
-                mensagemErro = state.erroTipo,
-                tecladoOpcoes = KeyboardOptions(
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Next
-                )
+                placeholder = "Selecione o tipo",
+                mensagemErro = state.erroTipo
             )
 
             CampoTexto(
@@ -132,15 +132,12 @@ fun AquarioFormularioTela(
                 )
             )
 
-            CampoTexto(
+            CampoSelect(
                 valor = state.status,
-                aoMudarValor = viewModel::aoMudarStatus,
+                opcoes = statusAquario,
+                aoSelecionar = viewModel::aoMudarStatus,
                 rotulo = "STATUS",
-                placeholder = "ATIVO",
-                tecladoOpcoes = KeyboardOptions(
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Next
-                )
+                placeholder = "Selecione o status"
             )
 
             CampoTexto(

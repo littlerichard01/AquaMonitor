@@ -7,7 +7,7 @@
 
 # Gradle wrapper (jar ja e comitado, mas ignore props locais)
 gradle-app.setting
-!gradle-wrapper.jar
+# !gradle-wrapper.jar
 
 # Build de saida (JARs, APKs, etc soh se o time decidir versionar manualmente)
 *.apk
@@ -15,7 +15,7 @@ gradle-app.setting
 *.ap_
 *.dex
 *.class
-*.jar
+# *.jar
 *.war
 *.ear
 *.nar
