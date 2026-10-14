@@ -29,6 +29,8 @@ import projeto.integrador.sexto.data.dto.CompradorRequestDto
 import projeto.integrador.sexto.data.dto.CompradorResponseDto
 import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoRequestDto
 import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoResponseDto
+import projeto.integrador.sexto.data.dto.VendaRequestDto
+import projeto.integrador.sexto.data.dto.VendaResponseDto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class AquaMonitorApi(
@@ -97,6 +99,16 @@ class AquaMonitorApi(
     ): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
         return executarChamadaPost(
             caminho = "/api/programacoes-alimentacao",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun criarVenda(
+        request: VendaRequestDto
+    ): ResultadoApi<VendaResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/vendas",
             corpo = request,
             requerAutenticacao = true
         )
