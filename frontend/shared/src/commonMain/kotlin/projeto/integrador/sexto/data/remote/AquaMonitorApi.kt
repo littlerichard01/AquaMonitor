@@ -4,10 +4,12 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
@@ -15,16 +17,21 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import projeto.integrador.sexto.data.BASE_URL_BACKEND
+import projeto.integrador.sexto.data.local.AuthStore
 import projeto.integrador.sexto.data.dto.AquarioRequestDto
 import projeto.integrador.sexto.data.dto.AquarioResponseDto
 import projeto.integrador.sexto.data.dto.LojaLoginRequestDto
 import projeto.integrador.sexto.data.dto.LojaRequestDto
 import projeto.integrador.sexto.data.dto.LojaResponseDto
 import projeto.integrador.sexto.data.dto.LoginResponseDto
+import projeto.integrador.sexto.data.dto.CompradorRequestDto
+import projeto.integrador.sexto.data.dto.CompradorResponseDto
+import projeto.integrador.sexto.di.ProvedorDependencias
 
-class AquaMonitorApi {
+class AquaMonitorApi(
+    private val authStore: AuthStore = ProvedorDependencias.authStore
+) {
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -68,17 +75,45 @@ class AquaMonitorApi {
     ): ResultadoApi<AquarioResponseDto> {
         return executarChamadaPost(
             caminho = "/api/aquarios",
-            corpo = request
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun criarComprador(
+        request: CompradorRequestDto
+    ): ResultadoApi<CompradorResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/compradores",
+            corpo = request,
+            requerAutenticacao = true
         )
     }
 
     private suspend inline fun <reified T : Any> executarChamadaPost(
         caminho: String,
-        corpo: Any
+        corpo: Any,
+        requerAutenticacao: Boolean = false
     ): ResultadoApi<T> {
+        val cabecalhoAutorizacao = if (requerAutenticacao) {
+            val token = authStore.obterToken()
+            if (token.isNullOrBlank()) {
+                return ResultadoApi.Falha(
+                    codigo = 401,
+                    mensagem = "Sessao ausente. Faca login antes de realizar esta operacao."
+                )
+            }
+            "${authStore.obterTipoToken()} $token"
+        } else {
+            null
+        }
+
         return try {
             val response: HttpResponse = client.post(caminho) {
                 contentType(ContentType.Application.Json)
+                cabecalhoAutorizacao?.let {
+                    header(HttpHeaders.Authorization, it)
+                }
                 setBody(corpo)
             }
             when (response.status) {
@@ -130,11 +165,24 @@ class AquaMonitorApi {
                 return if (elemento.isString) elemento.content else elemento.toString()
             }
 
-            extrairTexto("mensagem")
+            val mensagem = extrairTexto("mensagem")
                 ?: extrairTexto("message")
                 ?: extrairTexto("error")
                 ?: extrairTexto("erro")
                 ?: texto.take(250)
+
+            val errosCampos = (obj["errosCampos"] as? JsonObject)
+                ?.mapNotNull { (campo, erro) ->
+                    val detalhe = (erro as? JsonPrimitive)
+                        ?.takeIf { it.isString }
+                        ?.content
+                        ?: return@mapNotNull null
+                    "$campo: $detalhe"
+                }
+                ?.takeIf { it.isNotEmpty() }
+                ?.joinToString("; ")
+
+            if (errosCampos != null) "$mensagem: $errosCampos" else mensagem
         }.getOrNull()
     }
 }

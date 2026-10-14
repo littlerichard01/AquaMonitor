@@ -16,6 +16,7 @@ import projeto.integrador.sexto.ui.screens.home.lembrarHomeViewModel
 import projeto.integrador.sexto.ui.screens.login.LoginScreen
 import projeto.integrador.sexto.ui.screens.login.lembrarLoginViewModel
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
+import projeto.integrador.sexto.ui.screens.comprador.CompradorFormularioTela
 
 class AppNavController {
 
@@ -104,6 +105,7 @@ fun AppNavHost(navController: AppNavController) {
                     when (entidade) {
                         "Cadastrar Loja" -> navController.navegarPara(RotaApp.FormularioLoja)
                         "Aquarios" -> navController.navegarPara(RotaApp.FormularioAquario)
+                            "Compradores" -> navController.navegarPara(RotaApp.FormularioComprador)
                     }
                 }
             )
@@ -117,6 +119,12 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.FormularioAquario -> {
             AquarioFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioComprador -> {
+            CompradorFormularioTela(
                 aoVoltar = { navController.voltar() }
             )
         }
