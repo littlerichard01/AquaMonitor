@@ -23,6 +23,10 @@ import projeto.integrador.sexto.data.dto.LojaLoginRequestDto
 import projeto.integrador.sexto.data.dto.LojaRequestDto
 import projeto.integrador.sexto.data.dto.LojaResponseDto
 import projeto.integrador.sexto.data.dto.LoginResponseDto
+import projeto.integrador.sexto.data.dto.EspecieRequestDto
+import projeto.integrador.sexto.data.dto.EspecieResponseDto
+import projeto.integrador.sexto.data.dto.DispositivoIoTRequestDto
+import projeto.integrador.sexto.data.dto.DispositivoIoTResponseDto
 
 class AquaMonitorApi {
 
@@ -68,6 +72,24 @@ class AquaMonitorApi {
     ): ResultadoApi<AquarioResponseDto> {
         return executarChamadaPost(
             caminho = "/api/aquarios",
+            corpo = request
+        )
+    }
+
+    suspend fun criarEspecie(
+        request: EspecieRequestDto
+    ): ResultadoApi<EspecieResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/especies",
+            corpo = request
+        )
+    }
+
+    suspend fun criarDispositivoIoT(
+        request: DispositivoIoTRequestDto
+    ): ResultadoApi<DispositivoIoTResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/dispositivos-iot",
             corpo = request
         )
     }

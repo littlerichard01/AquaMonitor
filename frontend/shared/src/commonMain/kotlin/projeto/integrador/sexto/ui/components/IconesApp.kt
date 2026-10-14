@@ -6,12 +6,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-// Icones vetoriais desenhados diretamente em codigo Compose.
-// Evita adicionar bibliotecas externas pesadas e funciona de forma 100% nativa
-// em Android, Desktop e Web.
 object IconesApp {
 
-    // Icone de Envelope / Email
     val Email: ImageVector by lazy {
         ImageVector.Builder(
             name = "Email",
@@ -43,7 +39,6 @@ object IconesApp {
         }.build()
     }
 
-    // Icone de Cadeado / Senha
     val Lock: ImageVector by lazy {
         ImageVector.Builder(
             name = "Lock",
@@ -85,7 +80,6 @@ object IconesApp {
         }.build()
     }
 
-    // Icone de Perfil / Usuario
     val Person: ImageVector by lazy {
         ImageVector.Builder(
             name = "Person",
@@ -112,7 +106,6 @@ object IconesApp {
         }.build()
     }
 
-    // Icone de seta apontando para a esquerda (voltar)
     val ArrowBack: ImageVector by lazy {
         ImageVector.Builder(
             name = "ArrowBack",
