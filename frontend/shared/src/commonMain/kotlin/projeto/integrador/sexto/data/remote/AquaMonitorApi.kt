@@ -25,6 +25,8 @@ import projeto.integrador.sexto.data.dto.LojaResponseDto
 import projeto.integrador.sexto.data.dto.LoginResponseDto
 import projeto.integrador.sexto.data.dto.EspecimeRequestDto
 import projeto.integrador.sexto.data.dto.EspecimeResponseDto
+import projeto.integrador.sexto.data.dto.AlertaRequestDto
+import projeto.integrador.sexto.data.dto.AlertaResponseDto
 
 class AquaMonitorApi {
 
@@ -79,6 +81,15 @@ class AquaMonitorApi {
     ): ResultadoApi<EspecimeResponseDto> {
         return executarChamadaPost(
             caminho = "/api/especimes",
+            corpo = request
+        )
+    }
+
+    suspend fun criarAlerta(
+        request: AlertaRequestDto
+    ): ResultadoApi<AlertaResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/alertas",
             corpo = request
         )
     }
