@@ -14,6 +14,8 @@ sealed class RotaApp {
 
     data object FormularioComprador : RotaApp()
 
+    data object FormularioProgramacaoAlimentacao : RotaApp()
+
     companion object {
         const val VALOR_PADRAO_NOME_USUARIO = "Usuario"
     }

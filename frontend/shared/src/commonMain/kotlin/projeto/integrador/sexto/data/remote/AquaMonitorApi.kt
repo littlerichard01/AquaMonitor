@@ -27,6 +27,8 @@ import projeto.integrador.sexto.data.dto.LojaResponseDto
 import projeto.integrador.sexto.data.dto.LoginResponseDto
 import projeto.integrador.sexto.data.dto.CompradorRequestDto
 import projeto.integrador.sexto.data.dto.CompradorResponseDto
+import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoRequestDto
+import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoResponseDto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class AquaMonitorApi(
@@ -90,6 +92,16 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun criarProgramacaoAlimentacao(
+        request: ProgramacaoAlimentacaoRequestDto
+    ): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/programacoes-alimentacao",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
     private suspend inline fun <reified T : Any> executarChamadaPost(
         caminho: String,
         corpo: Any,
@@ -129,10 +141,11 @@ class AquaMonitorApi(
                         ?: "Email ou senha incorretos, ou conta inativa."
                     ResultadoApi.Falha(codigo = 401, mensagem = mensagem)
                 }
-                HttpStatusCode.NotFound -> ResultadoApi.Falha(
-                    codigo = 404,
-                    mensagem = "Recurso nao encontrado no servidor."
-                )
+                HttpStatusCode.NotFound -> {
+                    val mensagem = extrairMensagemErro(response)
+                        ?: "Recurso nao encontrado no servidor."
+                    ResultadoApi.Falha(codigo = 404, mensagem = mensagem)
+                }
                 HttpStatusCode.InternalServerError -> ResultadoApi.Falha(
                     codigo = 500,
                     mensagem = "Erro interno no servidor. Tente novamente mais tarde."
