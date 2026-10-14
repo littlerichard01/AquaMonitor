@@ -4,6 +4,7 @@ import com.example.backend.entity.SeveridadeAlerta
 import com.example.backend.entity.TipoAlerta
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Positive
 
 @Schema(
     description = "Requisicao para criar ou atualizar um Alerta. A regra de negocio do alerta e orquestrada no backend."
