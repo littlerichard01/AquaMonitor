@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class LeituraTemperaturaRequestDto(
     val temperatura: Double,
-    val dataHora: String,
+    val dataHora: String? = null,
     val aquarioId: Long,
     val dispositivoIoTId: Long
 )

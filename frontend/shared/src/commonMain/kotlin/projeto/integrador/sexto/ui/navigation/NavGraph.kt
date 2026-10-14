@@ -17,6 +17,7 @@ import projeto.integrador.sexto.ui.screens.login.LoginScreen
 import projeto.integrador.sexto.ui.screens.login.lembrarLoginViewModel
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
+import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperaturaFormularioTela
 
 class AppNavController {
 

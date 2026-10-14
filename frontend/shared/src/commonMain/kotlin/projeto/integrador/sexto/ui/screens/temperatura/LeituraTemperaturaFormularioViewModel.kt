@@ -43,7 +43,12 @@ class LeituraTemperaturaFormularioViewModel(
     }
 
     fun aoMudarDispositivoIoTId(valor: String) {
-        uiState = uiState.copy(dispositivoIoTId = valor, erroDispositivoIoTId = null, erroGeral = null, mensagemSucesso = null)
+        uiState = uiState.copy(
+            dispositivoIoTId = valor,
+            erroDispositivoIoTId = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
     }
 
     fun limparCampos() {
@@ -80,7 +85,11 @@ class LeituraTemperaturaFormularioViewModel(
         }
 
         scope.launch {
-            uiState = uiState.copy(carregando = true, erroGeral = null, mensagemSucesso = null)
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null,
+                mensagemSucesso = null
+            )
 
             val request = LeituraTemperaturaRequestDto(
                 temperatura = tempDouble!!,
@@ -97,6 +106,7 @@ class LeituraTemperaturaFormularioViewModel(
                     )
                     limparCampos()
                 }
+
                 is ResultadoApi.Falha -> {
                     uiState = uiState.copy(
                         carregando = false,

@@ -7,15 +7,19 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.request.header
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import projeto.integrador.sexto.di.ProvedorDependencias
+import projeto.integrador.sexto.data.local.AuthStore
 import projeto.integrador.sexto.data.BASE_URL_BACKEND
 import projeto.integrador.sexto.data.dto.AquarioRequestDto
 import projeto.integrador.sexto.data.dto.AquarioResponseDto
@@ -23,8 +27,14 @@ import projeto.integrador.sexto.data.dto.LojaLoginRequestDto
 import projeto.integrador.sexto.data.dto.LojaRequestDto
 import projeto.integrador.sexto.data.dto.LojaResponseDto
 import projeto.integrador.sexto.data.dto.LoginResponseDto
+import projeto.integrador.sexto.data.dto.ConfiguracaoTemperaturaRequestDto
+import projeto.integrador.sexto.data.dto.ConfiguracaoTemperaturaResponseDto
+import projeto.integrador.sexto.data.dto.LeituraTemperaturaRequestDto
+import projeto.integrador.sexto.data.dto.LeituraTemperaturaResponseDto
 
-class AquaMonitorApi {
+class AquaMonitorApi(
+    private val authStore: AuthStore = ProvedorDependencias.authStore
+) {
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -44,7 +54,8 @@ class AquaMonitorApi {
     suspend fun login(email: String, senha: String): ResultadoApi<LoginResponseDto> {
         return executarChamadaPost(
             caminho = "/api/auth/signin",
-            corpo = LojaLoginRequestDto(email = email.trim().lowercase(), senha = senha)
+            corpo = LojaLoginRequestDto(email = email.trim().lowercase(), senha = senha),
+            requerAutenticacao = false
         )
     }
 
@@ -92,12 +103,21 @@ class AquaMonitorApi {
 
     private suspend inline fun <reified T : Any> executarChamadaPost(
         caminho: String,
-        corpo: Any
+        corpo: Any,
+        requerAutenticacao: Boolean = true
     ): ResultadoApi<T> {
         return try {
             val response: HttpResponse = client.post(caminho) {
                 contentType(ContentType.Application.Json)
                 setBody(corpo)
+                if (requerAutenticacao) {
+                    val token = authStore.obterToken()
+                    val tipo = authStore.obterTipoToken() ?: "Bearer"
+                    
+                    if (!token.isNullOrBlank()) {
+                        header(HttpHeaders.Authorization, "$tipo $token")
+                    }
+                }
             }
             when (response.status) {
                 HttpStatusCode.OK,

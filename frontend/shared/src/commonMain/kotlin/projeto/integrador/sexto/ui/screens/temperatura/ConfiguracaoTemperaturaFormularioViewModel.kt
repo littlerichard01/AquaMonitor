@@ -35,11 +35,21 @@ class ConfiguracaoTemperaturaFormularioViewModel(
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
 
     fun aoMudarTemperaturaMinima(valor: String) {
-        uiState = uiState.copy(temperaturaMinima = valor, erroTemperaturaMinima = null, erroGeral = null, mensagemSucesso = null)
+        uiState = uiState.copy(
+            temperaturaMinima = valor,
+            erroTemperaturaMinima = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
     }
 
     fun aoMudarTemperaturaMaxima(valor: String) {
-        uiState = uiState.copy(temperaturaMaxima = valor, erroTemperaturaMaxima = null, erroGeral = null, mensagemSucesso = null)
+        uiState = uiState.copy(
+            temperaturaMaxima = valor,
+            erroTemperaturaMaxima = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
     }
 
     fun aoMudarAquarioId(valor: String) {
@@ -85,7 +95,11 @@ class ConfiguracaoTemperaturaFormularioViewModel(
         }
 
         scope.launch {
-            uiState = uiState.copy(carregando = true, erroGeral = null, mensagemSucesso = null)
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null,
+                mensagemSucesso = null
+            )
 
             val request = ConfiguracaoTemperaturaRequestDto(
                 temperaturaMinima = minDouble!!,
@@ -101,6 +115,7 @@ class ConfiguracaoTemperaturaFormularioViewModel(
                     )
                     limparCampos()
                 }
+
                 is ResultadoApi.Falha -> {
                     uiState = uiState.copy(
                         carregando = false,
