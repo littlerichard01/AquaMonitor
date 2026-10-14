@@ -83,6 +83,7 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.Home -> {
             HomeTela(
+                nomeUsuario = rota.nomeUsuario,
                 aoSair = {
                     ProvedorDependencias.authStore.limparSessao()
                     navController.navegarELimpar(RotaApp.Login())

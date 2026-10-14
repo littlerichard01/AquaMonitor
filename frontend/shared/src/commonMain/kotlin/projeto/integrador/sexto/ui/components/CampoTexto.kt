@@ -20,11 +20,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import projeto.integrador.sexto.ui.theme.AzulCampo
 import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.CinzaTexto
@@ -37,7 +38,7 @@ fun CampoTexto(
     rotulo: String,
     placeholder: String = "",
     modifier: Modifier = Modifier,
-    iconeEsquerda: ImageVector? = null,
+    iconeEsquerda: DrawableResource? = null,
     eSenha: Boolean = false,
     mensagemErro: String? = null,
     tecladoOpcoes: KeyboardOptions = KeyboardOptions.Default,
@@ -60,7 +61,7 @@ fun CampoTexto(
             leadingIcon = if (iconeEsquerda != null) {
                 {
                     Icon(
-                        imageVector = iconeEsquerda,
+                        painter = painterResource(iconeEsquerda),
                         contentDescription = rotulo,
                         tint = Ciano
                     )
@@ -78,7 +79,11 @@ fun CampoTexto(
                     )
                 }
             } else null,
-            visualTransformation = if (eSenha && !senhaVisivel) PasswordVisualTransformation() else VisualTransformation.None,
+            visualTransformation = if (eSenha && !senhaVisivel) {
+                PasswordVisualTransformation()
+            } else {
+                VisualTransformation.None
+            },
             keyboardOptions = tecladoOpcoes,
             keyboardActions = acoesTeclado,
             singleLine = true,

@@ -19,6 +19,6 @@ interface CompradorRepository : JpaRepository<Comprador, Long> {
     fun existsByIdAndLojaId(@Param("id") id: Long, @Param("lojaId") lojaId: Long): Boolean
 
     @Query("SELECT DISTINCT c FROM Comprador c JOIN c.lojas l WHERE l.id = :lojaId AND LOWER(c.nome) LIKE LOWER(CONCAT('%', :nome, '%')) ORDER BY c.nome ASC")
-    fun buscarPorNomeParcial(@Param("nome") nome: String, @Param("lojaId") Long): List<Comprador>
+    fun buscarPorNomeParcial(@Param("nome") nome: String, @Param("lojaId")  lojaId: Long): List<Comprador>
 
 }

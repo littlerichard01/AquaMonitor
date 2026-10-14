@@ -8,7 +8,7 @@ data class ConfiguracaoTemperaturaResponseDto(
     val temperaturaMinima: Double,
     val temperaturaMaxima: Double,
     val ativo: Boolean,
-    val aquario: AquarioResumoDTO,
+    val aquario: AquarioResumoDto,
     val criadoEm: String,
     val atualizadoEm: String
 )

@@ -3,6 +3,7 @@ package com.example.backend.dto
 import com.example.backend.entity.StatusDispositivo
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 
 @Schema(description = "Requisicao para criar ou atualizar um DispositivoIoT (ESP32).")
 data class DispositivoIoTRequest(

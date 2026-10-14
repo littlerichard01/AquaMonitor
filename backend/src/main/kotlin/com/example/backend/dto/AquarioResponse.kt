@@ -60,3 +60,9 @@ data class AquarioResponse(
         }
     }
 }
+@Schema(description = "Resumo simplificado de um Aquario.")
+data class AquarioResumo(
+    val id: Long,
+    val nome: String,
+    val status: StatusAquario
+)
