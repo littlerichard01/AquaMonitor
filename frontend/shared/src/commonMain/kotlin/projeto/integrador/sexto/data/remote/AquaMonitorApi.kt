@@ -74,6 +74,15 @@ class AquaMonitorApi {
         )
     }
 
+    suspend fun criarEspecime(
+        request: EspecimeRequestDto
+    ): ResultadoApi<EspecimeResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/especimes",
+            corpo = request
+        )
+    }
+
     private suspend inline fun <reified T : Any> executarChamadaPost(
         caminho: String,
         corpo: Any
