@@ -33,7 +33,11 @@ fun ConfiguracaoTemperaturaFormularioTela(
                 title = { Text(text = "Configurar Temperatura", color = MaterialTheme.colorScheme.onSurface) },
                 navigationIcon = {
                     IconButton(onClick = aoVoltar) {
-                        Icon(painter = painterResource(Res.drawable.voltar), contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(
+                            painter = painterResource(Res.drawable.voltar),
+                            contentDescription = "Voltar",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -75,6 +79,23 @@ fun ConfiguracaoTemperaturaFormularioTela(
                 mensagemErro = state.erroAquarioId,
                 tecladoOpcoes = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
             )
+
+            Row(
+                modifier = Modifier.padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (state.ativo) "Configuração Ativa" else "Configuração Inativa",
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Switch(
+                    checked = state.ativo,
+                    onCheckedChange = viewModel::aoMudarAtivo,
+                    enabled = !state.carregando
+                )
+            }
 
             state.erroGeral?.let { msg ->
                 Text(text = msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)

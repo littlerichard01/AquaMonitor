@@ -21,6 +21,7 @@ class ConfiguracaoTemperaturaFormularioViewModel(
         val temperaturaMinima: String = "",
         val temperaturaMaxima: String = "",
         val aquarioId: String = "",
+        val ativo: Boolean = true,
         val carregando: Boolean = false,
         val erroTemperaturaMinima: String? = null,
         val erroTemperaturaMaxima: String? = null,
@@ -54,6 +55,10 @@ class ConfiguracaoTemperaturaFormularioViewModel(
 
     fun aoMudarAquarioId(valor: String) {
         uiState = uiState.copy(aquarioId = valor, erroAquarioId = null, erroGeral = null, mensagemSucesso = null)
+    }
+
+    fun aoMudarAtivo(novoValor: Boolean) {
+        uiState = uiState.copy(ativo = novoValor, erroGeral = null, mensagemSucesso = null)
     }
 
     fun limparCampos() {
@@ -104,7 +109,8 @@ class ConfiguracaoTemperaturaFormularioViewModel(
             val request = ConfiguracaoTemperaturaRequestDto(
                 temperaturaMinima = minDouble!!,
                 temperaturaMaxima = maxDouble!!,
-                aquarioId = aqIdLong!!
+                aquarioId = aqIdLong!!,
+                ativo = uiState.ativo
             )
 
             when (val resultado = api.criarConfiguracaoTemperatura(request)) {
