@@ -4,6 +4,7 @@ import com.example.backend.dto.AlertaRequest
 import com.example.backend.dto.AlertaResponse
 import com.example.backend.entity.Alerta
 import com.example.backend.exception.RegraNaoEncontradoException
+import com.example.backend.mapper.AlertaMapper
 import com.example.backend.repository.AlertaRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

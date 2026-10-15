@@ -27,6 +27,19 @@ class LeituraTemperaturaMapper {
         )
     }
 
+    fun atualizarEntidade(
+        entidade: LeituraTemperatura,
+        request: LeituraTemperaturaRequest,
+        aquario: Aquario,
+        dispositivoIoT: DispositivoIoT,
+        dataHora: LocalDateTime
+    ) {
+        entidade.temperatura = request.temperatura
+        entidade.dataHora = dataHora
+        entidade.aquario = aquario
+        entidade.dispositivoIoT = dispositivoIoT
+    }
+
     fun paraResponse(entidade: LeituraTemperatura): LeituraTemperaturaResponse {
         return LeituraTemperaturaResponse(
             id = entidade.id!!,
