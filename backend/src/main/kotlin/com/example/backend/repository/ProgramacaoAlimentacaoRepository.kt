@@ -17,4 +17,10 @@ interface ProgramacaoAlimentacaoRepository : JpaRepository<ProgramacaoAlimentaca
 
     @Query("SELECT COUNT(p) > 0 FROM ProgramacaoAlimentacao p JOIN p.aquario a WHERE p.id = :id AND a.loja.id = :lojaId")
     fun existsByIdAndLojaId(@Param("id") id: Long, @Param("lojaId") lojaId: Long): Boolean
+
+    @Query("SELECT p FROM ProgramacaoAlimentacao p JOIN p.aquario a WHERE a.loja.id = :lojaId AND LOWER(p.descricao) LIKE LOWER(CONCAT('%', :descricao, '%')) ORDER BY p.horario ASC, a.nome ASC")
+    fun buscarPorDescricaoParcial(
+        @Param("descricao") descricao: String,
+        @Param("lojaId") lojaId: Long
+    ): List<ProgramacaoAlimentacao>
 }
