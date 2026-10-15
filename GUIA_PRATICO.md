@@ -1,7 +1,7 @@
 # Guia Prático - AquaMonitor
 
 Guia passo a passo para executar e desenvolver no AquaMonitor.
-Para entender o projeto, ler a documentação conceitual em [README.md](file:///c:/Users/ricar/Projetos/AquaMonitor/README.md).
+Para entender o projeto, ler a documentação conceitual em [DOCUMENTACAO.md](file:///c:/Users/ricar/Projetos/AquaMonitor/DOCUMENTACAO.md).
 
 ---
 
@@ -23,7 +23,7 @@ O frontend possui os seguintes alvos:
 
 ```text
 AquaMonitor/
-|-- README.md                     # Visão geral + regras + modelagem
+|-- DOCUMENTACAO.md               # Visão geral + regras + modelagem
 |-- GUIA_PRATICO.md               # Este arquivo (como rodar, desenvolver)
 |-- DOCUMENTACAO_CONCEITUAL.md    # Cópia da documentação de referência
 |-- backend/
