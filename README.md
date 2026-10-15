@@ -131,6 +131,14 @@ cd frontend
 
 ***
 
+## Instruções para testes das telas
+
+Para efetivamente testar a tela é necessário o cadastro de uma loja. Ao iniciar a aplicação, faça seu cadastro e então seu login. A partir do login, você verá a tela de Dashboard com botões para todas entidades. 
+
+OBSERVAÇÃO: Algumas entidades, por regra de negócio e lógica de banco de dados, exigem IDs de outras entidades afiliadas à sua loja. Para estas entidades, recomendamos que você use o Swagger (http://localhost:8081/swagger) do projeto para capturar IDs de entidades da sua loja. Desta maneira você consegue inserir os IDs corretos que são pedidos em algumas entidades.
+
+***
+
 ## Documentação complementar:
 
 https://docs.google.com/document/d/1yzJRbS6hWBfkwuwOUhk17LZhf82p6Pu43wXA0qDXTPo/edit?tab=t.0#heading=h.v3s7ptbm7xwo
