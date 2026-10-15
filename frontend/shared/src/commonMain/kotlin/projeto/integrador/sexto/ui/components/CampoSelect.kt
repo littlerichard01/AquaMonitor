@@ -22,9 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import projeto.integrador.sexto.ui.theme.BiolumeCyan
-import projeto.integrador.sexto.ui.theme.LiquidSlate
-import projeto.integrador.sexto.ui.theme.OceanBlueContainer
+import projeto.integrador.sexto.ui.theme.Ciano
+import projeto.integrador.sexto.ui.theme.CinzaTexto
+import projeto.integrador.sexto.ui.theme.AzulCampo
 
 // Componente de selecao (dropdown) reutilizavel com estilo padronizado.
 // Use para campos de enum (tipo, status, severidade, etc.) onde o usuario
@@ -57,7 +57,7 @@ fun CampoSelect(
         if (rotulo.isNotBlank()) {
             Text(
                 text = rotulo.uppercase(),
-                color = LiquidSlate,
+                color = CinzaTexto,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 6.dp, start = 2.dp)
@@ -75,7 +75,7 @@ fun CampoSelect(
                 placeholder = {
                     Text(
                         text = placeholder,
-                        color = LiquidSlate.copy(alpha = 0.6f),
+                        color = CinzaTexto.copy(alpha = 0.6f),
                         fontSize = 14.sp
                     )
                 },
@@ -84,12 +84,12 @@ fun CampoSelect(
                 modifier = Modifier.fillMaxWidth().menuAnchor(),
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = OceanBlueContainer,
-                    unfocusedContainerColor = OceanBlueContainer,
-                    errorContainerColor = OceanBlueContainer,
+                    focusedContainerColor = AzulCampo,
+                    unfocusedContainerColor = AzulCampo,
+                    errorContainerColor = AzulCampo,
                     focusedTextColor = Color.White,
                     unfocusedTextColor = Color.White,
-                    focusedBorderColor = BiolumeCyan,
+                    focusedBorderColor = Ciano,
                     unfocusedBorderColor = Color.Transparent,
                     errorBorderColor = MaterialTheme.colorScheme.error
                 )

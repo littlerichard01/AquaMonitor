@@ -12,9 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import projeto.integrador.sexto.ui.components.BotaoPrimario
+import org.jetbrains.compose.resources.painterResource
+import projeto.integrador.sexto.generated.resources.Res
+import projeto.integrador.sexto.generated.resources.voltar
+import projeto.integrador.sexto.ui.components.Botao
 import projeto.integrador.sexto.ui.components.CampoTexto
-import projeto.integrador.sexto.ui.components.IconesApp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,7 +33,7 @@ fun ConfiguracaoTemperaturaFormularioTela(
                 title = { Text(text = "Configurar Temperatura", color = MaterialTheme.colorScheme.onPrimary) },
                 navigationIcon = {
                     IconButton(onClick = aoVoltar) {
-                        Icon(imageVector = IconesApp.ArrowBack, contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onPrimary)
+                        Icon(painter = painterResource(Res.drawable.voltar), contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -84,13 +86,13 @@ fun ConfiguracaoTemperaturaFormularioTela(
 
             Spacer(Modifier.height(8.dp))
 
-            BotaoPrimario(
+            Botao(
                 texto = if (state.carregando) "Gravando..." else "Gravar",
                 onClick = { viewModel.gravar() },
                 habilitado = !state.carregando
             )
 
-            BotaoPrimario(
+            Botao(
                 texto = "Limpar Campos",
                 onClick = { viewModel.limparCampos() },
                 habilitado = !state.carregando
