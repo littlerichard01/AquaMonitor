@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotBlank
 data class DispositivoIoTRequest(
     @field:NotBlank(message = "Nome do dispositivo e obrigatorio")
     @Schema(description = "Nome descritivo", example = "ESP32 Aquario 03")
+    @Size(max = 100, message = "O nome do dispositivo deve conter no maximo 100 caractares")
     val nome: String,
 
     @field:NotBlank(message = "Identificacao (MAC) e obrigatoria")

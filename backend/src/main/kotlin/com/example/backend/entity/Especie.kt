@@ -11,10 +11,10 @@ class Especie(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    @Column(name = "nome_popular", nullable = false)
+    @Column(name = "nome_popular", nullable = false, length = 255)
     var nomePopular: String,
 
-    @Column(name = "nome_cientifico")
+    @Column(name = "nome_cientifico", length = 255)
     var nomeCientifico: String? = null,
 
     @Enumerated(EnumType.STRING)
