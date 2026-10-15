@@ -1,6 +1,5 @@
 package projeto.integrador.sexto.ui.screens.especime
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,11 +12,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -26,9 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import projeto.integrador.sexto.ui.components.BotaoPrimario
+import org.jetbrains.compose.resources.painterResource
+import projeto.integrador.sexto.generated.resources.Res
+import projeto.integrador.sexto.generated.resources.voltar
+import projeto.integrador.sexto.ui.components.Botao
 import projeto.integrador.sexto.ui.components.CampoTexto
-import projeto.integrador.sexto.ui.components.IconesApp
+import projeto.integrador.sexto.ui.theme.AzulFundo
+import projeto.integrador.sexto.ui.theme.Ciano
+import projeto.integrador.sexto.ui.theme.RosaErro
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,27 +50,18 @@ fun EspecimeFormularioTela(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text(
-                        text = "Cadastrar Especime",
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                },
+                title = { Text("Cadastrar Especime") },
                 navigationIcon = {
                     IconButton(onClick = aoVoltar) {
                         Icon(
-                            imageVector = IconesApp.ArrowBack,
-                            contentDescription = "Voltar",
-                            tint = MaterialTheme.colorScheme.onPrimary
+                            painter = painterResource(Res.drawable.voltar),
+                            contentDescription = "Voltar"
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
+                }
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = AzulFundo
     ) { paddingInterno ->
 
         Column(
@@ -76,8 +69,7 @@ fun EspecimeFormularioTela(
                 .fillMaxSize()
                 .padding(paddingInterno)
                 .padding(16.dp)
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .verticalScroll(scrollState)
         ) {
 
             CampoTexto(
@@ -95,7 +87,7 @@ fun EspecimeFormularioTela(
             CampoTexto(
                 valor = state.preco,
                 aoMudarValor = viewModel::aoMudarPreco,
-                rotulo = "PRECO",
+                rotulo = "PRECO (R$)",
                 placeholder = "Ex: 120,00",
                 mensagemErro = state.erros["preco"],
                 tecladoOpcoes = KeyboardOptions(
@@ -118,8 +110,7 @@ fun EspecimeFormularioTela(
 
             Text(
                 text = "Opcoes: DISPONIVEL, VENDIDO ou INDISPONIVEL.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground
+                modifier = Modifier.padding(vertical = 4.dp)
             )
 
             CampoTexto(
@@ -173,44 +164,45 @@ fun EspecimeFormularioTela(
             Text(
                 text = "Informe IDs existentes. Deixe o aquario vazio " +
                         "se o especime ainda nao estiver alocado.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground
+                modifier = Modifier.padding(vertical = 4.dp)
             )
 
             state.erroGeral?.let { mensagem ->
                 Text(
                     text = mensagem,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    color = RosaErro,
+                    modifier = Modifier.padding(vertical = 4.dp)
                 )
             }
 
             state.mensagemSucesso?.let { mensagem ->
                 Text(
                     text = mensagem,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
+                    color = Ciano,
+                    modifier = Modifier.padding(vertical = 4.dp)
                 )
             }
 
             Spacer(Modifier.height(8.dp))
 
-            BotaoPrimario(
+            Botao(
                 texto = if (state.carregando) "Gravando..." else "Gravar",
                 onClick = { viewModel.gravar() },
                 habilitado = !state.carregando
             )
 
-            BotaoPrimario(
+            Botao(
                 texto = "Limpar Campos",
                 onClick = { viewModel.limparCampos() },
                 habilitado = !state.carregando
             )
 
             if (state.carregando) {
+                Spacer(Modifier.height(8.dp))
+
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
-                    color = MaterialTheme.colorScheme.primary
+                    color = Ciano
                 )
             }
         }
