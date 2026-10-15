@@ -131,7 +131,7 @@ class LeituraTemperaturaController(
             ApiResponse(responseCode = "404", description = "Leitura nao encontrada na loja")
         ]
     )
-    fun excluir(
+    fun remover(
         @Parameter(description = "ID da leitura") @PathVariable id: Long
     ): ResponseEntity<Void> {
         service.remover(id)
