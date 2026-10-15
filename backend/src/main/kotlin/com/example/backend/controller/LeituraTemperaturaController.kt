@@ -101,4 +101,40 @@ class LeituraTemperaturaController(
         val nova = service.criar(request)
         return ResponseEntity.status(HttpStatus.CREATED).body(nova)
     }
+    @PutMapping("/{id}")
+    @Operation(
+        summary = "Atualiza uma leitura de temperatura existente",
+        description = "Atualiza temperatura, data/hora, aquario e dispositivo. 404 se a leitura nao pertencer a loja."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Leitura atualizada com sucesso"),
+            ApiResponse(responseCode = "400", description = "Dados invalidos ou dispositivo nao pertence a loja"),
+            ApiResponse(responseCode = "404", description = "Leitura nao encontrada na loja")
+        ]
+    )
+    fun atualizar(
+        @Parameter(description = "ID da leitura") @PathVariable id: Long,
+        @Valid @RequestBody request: LeituraTemperaturaRequest
+    ): ResponseEntity<LeituraTemperaturaResponse> {
+        return ResponseEntity.ok(service.atualizar(id, request))
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+        summary = "Exclui uma leitura de temperatura",
+        description = "Remove a leitura do banco. 404 se nao pertencer a loja autenticada."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "204", description = "Leitura excluida com sucesso"),
+            ApiResponse(responseCode = "404", description = "Leitura nao encontrada na loja")
+        ]
+    )
+    fun excluir(
+        @Parameter(description = "ID da leitura") @PathVariable id: Long
+    ): ResponseEntity<Void> {
+        service.remover(id)
+        return ResponseEntity.noContent().build()
+    }
 }

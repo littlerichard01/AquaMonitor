@@ -81,4 +81,46 @@ class LeituraTemperaturaService(
         val salva = repository.save(entidade)
         return LeituraTemperaturaResponse.de(salva)
     }
+
+    @Transactional
+    fun atualizar(id: Long, request: LeituraTemperaturaRequest): LeituraTemperaturaResponse {
+        val lojaAutenticada = lojaService.buscarLojaAutenticada()
+
+        val entidade = repository.findByIdAndLojaId(id, lojaAutenticada.id!!)
+            ?: throw RegraNaoEncontradoException("LeituraTemperatura com id $id nao foi encontrada na sua loja.")
+
+        val aquario = aquarioService.buscarEntidadeDaLojaOuFalhar(request.aquarioId)
+
+        if (!dispositivoIoTService.entidadePertenceALoja(request.dispositivoIoTId)) {
+            throw ErroValidacaoException(
+                "DispositivoIoT com id ${request.dispositivoIoTId} nao esta alocado a um aquario da sua loja."
+            )
+        }
+
+        val dispositivo = dispositivoIoTRepository.findById(request.dispositivoIoTId).orElseThrow {
+            RegraNaoEncontradoException("DispositivoIoT com id ${request.dispositivoIoTId} nao existe.")
+        }
+
+        val dataHora: LocalDateTime = request.dataHora ?: LocalDateTime.now()
+        if (dataHora.isAfter(LocalDateTime.now())) {
+            throw ErroValidacaoException("Data/hora da leitura nao pode ser no futuro.")
+        }
+
+        entidade.temperatura = request.temperatura
+        entidade.dataHora = dataHora
+        entidade.aquario = aquario
+        entidade.dispositivoIoT = dispositivo
+        val salva = repository.save(entidade)
+        return LeituraTemperaturaResponse.de(atualizada)
+    }
+
+    @Transactional
+    fun remover(id: Long) {
+        val lojaAutenticada = lojaService.buscarLojaAutenticada()
+        val entidade = repository.findByIdAndLojaId(id, lojaAutenticada.id!!)
+            ?: throw RegraNaoEncontradoException("LeituraTemperatura com id $id nao foi encontrada na sua loja.")
+
+        repository.delete(entidade)
+    }
+
 }
