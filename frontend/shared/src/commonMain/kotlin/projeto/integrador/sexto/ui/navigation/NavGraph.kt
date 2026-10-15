@@ -19,6 +19,8 @@ import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperatura
 import projeto.integrador.sexto.ui.screens.comprador.CompradorFormularioTela
 import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
 import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
+import projeto.integrador.sexto.ui.screens.especime.EspecimeFormularioTela
+import projeto.integrador.sexto.ui.screens.alerta.AlertaFormularioTela
 
 class AppNavController {
 
@@ -105,6 +107,8 @@ fun AppNavHost(navController: AppNavController) {
                         "Vendas" -> navController.navegarPara(RotaApp.FormularioVenda)
                         "Especies" -> navController.navegarPara(RotaApp.FormularioEspecie)
                         "Dispositivos IoT" -> navController.navegarPara(RotaApp.FormularioDispositivoIoT)
+                        "Especimes" -> navController.navegarPara(RotaApp.FormularioEspecime)
+                        "Alertas" -> navController.navegarPara(RotaApp.FormularioAlerta)
                     }
                 }
             )
@@ -124,6 +128,12 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.FormularioConfiguracaoTemperatura -> {
             ConfiguracaoTemperaturaFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioEspecime -> {
+            EspecimeFormularioTela(
                 aoVoltar = { navController.voltar() }
             )
         }
@@ -160,6 +170,12 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.FormularioDispositivoIoT -> {
             DispositivoIoTFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioAlerta -> {
+            AlertaFormularioTela(
                 aoVoltar = { navController.voltar() }
             )
         }

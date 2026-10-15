@@ -25,4 +25,8 @@ sealed class RotaApp {
     data object FormularioEspecie : RotaApp()
 
     data object FormularioDispositivoIoT : RotaApp()
+
+    data object FormularioEspecime : RotaApp()
+
+    data object FormularioAlerta : RotaApp()
 }
