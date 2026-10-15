@@ -10,16 +10,16 @@ class Comprador(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    @Column(name = "nome", nullable = false)
+    @Column(name = "nome", nullable = false, length = 150)
     var nome: String,
 
-    @Column(name = "cpf")
+    @Column(name = "cpf", length = 14)
     var cpf: String? = null,
 
-    @Column(name = "email")
+    @Column(name = "email", length = 254)
     var email: String? = null,
 
-    @Column(name = "telefone")
+    @Column(name = "telefone", length = 20)
     var telefone: String? = null,
 
     @Column(name = "observacoes", columnDefinition = "TEXT")

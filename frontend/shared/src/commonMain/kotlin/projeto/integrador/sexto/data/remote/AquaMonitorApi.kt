@@ -4,14 +4,14 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.request.header
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -19,7 +19,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import projeto.integrador.sexto.di.ProvedorDependencias
-import projeto.integrador.sexto.data.local.AuthStore
 import projeto.integrador.sexto.data.BASE_URL_BACKEND
 import projeto.integrador.sexto.data.dto.AquarioRequestDto
 import projeto.integrador.sexto.data.dto.AquarioResponseDto
@@ -31,6 +30,13 @@ import projeto.integrador.sexto.data.dto.ConfiguracaoTemperaturaRequestDto
 import projeto.integrador.sexto.data.dto.ConfiguracaoTemperaturaResponseDto
 import projeto.integrador.sexto.data.dto.LeituraTemperaturaRequestDto
 import projeto.integrador.sexto.data.dto.LeituraTemperaturaResponseDto
+import projeto.integrador.sexto.data.dto.CompradorRequestDto
+import projeto.integrador.sexto.data.dto.CompradorResponseDto
+import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoRequestDto
+import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoResponseDto
+import projeto.integrador.sexto.data.dto.VendaRequestDto
+import projeto.integrador.sexto.data.dto.VendaResponseDto
+import projeto.integrador.sexto.data.local.AuthStore
 
 class AquaMonitorApi(
     private val authStore: AuthStore = ProvedorDependencias.authStore
@@ -79,7 +85,38 @@ class AquaMonitorApi(
     ): ResultadoApi<AquarioResponseDto> {
         return executarChamadaPost(
             caminho = "/api/aquarios",
-            corpo = request
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun criarComprador(
+        request: CompradorRequestDto
+    ): ResultadoApi<CompradorResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/compradores",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun criarProgramacaoAlimentacao(
+        request: ProgramacaoAlimentacaoRequestDto
+    ): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/programacoes-alimentacao",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun criarVenda(
+        request: VendaRequestDto
+    ): ResultadoApi<VendaResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/vendas",
+            corpo = request,
+            requerAutenticacao = true
         )
     }
 
@@ -88,7 +125,8 @@ class AquaMonitorApi(
     ): ResultadoApi<ConfiguracaoTemperaturaResponseDto> {
         return executarChamadaPost(
             caminho = "/api/configuracoes-temperatura",
-            corpo = request
+            corpo = request,
+            requerAutenticacao = true
         )
     }
 
@@ -97,27 +135,36 @@ class AquaMonitorApi(
     ): ResultadoApi<LeituraTemperaturaResponseDto> {
         return executarChamadaPost(
             caminho = "/api/leituras-temperatura",
-            corpo = request
+            corpo = request,
+            requerAutenticacao = true
         )
     }
 
     private suspend inline fun <reified T : Any> executarChamadaPost(
         caminho: String,
         corpo: Any,
-        requerAutenticacao: Boolean = true
+        requerAutenticacao: Boolean = false
     ): ResultadoApi<T> {
+        val cabecalhoAutorizacao = if (requerAutenticacao) {
+            val token = authStore.obterToken()
+            if (token.isNullOrBlank()) {
+                return ResultadoApi.Falha(
+                    codigo = 401,
+                    mensagem = "Sessao ausente. Faca login antes de realizar esta operacao."
+                )
+            }
+            "${authStore.obterTipoToken()} $token"
+        } else {
+            null
+        }
+
         return try {
             val response: HttpResponse = client.post(caminho) {
                 contentType(ContentType.Application.Json)
-                setBody(corpo)
-                if (requerAutenticacao) {
-                    val token = authStore.obterToken()
-                    val tipo = authStore.obterTipoToken() ?: "Bearer"
-                    
-                    if (!token.isNullOrBlank()) {
-                        header(HttpHeaders.Authorization, "$tipo $token")
-                    }
+                cabecalhoAutorizacao?.let {
+                    header(HttpHeaders.Authorization, it)
                 }
+                setBody(corpo)
             }
             when (response.status) {
                 HttpStatusCode.OK,
@@ -134,12 +181,11 @@ class AquaMonitorApi(
                         ?: "Email ou senha incorretos, ou conta inativa."
                     ResultadoApi.Falha(codigo = 401, mensagem = mensagem)
                 }
-
-                HttpStatusCode.NotFound -> ResultadoApi.Falha(
-                    codigo = 404,
-                    mensagem = "Recurso nao encontrado no servidor."
-                )
-
+                HttpStatusCode.NotFound -> {
+                    val mensagem = extrairMensagemErro(response)
+                        ?: "Recurso nao encontrado no servidor."
+                    ResultadoApi.Falha(codigo = 404, mensagem = mensagem)
+                }
                 HttpStatusCode.InternalServerError -> ResultadoApi.Falha(
                     codigo = 500,
                     mensagem = "Erro interno no servidor. Tente novamente mais tarde."
@@ -174,11 +220,24 @@ class AquaMonitorApi(
                 return if (elemento.isString) elemento.content else elemento.toString()
             }
 
-            extrairTexto("mensagem")
+            val mensagem = extrairTexto("mensagem")
                 ?: extrairTexto("message")
                 ?: extrairTexto("error")
                 ?: extrairTexto("erro")
                 ?: texto.take(250)
+
+            val errosCampos = (obj["errosCampos"] as? JsonObject)
+                ?.mapNotNull { (campo, erro) ->
+                    val detalhe = (erro as? JsonPrimitive)
+                        ?.takeIf { it.isString }
+                        ?.content
+                        ?: return@mapNotNull null
+                    "$campo: $detalhe"
+                }
+                ?.takeIf { it.isNotEmpty() }
+                ?.joinToString("; ")
+
+            if (errosCampos != null) "$mensagem: $errosCampos" else mensagem
         }.getOrNull()
     }
 }

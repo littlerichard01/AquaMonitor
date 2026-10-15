@@ -10,13 +10,13 @@ class DispositivoIoT(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    @Column(name = "nome", nullable = false)
+    @Column(name = "nome", nullable = false, length = 150)
     var nome: String,
 
-    @Column(name = "identificacao", nullable = false, unique = true)
+    @Column(name = "identificacao", nullable = false, unique = true, length = 150)
     var identificacao: String,
 
-    @Column(name = "mqtt_topic", nullable = false)
+    @Column(name = "mqtt_topic", nullable = false, length = 255)
     var mqttTopic: String,
 
     @Enumerated(EnumType.STRING)

@@ -18,6 +18,9 @@ import projeto.integrador.sexto.ui.screens.login.lembrarLoginViewModel
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
 import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperaturaFormularioTela
+import projeto.integrador.sexto.ui.screens.comprador.CompradorFormularioTela
+import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
+import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
 
 class AppNavController {
 
@@ -108,6 +111,10 @@ fun AppNavHost(navController: AppNavController) {
                         "Leituras de Temperatura" -> navController.navegarPara(RotaApp.FormularioLeituraTemperatura)
                         "Cadastrar Loja" -> navController.navegarPara(RotaApp.FormularioLoja)
                         "Aquarios" -> navController.navegarPara(RotaApp.FormularioAquario)
+                        "Compradores" -> navController.navegarPara(RotaApp.FormularioComprador)
+                        "Programacoes de Alimentacao" ->
+                            navController.navegarPara(RotaApp.FormularioProgramacaoAlimentacao)
+                        "Vendas" -> navController.navegarPara(RotaApp.FormularioVenda)
                     }
                 }
             )
@@ -133,6 +140,24 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.FormularioLeituraTemperatura -> {
             LeituraTemperaturaFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioComprador -> {
+            CompradorFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioProgramacaoAlimentacao -> {
+            ProgramacaoAlimentacaoFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioVenda -> {
+            VendaFormularioTela(
                 aoVoltar = { navController.voltar() }
             )
         }
