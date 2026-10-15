@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ProgramacaoAlimentacaoRequestDto(
-    val horaAlimentacao: String,
+    val horario: String,
     val descricao: String? = null,
     val ativo: Boolean? = true,
     val aquarioId: Long
