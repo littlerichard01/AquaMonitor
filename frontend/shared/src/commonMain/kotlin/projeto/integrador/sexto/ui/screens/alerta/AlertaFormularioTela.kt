@@ -11,22 +11,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -40,6 +34,7 @@ import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.theme.AzulFundo
 import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.RosaErro
+import projeto.integrador.sexto.ui.components.CampoSelect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,6 +44,16 @@ fun AlertaFormularioTela(
     val viewModel = remember { AlertaFormularioViewModel() }
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
+    val tiposAlerta = listOf(
+        "TEMPERATURA",
+        "ALIMENTACAO"
+    )
+
+    val severidadesAlerta = listOf(
+        "BAIXA",
+        "MEDIA",
+        "ALTA"
+    )
 
     DisposableEffect(viewModel) {
         onDispose {
@@ -81,22 +86,22 @@ fun AlertaFormularioTela(
                 .verticalScroll(scrollState)
         ) {
 
-            SeletorAlerta(
-                rotulo = "TIPO",
+            CampoSelect(
                 valor = state.tipo,
-                opcoes = listOf("TEMPERATURA", "ALIMENTACAO"),
-                habilitado = !state.carregando,
-                mensagemErro = state.erroTipo,
-                aoSelecionar = viewModel::aoMudarTipo
+                opcoes = tiposAlerta,
+                aoSelecionar = viewModel::aoMudarTipo,
+                rotulo = "TIPO",
+                placeholder = "Selecione o tipo",
+                mensagemErro = state.erroTipo
             )
 
-            SeletorAlerta(
-                rotulo = "SEVERIDADE",
+            CampoSelect(
                 valor = state.severidade,
-                opcoes = listOf("BAIXA", "MEDIA", "ALTA"),
-                habilitado = !state.carregando,
-                mensagemErro = state.erroSeveridade,
-                aoSelecionar = viewModel::aoMudarSeveridade
+                opcoes = severidadesAlerta,
+                aoSelecionar = viewModel::aoMudarSeveridade,
+                rotulo = "SEVERIDADE",
+                placeholder = "Selecione a severidade",
+                mensagemErro = state.erroSeveridade
             )
 
             Row(
@@ -169,57 +174,6 @@ fun AlertaFormularioTela(
                     color = Ciano
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun SeletorAlerta(
-    rotulo: String,
-    valor: String,
-    opcoes: List<String>,
-    habilitado: Boolean,
-    mensagemErro: String?,
-    aoSelecionar: (String) -> Unit
-) {
-    var expandido by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-    ) {
-        Text(text = rotulo)
-
-        OutlinedButton(
-            onClick = { expandido = true },
-            enabled = habilitado,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(text = valor)
-        }
-
-        DropdownMenu(
-            expanded = expandido && habilitado,
-            onDismissRequest = { expandido = false }
-        ) {
-            opcoes.forEach { opcao ->
-                DropdownMenuItem(
-                    text = { Text(opcao) },
-                    onClick = {
-                        aoSelecionar(opcao)
-                        expandido = false
-                    }
-                )
-            }
-        }
-
-        mensagemErro?.let { mensagem ->
-            Text(
-                text = mensagem,
-                color = RosaErro,
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
         }
     }
 }
