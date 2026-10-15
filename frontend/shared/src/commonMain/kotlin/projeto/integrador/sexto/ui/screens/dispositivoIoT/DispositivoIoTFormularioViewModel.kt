@@ -21,10 +21,12 @@ class DispositivoIoTFormularioViewModel(
         val nome: String = "",
         val identificacao: String = "",
         val mqttTopic: String = "",
+        val status: String = "OFFLINE",
         val carregando: Boolean = false,
         val erroNome: String? = null,
         val erroIdentificacao: String? = null,
         val erroMqttTopic: String? = null,
+        val erroStatus: String? = null,
         val erroGeral: String? = null,
         val mensagemSucesso: String? = null
     )
@@ -44,6 +46,10 @@ class DispositivoIoTFormularioViewModel(
 
     fun aoMudarMqttTopic(valor: String) {
         uiState = uiState.copy(mqttTopic = valor, erroMqttTopic = null, erroGeral = null, mensagemSucesso = null)
+    }
+
+    fun aoMudarStatus(valor: String) {
+        uiState = uiState.copy(status = valor, erroStatus = null, erroGeral = null, mensagemSucesso = null)
     }
 
     fun limparCampos() {
@@ -86,7 +92,8 @@ class DispositivoIoTFormularioViewModel(
             val request = DispositivoIoTRequestDto(
                 nome = uiState.nome.trim(),
                 identificacao = uiState.identificacao.trim(),
-                mqttTopic = uiState.mqttTopic.trim()
+                mqttTopic = uiState.mqttTopic.trim(),
+                status = uiState.status
             )
 
             when (val resultado = api.criarDispositivoIoT(request)) {

@@ -30,13 +30,13 @@ fun LeituraTemperaturaFormularioTela(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = "Simular Leitura de Sensor", color = MaterialTheme.colorScheme.onPrimary) },
+                title = { Text(text = "Simular Leitura de Sensor", color = MaterialTheme.colorScheme.onSurface) },
                 navigationIcon = {
                     IconButton(onClick = aoVoltar) {
-                        Icon(painter = painterResource(Res.drawable.voltar), contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onPrimary)
+                        Icon(painter = painterResource(Res.drawable.voltar), contentDescription = "Voltar", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         },
         containerColor = MaterialTheme.colorScheme.background

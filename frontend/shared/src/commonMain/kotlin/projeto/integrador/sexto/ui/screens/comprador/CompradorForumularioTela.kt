@@ -50,7 +50,7 @@ fun CompradorFormularioTela(
                 title = {
                     Text(
                         text = "Cadastrar Comprador",
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
@@ -58,12 +58,12 @@ fun CompradorFormularioTela(
                         Icon(
                             painter = painterResource(Res.drawable.voltar),
                             contentDescription = "Voltar",
-                            tint = MaterialTheme.colorScheme.onPrimary
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         },

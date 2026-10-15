@@ -52,7 +52,7 @@ fun ProgramacaoAlimentacaoFormularioTela(
                 title = {
                     Text(
                         text = "Cadastrar Programacao de Alimentacao",
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
@@ -60,12 +60,12 @@ fun ProgramacaoAlimentacaoFormularioTela(
                         Icon(
                             painter = painterResource(Res.drawable.voltar),
                             contentDescription = "Voltar",
-                            tint = MaterialTheme.colorScheme.onPrimary
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         },

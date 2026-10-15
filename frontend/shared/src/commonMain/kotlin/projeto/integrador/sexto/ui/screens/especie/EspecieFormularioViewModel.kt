@@ -20,9 +20,17 @@ class EspecieFormularioViewModel(
     data class UiState(
         val nomePopular: String = "",
         val nomeCientifico: String = "",
+        val descricao: String = "",
+        val temperaturaMinima: String = "",
+        val temperaturaMaxima: String = "",
+        val tipo: String = "",
         val carregando: Boolean = false,
         val erroNomePopular: String? = null,
         val erroNomeCientifico: String? = null,
+        val erroDescricao: String? = null,
+        val erroTemperaturaMinima: String? = null,
+        val erroTemperaturaMaxima: String? = null,
+        val erroTipo: String? = null,
         val erroGeral: String? = null,
         val mensagemSucesso: String? = null
     )
@@ -38,6 +46,22 @@ class EspecieFormularioViewModel(
 
     fun aoMudarNomeCientifico(valor: String) {
         uiState = uiState.copy(nomeCientifico = valor, erroNomeCientifico = null, erroGeral = null, mensagemSucesso = null)
+    }
+
+    fun aoMudarDescricao(valor: String) {
+        uiState = uiState.copy(descricao = valor, erroDescricao = null, erroGeral = null, mensagemSucesso = null)
+    }
+
+    fun aoMudarTemperaturaMinima(valor: String) {
+        uiState = uiState.copy(temperaturaMinima = valor, erroTemperaturaMinima = null, erroGeral = null, mensagemSucesso = null)
+    }
+
+    fun aoMudarTemperaturaMaxima(valor: String) {
+        uiState = uiState.copy(temperaturaMaxima = valor, erroTemperaturaMaxima = null, erroGeral = null, mensagemSucesso = null)
+    }
+
+    fun aoMudarTipo(valor: String) {
+        uiState = uiState.copy(tipo = valor, erroTipo = null, erroGeral = null, mensagemSucesso = null)
     }
 
     fun limparCampos() {
@@ -57,10 +81,37 @@ class EspecieFormularioViewModel(
             erros["nomeCientifico"] = "Informe o nome científico da espécie."
         }
 
+        if (uiState.tipo.isBlank()) {
+            erros["tipo"] = "Selecione o tipo da espécie."
+        }
+
+        val temperaturaMinima = uiState.temperaturaMinima
+            .takeIf { it.isNotBlank() }
+            ?.replace(',', '.')
+            ?.toDoubleOrNull()
+        if (uiState.temperaturaMinima.isNotBlank() && temperaturaMinima == null) {
+            erros["temperaturaMinima"] = "Informe uma temperatura mínima válida."
+        }
+
+        val temperaturaMaxima = uiState.temperaturaMaxima
+            .takeIf { it.isNotBlank() }
+            ?.replace(',', '.')
+            ?.toDoubleOrNull()
+        if (uiState.temperaturaMaxima.isNotBlank() && temperaturaMaxima == null) {
+            erros["temperaturaMaxima"] = "Informe uma temperatura máxima válida."
+        }
+
+        if (temperaturaMinima != null && temperaturaMaxima != null && temperaturaMinima > temperaturaMaxima) {
+            erros["temperaturaMaxima"] = "A temperatura máxima deve ser maior ou igual à mínima."
+        }
+
         if (erros.isNotEmpty()) {
             uiState = uiState.copy(
                 erroNomePopular = erros["nomePopular"],
-                erroNomeCientifico = erros["nomeCientifico"]
+                erroNomeCientifico = erros["nomeCientifico"],
+                erroTipo = erros["tipo"],
+                erroTemperaturaMinima = erros["temperaturaMinima"],
+                erroTemperaturaMaxima = erros["temperaturaMaxima"]
             )
             return
         }
@@ -75,7 +126,10 @@ class EspecieFormularioViewModel(
             val request = EspecieRequestDto(
                 nomePopular = uiState.nomePopular.trim(),
                 nomeCientifico = uiState.nomeCientifico.trim(),
-                        tipo = uiState.tipo
+                tipo = uiState.tipo,
+                descricao = uiState.descricao.trim().takeIf { it.isNotEmpty() },
+                temperaturaMinima = temperaturaMinima,
+                temperaturaMaxima = temperaturaMaxima
             )
 
             when (val resultado = api.criarEspecie(request)) {
