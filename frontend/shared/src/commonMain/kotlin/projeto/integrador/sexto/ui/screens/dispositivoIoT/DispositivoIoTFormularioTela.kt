@@ -30,6 +30,7 @@ import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.theme.AzulFundo
 import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.RosaErro
+import projeto.integrador.sexto.ui.components.CampoSelect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +40,7 @@ fun DispositivoIoTFormularioTela(
     val viewModel = remember { DispositivoIoTFormularioViewModel() }
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
+    val statusDispositivo = listOf("ONLINE", "OFFLINE", "INATIVO")
 
     Scaffold(
         topBar = {
@@ -99,6 +101,15 @@ fun DispositivoIoTFormularioTela(
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Done
                 )
+            )
+
+            CampoSelect(
+                valor = state.status,
+                opcoes = statusDispositivo,
+                aoSelecionar = viewModel::aoMudarStatus,
+                rotulo = "STATUS",
+                placeholder = "Selecione o status",
+                mensagemErro = state.erroStatus
             )
 
             state.erroGeral?.let { msg ->

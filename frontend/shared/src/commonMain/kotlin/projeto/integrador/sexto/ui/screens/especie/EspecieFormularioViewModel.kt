@@ -75,7 +75,7 @@ class EspecieFormularioViewModel(
             val request = EspecieRequestDto(
                 nomePopular = uiState.nomePopular.trim(),
                 nomeCientifico = uiState.nomeCientifico.trim(),
-                        tipo = "PEIXE"
+                        tipo = uiState.tipo
             )
 
             when (val resultado = api.criarEspecie(request)) {

@@ -30,6 +30,7 @@ import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.theme.AzulFundo
 import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.RosaErro
+import projeto.integrador.sexto.ui.components.CampoSelect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +40,7 @@ fun EspecieFormularioTela(
     val viewModel = remember { EspecieFormularioViewModel() }
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
+    val tiposEspecie = listOf("PEIXE", "CRUSTACEO", "MOLUSCO", "CNIDARIO", "OUTRO")
 
     Scaffold(
         topBar = {
@@ -87,6 +89,15 @@ fun EspecieFormularioTela(
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Done
                 )
+            )
+
+            CampoSelect(
+                valor = state.tipo,
+                opcoes = tiposEspecie,
+                aoSelecionar = viewModel::aoMudarTipo,
+                rotulo = "TIPO",
+                placeholder = "Selecione o tipo",
+                mensagemErro = state.erroTipo
             )
 
             state.erroGeral?.let { msg ->
