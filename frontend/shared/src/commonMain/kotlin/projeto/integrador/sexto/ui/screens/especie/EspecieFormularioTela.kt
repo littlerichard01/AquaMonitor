@@ -91,6 +91,42 @@ fun EspecieFormularioTela(
                 )
             )
 
+            CampoTexto(
+                valor = state.descricao,
+                aoMudarValor = viewModel::aoMudarDescricao,
+                rotulo = "DESCRIÇÃO",
+                placeholder = "Detalhes sobre a espécie",
+                mensagemErro = state.erroDescricao,
+                tecladoOpcoes = KeyboardOptions(
+                    keyboardType = KeyboardType.Text,
+                    imeAction = ImeAction.Next
+                )
+            )
+
+            CampoTexto(
+                valor = state.temperaturaMinima,
+                aoMudarValor = viewModel::aoMudarTemperaturaMinima,
+                rotulo = "TEMPERATURA MÍNIMA (°C)",
+                placeholder = "Ex: 24.5",
+                mensagemErro = state.erroTemperaturaMinima,
+                tecladoOpcoes = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next
+                )
+            )
+
+            CampoTexto(
+                valor = state.temperaturaMaxima,
+                aoMudarValor = viewModel::aoMudarTemperaturaMaxima,
+                rotulo = "TEMPERATURA MÁXIMA (°C)",
+                placeholder = "Ex: 28.0",
+                mensagemErro = state.erroTemperaturaMaxima,
+                tecladoOpcoes = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done
+                )
+            )
+
             CampoSelect(
                 valor = state.tipo,
                 opcoes = tiposEspecie,
