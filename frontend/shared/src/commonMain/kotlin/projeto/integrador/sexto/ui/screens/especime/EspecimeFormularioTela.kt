@@ -31,6 +31,7 @@ import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.theme.AzulFundo
 import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.RosaErro
+import projeto.integrador.sexto.ui.components.CampoSelect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,6 +41,11 @@ fun EspecimeFormularioTela(
     val viewModel = remember { EspecimeFormularioViewModel() }
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
+    val statusEspecime = listOf(
+        "DISPONIVEL",
+        "VENDIDO",
+        "INDISPONIVEL"
+    )
 
     DisposableEffect(viewModel) {
         onDispose {
@@ -96,22 +102,15 @@ fun EspecimeFormularioTela(
                 )
             )
 
-            CampoTexto(
+            CampoSelect(
                 valor = state.status,
-                aoMudarValor = viewModel::aoMudarStatus,
+                opcoes = statusEspecime,
+                aoSelecionar = viewModel::aoMudarStatus,
                 rotulo = "STATUS",
-                placeholder = "DISPONIVEL",
-                mensagemErro = state.erros["status"],
-                tecladoOpcoes = KeyboardOptions(
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Next
-                )
+                placeholder = "Selecione o status",
+                mensagemErro = state.erros["status"]
             )
 
-            Text(
-                text = "Opcoes: DISPONIVEL, VENDIDO ou INDISPONIVEL.",
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
 
             CampoTexto(
                 valor = state.observacoes,
