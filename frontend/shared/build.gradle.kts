@@ -86,3 +86,6 @@ kotlin {
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
+compose.resources {
+    packageOfResClass = "projeto.integrador.sexto.generated.resources"
+}

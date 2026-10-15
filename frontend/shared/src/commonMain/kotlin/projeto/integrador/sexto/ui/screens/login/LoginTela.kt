@@ -14,35 +14,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import projeto.integrador.sexto.ui.components.BotaoPrimario
+import projeto.integrador.sexto.generated.resources.Res
+import projeto.integrador.sexto.generated.resources.email
+import projeto.integrador.sexto.generated.resources.lock
+import projeto.integrador.sexto.ui.components.Botao
 import projeto.integrador.sexto.ui.components.CampoTexto
-import projeto.integrador.sexto.ui.components.IconesApp
-import projeto.integrador.sexto.ui.theme.BiolumeCyan
-import projeto.integrador.sexto.ui.theme.CoralPink
-import projeto.integrador.sexto.ui.theme.DeepAbyss
-import projeto.integrador.sexto.ui.theme.LiquidSlate
+import projeto.integrador.sexto.ui.theme.AzulFundo
+import projeto.integrador.sexto.ui.theme.Ciano
+import projeto.integrador.sexto.ui.theme.CinzaTexto
+import projeto.integrador.sexto.ui.theme.RosaErro
 
 @Composable
-fun LoginScreen(
-    viewModel: LoginViewModel,
+fun LoginTela(
     aoLogarComSucesso: (nomeUsuario: String) -> Unit,
     aoNavegarParaCadastro: () -> Unit
 ) {
+    val viewModel = remember { LoginViewModel() }
     val state = viewModel.uiState
 
     LaunchedEffect(state.loginRealizadoComSucesso) {
@@ -54,7 +53,7 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(DeepAbyss)
+            .background(AzulFundo)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -65,25 +64,27 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(style = SpanStyle(color = Color.White, fontWeight = FontWeight.Bold)) {
-                        append("Aqua")
-                    }
-                    withStyle(style = SpanStyle(color = BiolumeCyan, fontWeight = FontWeight.Bold)) {
-                        append("Monitor")
-                    }
-                },
-                fontSize = 28.sp
-            )
+            Row {
+                Text(
+                    text = "Aqua",
+                    color = Color.White,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Monitor",
+                    color = Ciano,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             Spacer(Modifier.height(6.dp))
 
             Text(
                 text = "Monitore seu aquário",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                fontWeight = FontWeight.SemiBold
+                color = Color.White,
+                fontSize = 16.sp
             )
 
             Spacer(Modifier.height(24.dp))
@@ -91,9 +92,7 @@ fun LoginScreen(
             state.mensagemInformativa?.let { msg ->
                 Text(
                     text = msg,
-                    color = BiolumeCyan,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    color = Ciano,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(12.dp))
@@ -104,7 +103,7 @@ fun LoginScreen(
                 aoMudarValor = viewModel::aoMudarEmail,
                 rotulo = "E-MAIL:",
                 placeholder = "peixoto@gmail.com",
-                iconeEsquerda = IconesApp.Email,
+                iconeEsquerda = Res.drawable.email,
                 mensagemErro = state.erroEmail,
                 tecladoOpcoes = KeyboardOptions(
                     keyboardType = KeyboardType.Email,
@@ -119,7 +118,7 @@ fun LoginScreen(
                 aoMudarValor = viewModel::aoMudarSenha,
                 rotulo = "SENHA:",
                 placeholder = "Sua senha",
-                iconeEsquerda = IconesApp.Lock,
+                iconeEsquerda = Res.drawable.lock,
                 eSenha = true,
                 mensagemErro = state.erroSenha,
                 tecladoOpcoes = KeyboardOptions(
@@ -135,7 +134,7 @@ fun LoginScreen(
             ) {
                 Text(
                     text = "Esqueci minha senha",
-                    color = CoralPink,
+                    color = RosaErro,
                     fontSize = 12.sp,
                     modifier = Modifier.clickable { }
                 )
@@ -145,14 +144,13 @@ fun LoginScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = msg,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    color = RosaErro
                 )
             }
 
             Spacer(Modifier.height(28.dp))
 
-            BotaoPrimario(
+            Botao(
                 texto = if (state.carregando) "Entrando..." else "Entrar",
                 onClick = viewModel::tentarLogar,
                 habilitado = !state.carregando
@@ -160,9 +158,7 @@ fun LoginScreen(
 
             if (state.carregando) {
                 Spacer(Modifier.height(12.dp))
-                CircularProgressIndicator(
-                    color = BiolumeCyan
-                )
+                CircularProgressIndicator(color = Ciano)
             }
 
             Spacer(Modifier.height(24.dp))
@@ -170,12 +166,12 @@ fun LoginScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "Ainda não tem uma conta? ",
-                    color = LiquidSlate,
+                    color = CinzaTexto,
                     fontSize = 13.sp
                 )
                 Text(
                     text = "Cadastre-se",
-                    color = BiolumeCyan,
+                    color = Ciano,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { aoNavegarParaCadastro() }

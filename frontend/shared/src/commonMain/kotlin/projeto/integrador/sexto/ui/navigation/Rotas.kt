@@ -6,7 +6,7 @@ sealed class RotaApp {
 
     data object Cadastro : RotaApp()
 
-    data class Home(val nomeUsuario: String = VALOR_PADRAO_NOME_USUARIO) : RotaApp()
+    data class Home(val nomeUsuario: String = "Usuario") : RotaApp()
 
     data object FormularioLoja : RotaApp()
 
@@ -22,7 +22,7 @@ sealed class RotaApp {
 
     data object FormularioVenda : RotaApp()
 
-    companion object {
-        const val VALOR_PADRAO_NOME_USUARIO = "Usuario"
-    }
+    data object FormularioEspecie : RotaApp()
+
+    data object FormularioDispositivoIoT : RotaApp()
 }

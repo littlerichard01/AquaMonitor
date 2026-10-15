@@ -1,9 +1,7 @@
 package projeto.integrador.sexto.ui.screens.cadastro
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +12,7 @@ import projeto.integrador.sexto.data.remote.AquaMonitorApi
 import projeto.integrador.sexto.data.remote.ResultadoApi
 import projeto.integrador.sexto.di.ProvedorDependencias
 
-class RegistrationViewModel(
+class CadastroViewModel(
     private val api: AquaMonitorApi = ProvedorDependencias.api
 ) {
 
@@ -123,9 +121,4 @@ class RegistrationViewModel(
     fun onCleared() {
         scope.cancel()
     }
-}
-
-@Composable
-fun lembrarRegistrationViewModel(): RegistrationViewModel {
-    return remember { RegistrationViewModel() }
 }

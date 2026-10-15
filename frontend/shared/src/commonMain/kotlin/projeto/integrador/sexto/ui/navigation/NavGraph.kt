@@ -1,7 +1,6 @@
 package projeto.integrador.sexto.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -9,12 +8,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import projeto.integrador.sexto.di.ProvedorDependencias
 import projeto.integrador.sexto.ui.screens.aquario.AquarioFormularioTela
-import projeto.integrador.sexto.ui.screens.cadastro.RegistrationScreen
-import projeto.integrador.sexto.ui.screens.cadastro.lembrarRegistrationViewModel
-import projeto.integrador.sexto.ui.screens.home.HomeScreen
-import projeto.integrador.sexto.ui.screens.home.lembrarHomeViewModel
-import projeto.integrador.sexto.ui.screens.login.LoginScreen
-import projeto.integrador.sexto.ui.screens.login.lembrarLoginViewModel
+import projeto.integrador.sexto.ui.screens.cadastro.CadastroTela
+import projeto.integrador.sexto.ui.screens.dispositivoiot.DispositivoIoTFormularioTela
+import projeto.integrador.sexto.ui.screens.especie.EspecieFormularioTela
+import projeto.integrador.sexto.ui.screens.home.HomeTela
+import projeto.integrador.sexto.ui.screens.login.LoginTela
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
 import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperaturaFormularioTela
@@ -66,14 +64,7 @@ fun AppNavHost(navController: AppNavController) {
     when (val rota = navController.rotaAtual) {
 
         is RotaApp.Login -> {
-            val viewModel = lembrarLoginViewModel()
-
-            LaunchedEffect(rota.mensagemExito) {
-                viewModel.definirMensagemInformativa(rota.mensagemExito)
-            }
-
-            LoginScreen(
-                viewModel = viewModel,
+            LoginTela(
                 aoLogarComSucesso = { nomeUsuario: String ->
                     navController.navegarELimpar(RotaApp.Home(nomeUsuario))
                 },
@@ -84,9 +75,7 @@ fun AppNavHost(navController: AppNavController) {
         }
 
         is RotaApp.Cadastro -> {
-            val viewModel = lembrarRegistrationViewModel()
-            RegistrationScreen(
-                viewModel = viewModel,
+            CadastroTela(
                 aoVoltarParaLogin = {
                     navController.voltar()
                 },
@@ -98,9 +87,8 @@ fun AppNavHost(navController: AppNavController) {
         }
 
         is RotaApp.Home -> {
-            val viewModel = lembrarHomeViewModel(rota.nomeUsuario)
-            HomeScreen(
-                viewModel = viewModel,
+            HomeTela(
+                nomeUsuario = rota.nomeUsuario,
                 aoSair = {
                     ProvedorDependencias.authStore.limparSessao()
                     navController.navegarELimpar(RotaApp.Login())
@@ -115,6 +103,8 @@ fun AppNavHost(navController: AppNavController) {
                         "Programacoes de Alimentacao" ->
                             navController.navegarPara(RotaApp.FormularioProgramacaoAlimentacao)
                         "Vendas" -> navController.navegarPara(RotaApp.FormularioVenda)
+                        "Especies" -> navController.navegarPara(RotaApp.FormularioEspecie)
+                        "Dispositivos IoT" -> navController.navegarPara(RotaApp.FormularioDispositivoIoT)
                     }
                 }
             )
@@ -134,6 +124,12 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.FormularioConfiguracaoTemperatura -> {
             ConfiguracaoTemperaturaFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioEspecie -> {
+            EspecieFormularioTela(
                 aoVoltar = { navController.voltar() }
             )
         }
@@ -158,6 +154,12 @@ fun AppNavHost(navController: AppNavController) {
 
         is RotaApp.FormularioVenda -> {
             VendaFormularioTela(
+                aoVoltar = { navController.voltar() }
+            )
+        }
+
+        is RotaApp.FormularioDispositivoIoT -> {
+            DispositivoIoTFormularioTela(
                 aoVoltar = { navController.voltar() }
             )
         }

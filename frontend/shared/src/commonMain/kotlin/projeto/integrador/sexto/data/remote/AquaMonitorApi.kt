@@ -36,6 +36,10 @@ import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoRequestDto
 import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoResponseDto
 import projeto.integrador.sexto.data.dto.VendaRequestDto
 import projeto.integrador.sexto.data.dto.VendaResponseDto
+import projeto.integrador.sexto.data.dto.EspecieRequestDto
+import projeto.integrador.sexto.data.dto.EspecieResponseDto
+import projeto.integrador.sexto.data.dto.DispositivoIoTRequestDto
+import projeto.integrador.sexto.data.dto.DispositivoIoTResponseDto
 import projeto.integrador.sexto.data.local.AuthStore
 
 class AquaMonitorApi(
@@ -135,6 +139,26 @@ class AquaMonitorApi(
     ): ResultadoApi<LeituraTemperaturaResponseDto> {
         return executarChamadaPost(
             caminho = "/api/leituras-temperatura",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun criarEspecie(
+        request: EspecieRequestDto
+    ): ResultadoApi<EspecieResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/especies",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun criarDispositivoIoT(
+        request: DispositivoIoTRequestDto
+    ): ResultadoApi<DispositivoIoTResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/dispositivos-iot",
             corpo = request,
             requerAutenticacao = true
         )
