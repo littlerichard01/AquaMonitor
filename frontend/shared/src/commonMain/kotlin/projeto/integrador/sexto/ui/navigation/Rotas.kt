@@ -1,32 +1,43 @@
 package projeto.integrador.sexto.ui.navigation
 
-sealed class RotaApp {
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
 
-    data class Login(val mensagemExito: String? = null) : RotaApp()
+sealed interface RotaApp : NavKey {
 
-    data object Cadastro : RotaApp()
+    @Serializable
+    data class Login(val mensagemExito: String? = null) : RotaApp
 
-    data class Home(val nomeUsuario: String = "Usuario") : RotaApp()
+    @Serializable
+    data object Cadastro : RotaApp
 
-    data object FormularioLoja : RotaApp()
+    @Serializable
+    data class Home(val nomeUsuario: String = "Usuario") : RotaApp
 
-    data object FormularioAquario : RotaApp()
+    @Serializable
+    data object FormularioConfiguracaoTemperatura : RotaApp
 
-    data object FormularioConfiguracaoTemperatura : RotaApp()
+    @Serializable
+    data object FormularioLeituraTemperatura : RotaApp
 
-    data object FormularioLeituraTemperatura : RotaApp()
+    @Serializable
+    data object FormularioComprador : RotaApp
 
-    data object FormularioComprador : RotaApp()
+    @Serializable
+    data object FormularioProgramacaoAlimentacao : RotaApp
 
-    data object FormularioProgramacaoAlimentacao : RotaApp()
+    @Serializable
+    data object FormularioVenda : RotaApp
 
-    data object FormularioVenda : RotaApp()
+    @Serializable
+    data object FormularioEspecie : RotaApp
 
-    data object FormularioEspecie : RotaApp()
+    @Serializable
+    data object FormularioDispositivoIoT : RotaApp
 
-    data object FormularioDispositivoIoT : RotaApp()
+    @Serializable
+    data object FormularioEspecime : RotaApp
 
-    data object FormularioEspecime : RotaApp()
-
-    data object FormularioAlerta : RotaApp()
+    @Serializable
+    data object FormularioAlerta : RotaApp
 }
