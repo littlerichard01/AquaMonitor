@@ -1,0 +1,6 @@
+[wokwi]
+version = 1
+# Para projetos ESP-IDF, aponte o firmware para o flasher_args.json gerado pelo build.
+firmware = 'build/flasher_args.json'
+# O ELF tem o nome do project(...) declarado no CMakeLists.txt da raiz.
+elf = 'build/aquamonitor_iot.elf'
