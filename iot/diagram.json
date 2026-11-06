@@ -1,32 +1,41 @@
 {
   "version": 1,
-  "author": "AquaMonitor",
+  "author": "Rato Togo Togo",
   "editor": "wokwi",
   "parts": [
-    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 70, "left": 25, "attrs": {} },
+    { "type": "wokwi-breadboard-half", "id": "bb1", "top": 265.8, "left": -16.4, "attrs": {} },
     {
-      "type": "wokwi-ds18b20",
-      "id": "sensor",
-      "top": -105,
-      "left": 105,
-      "attrs": { "temperature": "24" }
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 18.06,
+      "left": 73.7,
+      "rotate": 270,
+      "attrs": { "builder": "esp-idf" }
     },
+    { "type": "wokwi-ds18b20", "id": "temp1", "top": 267.67, "left": 176.88, "attrs": {} },
     {
       "type": "wokwi-resistor",
-      "id": "pullup",
-      "top": -40,
-      "left": 215,
+      "id": "r1",
+      "top": 302.4,
+      "left": 57.05,
       "rotate": 90,
       "attrs": { "value": "4700" }
     }
   ],
   "connections": [
-    [ "sensor:VCC", "esp:3V3", "red", [ "v20", "h110" ] ],
-    [ "sensor:GND", "esp:GND.1", "black", [ "v35", "h95" ] ],
-    [ "sensor:DQ", "esp:D4", "green", [] ],
-    [ "pullup:1", "sensor:VCC", "red", [] ],
-    [ "pullup:2", "sensor:DQ", "green", [] ],
-    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
-    [ "esp:RX0", "$serialMonitor:TX", "", [] ]
-  ]
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:3V3", "bb1:tp.1", "red", [ "h0" ] ],
+    [ "temp1:GND", "bb1:19t.a", "", [ "$bb" ] ],
+    [ "temp1:DQ", "bb1:20t.a", "", [ "$bb" ] ],
+    [ "temp1:VCC", "bb1:21t.a", "", [ "$bb" ] ],
+    [ "bb1:tp.5", "bb1:21t.e", "red", [ "v0" ] ],
+    [ "esp:GND.1", "bb1:tn.15", "black", [ "v0" ] ],
+    [ "bb1:tn.14", "bb1:19t.d", "black", [ "v0" ] ],
+    [ "r1:1", "bb1:tp.7", "", [ "$bb" ] ],
+    [ "r1:2", "bb1:9t.c", "", [ "$bb" ] ],
+    [ "esp:4", "bb1:9t.b", "green", [ "v0" ] ],
+    [ "bb1:9t.d", "temp1:DQ", "green", [ "v19.2", "h105.6" ] ]
+  ],
+  "dependencies": {}
 }
