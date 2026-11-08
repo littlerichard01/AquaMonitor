@@ -15,7 +15,7 @@
 #include "esp_rom_sys.h"
 #include "esp_log.h"
 
-#define PINO_ONEWIRE 4
+#define PINO_ONEWIRE 13
 
 #define TEMPO_CONVERSAO_MS 800
 #define INTERVALO_LEITURA_MS 1250

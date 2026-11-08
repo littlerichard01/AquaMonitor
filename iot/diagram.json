@@ -3,21 +3,34 @@
   "author": "Rato Togo Togo",
   "editor": "wokwi",
   "parts": [
-    { "type": "wokwi-breadboard-half", "id": "bb1", "top": 265.8, "left": -16.4, "attrs": {} },
+    {
+      "type": "wokwi-breadboard-half",
+      "id": "bb1",
+      "top": 255.8,
+      "left": 23.4,
+      "rotate": 180,
+      "attrs": {}
+    },
     {
       "type": "board-esp32-devkit-c-v4",
       "id": "esp",
-      "top": 18.06,
+      "top": 152.46,
       "left": 73.7,
       "rotate": 270,
       "attrs": { "builder": "esp-idf" }
     },
-    { "type": "wokwi-ds18b20", "id": "temp1", "top": 267.67, "left": 176.88, "attrs": {} },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "temp1",
+      "top": 324.87,
+      "left": 274.28,
+      "attrs": { "temperature": "34.5" }
+    },
     {
       "type": "wokwi-resistor",
       "id": "r1",
-      "top": 302.4,
-      "left": 57.05,
+      "top": 417.2,
+      "left": 260.05,
       "rotate": 90,
       "attrs": { "value": "4700" }
     }
@@ -25,17 +38,35 @@
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
-    [ "esp:3V3", "bb1:tp.1", "red", [ "h0" ] ],
-    [ "temp1:GND", "bb1:19t.a", "", [ "$bb" ] ],
-    [ "temp1:DQ", "bb1:20t.a", "", [ "$bb" ] ],
-    [ "temp1:VCC", "bb1:21t.a", "", [ "$bb" ] ],
-    [ "bb1:tp.5", "bb1:21t.e", "red", [ "v0" ] ],
-    [ "esp:GND.1", "bb1:tn.15", "black", [ "v0" ] ],
-    [ "bb1:tn.14", "bb1:19t.d", "black", [ "v0" ] ],
-    [ "r1:1", "bb1:tp.7", "", [ "$bb" ] ],
-    [ "r1:2", "bb1:9t.c", "", [ "$bb" ] ],
-    [ "esp:4", "bb1:9t.b", "green", [ "v0" ] ],
-    [ "bb1:9t.d", "temp1:DQ", "green", [ "v19.2", "h105.6" ] ]
+    [ "bb1:30b.i", "bb1:tp.25", "red", [ "v0" ] ],
+    [ "bb1:17b.i", "bb1:tn.14", "black", [ "v0" ] ],
+    [ "bb1:16b.i", "bb1:5t.d", "green", [ "v0" ] ],
+    [ "bb1:tp.3", "bb1:4t.d", "red", [ "v0" ] ],
+    [ "bb1:tn.5", "bb1:6t.c", "black", [ "v0" ] ],
+    [ "temp1:GND", "bb1:6t.e", "", [ "$bb" ] ],
+    [ "temp1:DQ", "bb1:5t.e", "", [ "$bb" ] ],
+    [ "temp1:VCC", "bb1:4t.e", "", [ "$bb" ] ],
+    [ "r1:1", "bb1:5t.c", "", [ "$bb" ] ],
+    [ "r1:2", "bb1:tp.4", "", [ "$bb" ] ],
+    [ "esp:12", "bb1:18b.j", "", [ "$bb" ] ],
+    [ "esp:13", "bb1:16b.j", "", [ "$bb" ] ],
+    [ "esp:14", "bb1:19b.j", "", [ "$bb" ] ],
+    [ "esp:25", "bb1:22b.j", "", [ "$bb" ] ],
+    [ "esp:26", "bb1:21b.j", "", [ "$bb" ] ],
+    [ "esp:27", "bb1:20b.j", "", [ "$bb" ] ],
+    [ "esp:32", "bb1:24b.j", "", [ "$bb" ] ],
+    [ "esp:33", "bb1:23b.j", "", [ "$bb" ] ],
+    [ "esp:34", "bb1:26b.j", "", [ "$bb" ] ],
+    [ "esp:35", "bb1:25b.j", "", [ "$bb" ] ],
+    [ "esp:3V3", "bb1:30b.j", "", [ "$bb" ] ],
+    [ "esp:EN", "bb1:29b.j", "", [ "$bb" ] ],
+    [ "esp:VP", "bb1:28b.j", "", [ "$bb" ] ],
+    [ "esp:VN", "bb1:27b.j", "", [ "$bb" ] ],
+    [ "esp:GND.1", "bb1:17b.j", "", [ "$bb" ] ],
+    [ "esp:D2", "bb1:15b.j", "", [ "$bb" ] ],
+    [ "esp:D3", "bb1:14b.j", "", [ "$bb" ] ],
+    [ "esp:CMD", "bb1:13b.j", "", [ "$bb" ] ],
+    [ "esp:5V", "bb1:12b.j", "", [ "$bb" ] ]
   ],
   "dependencies": {}
 }
