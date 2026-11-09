@@ -8,15 +8,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.dto.LojaAtualizacaoRequestDto
+import projeto.integrador.sexto.data.dto.LojaRequestDto
+import projeto.integrador.sexto.data.dto.LojaResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.LojaRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class LojaFormularioViewModel(
-    private val api: AquaMonitorApi = ProvedorDependencias.api
+    private val repositorio: LojaRepositorioRemoto = ProvedorDependencias.lojaRepositorio
 ) {
 
     data class UiState(
+        val lista: List<LojaResponseDto> = emptyList(),
+        val idEmEdicao: Long? = null,
         val nome: String = "",
         val email: String = "",
         val senha: String = "",
@@ -51,12 +56,88 @@ class LojaFormularioViewModel(
     }
 
     fun limparCampos() {
-        uiState = UiState()
+        uiState = uiState.copy(
+            idEmEdicao = null,
+            nome = "",
+            email = "",
+            senha = "",
+            ativo = true,
+            erroNome = null,
+            erroEmail = null,
+            erroSenha = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun carregar() {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        lista = resultado.dados
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun aoEditar(item: LojaResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            nome = item.nome,
+            email = item.email,
+            senha = "",
+            ativo = item.ativo,
+            erroNome = null,
+            erroEmail = null,
+            erroSenha = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null, mensagemSucesso = null)
+
+            when (val resultado = repositorio.apagar(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = "Loja removida com sucesso!"
+                    )
+                    carregar()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun gravar() {
         if (uiState.carregando) return
 
+        val emEdicao = uiState.idEmEdicao != null
         val erros = mutableMapOf<String, String>()
 
         if (uiState.nome.isBlank()) {
@@ -69,10 +150,13 @@ class LojaFormularioViewModel(
             erros["email"] = "Email invalido."
         }
 
-        if (uiState.senha.isBlank()) {
-            erros["senha"] = "Defina uma senha."
-        } else if (uiState.senha.length < 6) {
-            erros["senha"] = "A senha deve ter pelo menos 6 caracteres."
+        // Ao editar, a senha pode ficar em branco para manter a atual.
+        if (!emEdicao || uiState.senha.isNotBlank()) {
+            if (uiState.senha.isBlank()) {
+                erros["senha"] = "Defina uma senha."
+            } else if (uiState.senha.length < 6) {
+                erros["senha"] = "A senha deve ter pelo menos 6 caracteres."
+            }
         }
 
         if (erros.isNotEmpty()) {
@@ -91,17 +175,40 @@ class LojaFormularioViewModel(
                 mensagemSucesso = null
             )
 
-            when (val resultado = api.cadastrarLoja(
-                nome = uiState.nome,
-                email = uiState.email,
-                senha = uiState.senha
-            )) {
+            val idAtual = uiState.idEmEdicao
+            val resultado = if (idAtual == null) {
+                repositorio.criar(
+                    LojaRequestDto(
+                        nome = uiState.nome.trim(),
+                        email = uiState.email.trim().lowercase(),
+                        senha = uiState.senha,
+                        ativo = uiState.ativo
+                    )
+                )
+            } else {
+                repositorio.atualizar(
+                    idAtual,
+                    LojaAtualizacaoRequestDto(
+                        nome = uiState.nome.trim(),
+                        email = uiState.email.trim().lowercase(),
+                        senha = uiState.senha.ifBlank { null },
+                        ativo = uiState.ativo
+                    )
+                )
+            }
+
+            when (resultado) {
                 is ResultadoApi.Sucesso -> {
+                    limparCampos()
                     uiState = uiState.copy(
                         carregando = false,
-                        mensagemSucesso = "Loja cadastrada com sucesso!"
+                        mensagemSucesso = if (idAtual == null) {
+                            "Loja cadastrada com sucesso!"
+                        } else {
+                            "Loja atualizada com sucesso!"
+                        }
                     )
-                    limparCampos()
+                    carregar()
                 }
 
                 is ResultadoApi.Falha -> {

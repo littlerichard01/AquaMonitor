@@ -4,8 +4,11 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
@@ -22,6 +25,7 @@ import projeto.integrador.sexto.di.ProvedorDependencias
 import projeto.integrador.sexto.data.BASE_URL_BACKEND
 import projeto.integrador.sexto.data.dto.AquarioRequestDto
 import projeto.integrador.sexto.data.dto.AquarioResponseDto
+import projeto.integrador.sexto.data.dto.LojaAtualizacaoRequestDto
 import projeto.integrador.sexto.data.dto.LojaLoginRequestDto
 import projeto.integrador.sexto.data.dto.LojaRequestDto
 import projeto.integrador.sexto.data.dto.LojaResponseDto
@@ -78,13 +82,59 @@ class AquaMonitorApi(
         email: String,
         senha: String
     ): ResultadoApi<LojaResponseDto> {
-        return executarChamadaPost(
-            caminho = "/api/auth/signup",
-            corpo = LojaRequestDto(
+        return criarLoja(
+            LojaRequestDto(
                 nome = nome.trim(),
                 email = email.trim().lowercase(),
                 senha = senha
             )
+        )
+    }
+
+    suspend fun criarLoja(request: LojaRequestDto): ResultadoApi<LojaResponseDto> {
+        return executarChamadaPost(
+            caminho = "/api/auth/signup",
+            corpo = request,
+            requerAutenticacao = false
+        )
+    }
+
+    suspend fun buscarPerfilLoja(): ResultadoApi<LojaResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/lojas/perfil",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarLoja(
+        id: Long,
+        request: LojaAtualizacaoRequestDto
+    ): ResultadoApi<LojaResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/lojas/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirLoja(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/lojas/$id",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun listarAquarios(): ResultadoApi<List<AquarioResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/aquarios",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarAquario(id: Long): ResultadoApi<AquarioResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/aquarios/$id",
+            requerAutenticacao = true
         )
     }
 
@@ -94,6 +144,24 @@ class AquaMonitorApi(
         return executarChamadaPost(
             caminho = "/api/aquarios",
             corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarAquario(
+        id: Long,
+        request: AquarioRequestDto
+    ): ResultadoApi<AquarioResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/aquarios/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirAquario(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/aquarios/$id",
             requerAutenticacao = true
         )
     }
@@ -188,20 +256,15 @@ class AquaMonitorApi(
         )
     }
 
+    // Helpers genericos por verbo HTTP
+
     private suspend inline fun <reified T : Any> executarChamadaPost(
         caminho: String,
         corpo: Any,
         requerAutenticacao: Boolean = false
     ): ResultadoApi<T> {
         val cabecalhoAutorizacao = if (requerAutenticacao) {
-            val token = authStore.obterToken()
-            if (token.isNullOrBlank()) {
-                return ResultadoApi.Falha(
-                    codigo = 401,
-                    mensagem = "Sessao ausente. Faca login antes de realizar esta operacao."
-                )
-            }
-            "${authStore.obterTipoToken()} $token"
+            montarCabecalhoAutorizacao() ?: return sessaoAusente()
         } else {
             null
         }
@@ -214,45 +277,150 @@ class AquaMonitorApi(
                 }
                 setBody(corpo)
             }
-            when (response.status) {
-                HttpStatusCode.OK,
-                HttpStatusCode.Created -> ResultadoApi.Sucesso(response.body<T>())
-
-                HttpStatusCode.BadRequest -> {
-                    val mensagem = extrairMensagemErro(response)
-                        ?: "Dados invalidos. Verifique os campos e tente novamente."
-                    ResultadoApi.Falha(codigo = 400, mensagem = mensagem)
-                }
-
-                HttpStatusCode.Unauthorized -> {
-                    val mensagem = extrairMensagemErro(response)
-                        ?: "Email ou senha incorretos, ou conta inativa."
-                    ResultadoApi.Falha(codigo = 401, mensagem = mensagem)
-                }
-                HttpStatusCode.NotFound -> {
-                    val mensagem = extrairMensagemErro(response)
-                        ?: "Recurso nao encontrado no servidor."
-                    ResultadoApi.Falha(codigo = 404, mensagem = mensagem)
-                }
-                HttpStatusCode.InternalServerError -> ResultadoApi.Falha(
-                    codigo = 500,
-                    mensagem = "Erro interno no servidor. Tente novamente mais tarde."
-                )
-
-                else -> ResultadoApi.Falha(
-                    codigo = response.status.value,
-                    mensagem = "Falha na requisicao (codigo ${response.status.value})."
-                )
+            if (response.status == HttpStatusCode.OK || response.status == HttpStatusCode.Created) {
+                ResultadoApi.Sucesso(response.body<T>())
+            } else {
+                mapearFalha(response)
             }
         } catch (ex: Exception) {
-            val mensagem = when {
-                ex.message?.contains("Connection refused", ignoreCase = true) == true ->
-                    "Nao foi possivel conectar ao servidor. Verifique se o backend esta rodando na porta 8081."
-
-                else -> "Falha de comunicacao: ${ex.message ?: "erro desconhecido"}"
-            }
-            ResultadoApi.Falha(codigo = 0, mensagem = mensagem)
+            falhaComunicacao(ex)
         }
+    }
+
+    private suspend inline fun <reified T : Any> executarChamadaGet(
+        caminho: String,
+        requerAutenticacao: Boolean = true
+    ): ResultadoApi<T> {
+        val cabecalhoAutorizacao = if (requerAutenticacao) {
+            montarCabecalhoAutorizacao() ?: return sessaoAusente()
+        } else {
+            null
+        }
+
+        return try {
+            val response: HttpResponse = client.get(caminho) {
+                cabecalhoAutorizacao?.let {
+                    header(HttpHeaders.Authorization, it)
+                }
+            }
+            if (response.status == HttpStatusCode.OK) {
+                ResultadoApi.Sucesso(response.body<T>())
+            } else {
+                mapearFalha(response)
+            }
+        } catch (ex: Exception) {
+            falhaComunicacao(ex)
+        }
+    }
+
+    private suspend inline fun <reified T : Any> executarChamadaPut(
+        caminho: String,
+        corpo: Any,
+        requerAutenticacao: Boolean = true
+    ): ResultadoApi<T> {
+        val cabecalhoAutorizacao = if (requerAutenticacao) {
+            montarCabecalhoAutorizacao() ?: return sessaoAusente()
+        } else {
+            null
+        }
+
+        return try {
+            val response: HttpResponse = client.put(caminho) {
+                contentType(ContentType.Application.Json)
+                cabecalhoAutorizacao?.let {
+                    header(HttpHeaders.Authorization, it)
+                }
+                setBody(corpo)
+            }
+            if (response.status == HttpStatusCode.OK) {
+                ResultadoApi.Sucesso(response.body<T>())
+            } else {
+                mapearFalha(response)
+            }
+        } catch (ex: Exception) {
+            falhaComunicacao(ex)
+        }
+    }
+
+    private suspend fun executarChamadaDelete(
+        caminho: String,
+        requerAutenticacao: Boolean = true
+    ): ResultadoApi<Unit> {
+        val cabecalhoAutorizacao = if (requerAutenticacao) {
+            montarCabecalhoAutorizacao() ?: return sessaoAusente()
+        } else {
+            null
+        }
+
+        return try {
+            val response: HttpResponse = client.delete(caminho) {
+                cabecalhoAutorizacao?.let {
+                    header(HttpHeaders.Authorization, it)
+                }
+            }
+            if (response.status == HttpStatusCode.NoContent || response.status == HttpStatusCode.OK) {
+                ResultadoApi.Sucesso(Unit)
+            } else {
+                mapearFalha(response)
+            }
+        } catch (ex: Exception) {
+            falhaComunicacao(ex)
+        }
+    }
+
+    private fun montarCabecalhoAutorizacao(): String? {
+        val token = authStore.obterToken()
+        if (token.isNullOrBlank()) return null
+        return "${authStore.obterTipoToken()} $token"
+    }
+
+    private fun sessaoAusente(): ResultadoApi.Falha {
+        return ResultadoApi.Falha(
+            codigo = 401,
+            mensagem = "Sessao ausente. Faca login antes de realizar esta operacao."
+        )
+    }
+
+    private suspend fun mapearFalha(response: HttpResponse): ResultadoApi.Falha {
+        return when (response.status) {
+            HttpStatusCode.BadRequest -> {
+                val mensagem = extrairMensagemErro(response)
+                    ?: "Dados invalidos. Verifique os campos e tente novamente."
+                ResultadoApi.Falha(codigo = 400, mensagem = mensagem)
+            }
+
+            HttpStatusCode.Unauthorized -> {
+                val mensagem = extrairMensagemErro(response)
+                    ?: "Email ou senha incorretos, ou conta inativa."
+                ResultadoApi.Falha(codigo = 401, mensagem = mensagem)
+            }
+
+            HttpStatusCode.NotFound -> {
+                val mensagem = extrairMensagemErro(response)
+                    ?: "Recurso nao encontrado no servidor."
+                ResultadoApi.Falha(codigo = 404, mensagem = mensagem)
+            }
+
+            HttpStatusCode.InternalServerError -> ResultadoApi.Falha(
+                codigo = 500,
+                mensagem = "Erro interno no servidor. Tente novamente mais tarde."
+            )
+
+            else -> ResultadoApi.Falha(
+                codigo = response.status.value,
+                mensagem = "Falha na requisicao (codigo ${response.status.value})."
+            )
+        }
+    }
+
+    private fun falhaComunicacao(ex: Exception): ResultadoApi.Falha {
+        val mensagem = when {
+            ex.message?.contains("Connection refused", ignoreCase = true) == true ->
+                "Nao foi possivel conectar ao servidor. Verifique se o backend esta rodando na porta 8081."
+
+            else -> "Falha de comunicacao: ${ex.message ?: "erro desconhecido"}"
+        }
+        return ResultadoApi.Falha(codigo = 0, mensagem = mensagem)
     }
 
     private suspend fun extrairMensagemErro(response: HttpResponse): String? {
