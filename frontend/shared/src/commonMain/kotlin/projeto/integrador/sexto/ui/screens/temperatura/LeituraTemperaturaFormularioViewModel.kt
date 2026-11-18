@@ -9,15 +9,18 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import projeto.integrador.sexto.data.dto.LeituraTemperaturaRequestDto
-import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.dto.LeituraTemperaturaResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.LeituraTemperaturaRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class LeituraTemperaturaFormularioViewModel(
-    private val api: AquaMonitorApi = ProvedorDependencias.api
+    private val repositorio: LeituraTemperaturaRepositorioRemoto = ProvedorDependencias.leituraTemperaturaRepositorio
 ) {
 
     data class UiState(
+        val lista: List<LeituraTemperaturaResponseDto> = emptyList(),
+        val idEmEdicao: Long? = null,
         val temperatura: String = "",
         val aquarioId: String = "",
         val dispositivoIoTId: String = "",
@@ -52,7 +55,80 @@ class LeituraTemperaturaFormularioViewModel(
     }
 
     fun limparCampos() {
-        uiState = UiState()
+        uiState = uiState.copy(
+            idEmEdicao = null,
+            temperatura = "",
+            aquarioId = "",
+            dispositivoIoTId = "",
+            erroTemperatura = null,
+            erroAquarioId = null,
+            erroDispositivoIoTId = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun carregar() {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        lista = resultado.dados
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun aoEditar(item: LeituraTemperaturaResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            temperatura = item.temperatura.toString(),
+            aquarioId = item.aquario.id.toString(),
+            dispositivoIoTId = item.dispositivoIoT.id.toString(),
+            erroTemperatura = null,
+            erroAquarioId = null,
+            erroDispositivoIoTId = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null, mensagemSucesso = null)
+
+            when (val resultado = repositorio.apagar(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = "Leitura de temperatura removida com sucesso!"
+                    )
+                    carregar()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun gravar() {
@@ -98,13 +174,25 @@ class LeituraTemperaturaFormularioViewModel(
                 dataHora = null
             )
 
-            when (val resultado = api.criarLeituraTemperatura(request)) {
+            val idAtual = uiState.idEmEdicao
+            val resultado = if (idAtual == null) {
+                repositorio.criar(request)
+            } else {
+                repositorio.atualizar(idAtual, request)
+            }
+
+            when (resultado) {
                 is ResultadoApi.Sucesso -> {
+                    limparCampos()
                     uiState = uiState.copy(
                         carregando = false,
-                        mensagemSucesso = "Leitura enviada com sucesso!"
+                        mensagemSucesso = if (idAtual == null) {
+                            "Leitura de temperatura cadastrada com sucesso!"
+                        } else {
+                            "Leitura de temperatura atualizada com sucesso!"
+                        }
                     )
-                    limparCampos()
+                    carregar()
                 }
 
                 is ResultadoApi.Falha -> {
