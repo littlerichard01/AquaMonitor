@@ -206,6 +206,38 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun listarConfiguracoesTemperatura(): ResultadoApi<List<ConfiguracaoTemperaturaResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/configuracoes-temperatura",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarConfiguracaoTemperatura(id: Long): ResultadoApi<ConfiguracaoTemperaturaResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/configuracoes-temperatura/$id",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarConfiguracaoTemperatura(
+        id: Long,
+        request: ConfiguracaoTemperaturaRequestDto
+    ): ResultadoApi<ConfiguracaoTemperaturaResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/configuracoes-temperatura/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirConfiguracaoTemperatura(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/configuracoes-temperatura/$id",
+            requerAutenticacao = true
+        )
+    }
+
     suspend fun criarLeituraTemperatura(
         request: LeituraTemperaturaRequestDto
     ): ResultadoApi<LeituraTemperaturaResponseDto> {
