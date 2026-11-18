@@ -85,7 +85,7 @@ fun AppNavHost(navController: AppNavController) {
                             "Configuracoes de Temperatura" ->
                                 navController.navegarPara(ConfiguracaoTemperaturaRotas.formulario)
                             "Leituras de Temperatura" ->
-                                navController.navegarPara(RotaApp.FormularioLeituraTemperatura)
+                                navController.navegarPara(LeituraTemperaturaRotas.formulario)
                             "Cadastrar Loja" ->
                                 navController.navegarPara(LojaRotas.formulario)
                             "Aquarios" ->
@@ -139,7 +139,7 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
-            entry<RotaApp.FormularioLeituraTemperatura> {
+            entry<LeituraTemperaturaRotas.formulario> {
                 LeituraTemperaturaFormularioTela(
                     aoVoltar = { navController.voltar() }
                 )
