@@ -5,3 +5,6 @@ sdkconfig.old
 # Dependencias baixadas pelo gerenciador de componentes
 managed_components/
 dependencies.lock
+
+# Credenciais locais do firmware (usar segredos.exemplo.h como modelo)
+main/segredos.h

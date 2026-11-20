@@ -3,6 +3,7 @@ package com.example.backend.service
 import com.example.backend.dto.LeituraTemperaturaRequest
 import com.example.backend.dto.LeituraTemperaturaResponse
 import com.example.backend.entity.LeituraTemperatura
+import com.example.backend.entity.StatusDispositivo
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
 import com.example.backend.repository.DispositivoIoTRepository
@@ -12,6 +13,7 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Service
@@ -119,6 +121,36 @@ class LeituraTemperaturaService(
             ?: throw RegraNaoEncontradoException("LeituraTemperatura com id $id nao foi encontrada na sua loja.")
 
         repository.delete(entidade)
+    }
+
+    /**
+     * Registra uma leitura recebida por MQTT. Diferente de [criar], nao exige loja
+     * autenticada, porque a origem e o dispositivo fisico e nao uma requisicao HTTP.
+     *
+     * O dispositivo e resolvido pelo topico de origem e passa a contar como ONLINE.
+     * Retorna false quando o topico nao pertence a nenhum dispositivo cadastrado ou
+     * quando o dispositivo nao esta alocado a um aquario.
+     */
+    @Transactional
+    fun registrarLeituraPorTopicoMqtt(topico: String, temperatura: BigDecimal): Boolean {
+        val dispositivo = dispositivoIoTRepository.findByMqttTopic(topico) ?: return false
+        val aquario = dispositivo.aquario ?: return false
+
+        val dataHora = LocalDateTime.now()
+        repository.save(
+            LeituraTemperatura(
+                temperatura = temperatura,
+                dataHora = dataHora,
+                aquario = aquario,
+                dispositivoIoT = dispositivo
+            )
+        )
+
+        dispositivo.status = StatusDispositivo.ONLINE
+        dispositivo.ultimaComunicacao = dataHora
+        dispositivoIoTRepository.save(dispositivo)
+
+        return true
     }
 
 }

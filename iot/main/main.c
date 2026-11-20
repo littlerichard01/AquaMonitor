@@ -4,6 +4,11 @@
  * O protocolo 1-Wire e gerado por software (bit-bang) usando apenas GPIO e
  * atrasos em microssegundos. Assim o firmware roda tanto em hardware real
  * quanto no simulador Wokwi, sem depender do periferico RMT.
+ *
+ * Alem da leitura, o firmware conecta no Wi-Fi e publica cada medicao em um
+ * topico MQTT, que e o mesmo valor cadastrado no campo mqttTopic do
+ * DispositivoIoT no backend. As credenciais ficam em segredos.h, que nao e
+ * versionado.
  */
 
 #include <stdio.h>
@@ -11,9 +16,17 @@
 #include <stdbool.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/event_groups.h"
 #include "driver/gpio.h"
 #include "esp_rom_sys.h"
 #include "esp_log.h"
+#include "esp_wifi.h"
+#include "esp_event.h"
+#include "esp_netif.h"
+#include "nvs_flash.h"
+#include "mqtt_client.h"
+
+#include "segredos.h"
 
 #define PINO_ONEWIRE 4
 
@@ -197,6 +210,120 @@ static bool ds18b20_ler_temperatura(float *temperatura)
     return true;
 }
 
+/* ---------------------------------------------------------------------------
+ * Wi-Fi
+ *
+ * A conexao e orientada a eventos: registramos os tratadores, mandamos o driver
+ * se conectar e depois esperamos o evento dizendo que a placa recebeu um IP.
+ * ------------------------------------------------------------------------- */
+
+#define BIT_WIFI_CONECTADO BIT0
+
+static EventGroupHandle_t grupo_eventos_wifi;
+
+static void ao_ocorrer_evento_wifi(void *contexto, esp_event_base_t base, int32_t id, void *dados)
+{
+    if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
+        esp_wifi_connect();
+    } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
+        ESP_LOGW(TAG, "Wi-Fi caiu, tentando reconectar...");
+        esp_wifi_connect();
+    } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
+        ip_event_got_ip_t *evento = (ip_event_got_ip_t *)dados;
+        ESP_LOGI(TAG, "Wi-Fi conectado. IP da placa: " IPSTR, IP2STR(&evento->ip_info.ip));
+        xEventGroupSetBits(grupo_eventos_wifi, BIT_WIFI_CONECTADO);
+    }
+}
+
+static void wifi_iniciar(void)
+{
+    /* O driver de Wi-Fi guarda dados de calibracao na NVS, por isso ela vem antes. */
+    esp_err_t resultado = nvs_flash_init();
+    if (resultado == ESP_ERR_NVS_NO_FREE_PAGES || resultado == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        resultado = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(resultado);
+
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    esp_netif_create_default_wifi_sta();
+
+    wifi_init_config_t configuracao_inicial = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&configuracao_inicial));
+
+    grupo_eventos_wifi = xEventGroupCreate();
+
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &ao_ocorrer_evento_wifi, NULL));
+    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, &ao_ocorrer_evento_wifi, NULL));
+
+    wifi_config_t configuracao_wifi = {
+        .sta = {
+            .ssid = WIFI_SSID,
+            .password = WIFI_SENHA,
+            .threshold.authmode = WIFI_AUTH_WPA_WPA2_PSK,
+        },
+    };
+
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &configuracao_wifi));
+    ESP_ERROR_CHECK(esp_wifi_start());
+}
+
+static void wifi_aguardar_conexao(void)
+{
+    ESP_LOGI(TAG, "Conectando na rede %s ...", WIFI_SSID);
+    xEventGroupWaitBits(grupo_eventos_wifi, BIT_WIFI_CONECTADO, pdFALSE, pdTRUE, portMAX_DELAY);
+}
+
+/* ---------------------------------------------------------------------------
+ * MQTT
+ * ------------------------------------------------------------------------- */
+
+static void ao_ocorrer_evento_mqtt(void *contexto, esp_event_base_t base, int32_t id, void *dados)
+{
+    switch ((esp_mqtt_event_id_t)id) {
+        case MQTT_EVENT_CONNECTED:
+            ESP_LOGI(TAG, "Conectado ao broker MQTT");
+            break;
+        case MQTT_EVENT_DISCONNECTED:
+            ESP_LOGW(TAG, "Desconectado do broker (o cliente tenta reconectar sozinho)");
+            break;
+        case MQTT_EVENT_ERROR:
+            ESP_LOGE(TAG, "Erro no cliente MQTT");
+            break;
+        default:
+            break;
+    }
+}
+
+static esp_mqtt_client_handle_t mqtt_iniciar(void)
+{
+    esp_mqtt_client_config_t configuracao_mqtt = {
+        .broker.address.uri = MQTT_URI,
+    };
+
+    esp_mqtt_client_handle_t cliente = esp_mqtt_client_init(&configuracao_mqtt);
+    ESP_ERROR_CHECK(esp_mqtt_client_register_event(cliente, ESP_EVENT_ANY_ID, &ao_ocorrer_evento_mqtt, NULL));
+    ESP_ERROR_CHECK(esp_mqtt_client_start(cliente));
+    return cliente;
+}
+
+static void publicar_temperatura(esp_mqtt_client_handle_t cliente, float temperatura)
+{
+    char payload[64];
+    snprintf(payload, sizeof(payload), "{\"temperatura\": %.2f}", temperatura);
+
+    /* Tamanho 0 faz o cliente usar o strlen do payload; QoS 0 e sem retencao. */
+    int resultado = esp_mqtt_client_publish(cliente, MQTT_TOPICO, payload, 0, 0, 0);
+
+    if (resultado < 0) {
+        ESP_LOGW(TAG, "Temperatura: %.2f C | nada publicado (sem conexao com o broker)", temperatura);
+    } else {
+        ESP_LOGI(TAG, "Temperatura: %.2f C | publicado em %s -> %s", temperatura, MQTT_TOPICO, payload);
+    }
+}
+
 void app_main(void)
 {
     barramento_iniciar();
@@ -211,10 +338,15 @@ void app_main(void)
 
     ESP_LOGI(TAG, "DS18B20 encontrado, endereco 0x%016llX", (unsigned long long)endereco);
 
+    wifi_iniciar();
+    wifi_aguardar_conexao();
+
+    esp_mqtt_client_handle_t cliente_mqtt = mqtt_iniciar();
+
     while (1) {
         float temperatura = 0.0f;
         if (ds18b20_ler_temperatura(&temperatura)) {
-            ESP_LOGI(TAG, "Temperatura: %.2f C", temperatura);
+            publicar_temperatura(cliente_mqtt, temperatura);
         } else {
             ESP_LOGW(TAG, "Falha ao ler o DS18B20");
         }

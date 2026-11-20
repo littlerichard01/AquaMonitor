@@ -11,6 +11,12 @@ interface DispositivoIoTRepository : JpaRepository<DispositivoIoT, Long> {
 
     fun existsByIdentificacao(identificacao: String): Boolean
 
+    /**
+     * Busca o dispositivo dono de um topico MQTT. Usado pelo listener que recebe
+     * as leituras publicadas pelo ESP32.
+     */
+    fun findByMqttTopic(mqttTopic: String): DispositivoIoT?
+
     @Query("SELECT COUNT(d) > 0 FROM DispositivoIoT d WHERE d.identificacao = :identificacao AND d.id <> :id")
     fun existsByIdentificacaoAndIdNot(
         @Param("identificacao") identificacao: String,
