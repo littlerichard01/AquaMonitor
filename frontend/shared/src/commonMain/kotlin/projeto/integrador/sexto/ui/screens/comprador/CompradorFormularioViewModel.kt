@@ -9,15 +9,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import projeto.integrador.sexto.data.dto.CompradorRequestDto
-import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.dto.CompradorResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
 import projeto.integrador.sexto.di.ProvedorDependencias
+import projeto.integrador.sexto.data.repository.CompradorRepositorioRemoto
+
 
 class CompradorFormularioViewModel(
-    private val api: AquaMonitorApi = ProvedorDependencias.api
+    private val repositorio: CompradorRepositorioRemoto = ProvedorDependencias.compradorRepositorio
 ) {
 
     data class UiState(
+        val lista: List<CompradorResponseDto> = emptyList(),
+        val idEmEdicao: Long? = null,
         val nome: String = "",
         val cpf: String = "",
         val email: String = "",
@@ -58,7 +62,86 @@ class CompradorFormularioViewModel(
     }
 
     fun limparCampos() {
-        uiState = UiState()
+        uiState = uiState.copy(
+            idEmEdicao = null,
+            nome = "",
+            cpf = "",
+            email = "",
+            telefone = "",
+            observacoes = "",
+            erroNome = null,
+            erroCpf = null,
+            erroEmail = null,
+            erroTelefone = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun carregar() {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        lista = resultado.dados
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun aoEditar(item: CompradorResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            nome = item.nome,
+            cpf = item.cpf.orEmpty(),
+            email = item.email.orEmpty(),
+            telefone = item.telefone.orEmpty(),
+            observacoes = item.observacoes.orEmpty(),
+            erroNome = null,
+            erroCpf = null,
+            erroEmail = null,
+            erroTelefone = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null, mensagemSucesso = null)
+
+            when (val resultado = repositorio.apagar(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = "Comprador removido com sucesso!"
+                    )
+                    carregar()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun gravar() {
@@ -112,10 +195,25 @@ class CompradorFormularioViewModel(
                 observacoes = uiState.observacoes.trim().ifBlank { null }
             )
 
-            when (val resultado = api.criarComprador(request)) {
+            val idAtual = uiState.idEmEdicao
+            val resultado = if (idAtual == null) {
+                repositorio.criar(request)
+            } else {
+                repositorio.atualizar(idAtual, request)
+            }
+
+            when (resultado) {
                 is ResultadoApi.Sucesso -> {
                     limparCampos()
-                    uiState = uiState.copy(mensagemSucesso = "Comprador cadastrado com sucesso!")
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = if (idAtual == null) {
+                            "Comprador cadastrado com sucesso!"
+                        } else {
+                            "Comprador atualizado com sucesso!"
+                        }
+                    )
+                    carregar()
                 }
 
                 is ResultadoApi.Falha -> {

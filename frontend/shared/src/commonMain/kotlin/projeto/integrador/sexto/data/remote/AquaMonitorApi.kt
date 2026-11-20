@@ -176,6 +176,38 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun listarCompradores(): ResultadoApi<List<CompradorResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/compradores",
+            requerAutenticacao = true
+        )
+    }
+
+        suspend fun buscarComprador(id: Long): ResultadoApi<CompradorResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/compradores/$id",
+            requerAutenticacao = true
+        )
+    }
+
+        suspend fun atualizarComprador(
+        id: Long,
+        request: CompradorRequestDto
+    ): ResultadoApi<CompradorResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/compradores/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirComprador(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/compradores/$id",
+            requerAutenticacao = true
+        )
+    }
+
     suspend fun criarProgramacaoAlimentacao(
         request: ProgramacaoAlimentacaoRequestDto
     ): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
