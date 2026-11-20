@@ -9,15 +9,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import projeto.integrador.sexto.data.dto.EspecimeRequestDto
-import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.dto.EspecimeResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.EspecimeRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class EspecimeFormularioViewModel(
-    private val api: AquaMonitorApi = ProvedorDependencias.api
+    private val repositorio: EspecimeRepositorioRemoto =
+        ProvedorDependencias.especimeRepositorio
 ) {
 
     data class UiState(
+        val lista: List<EspecimeResponseDto> = emptyList(),
+        val idEmEdicao: Long? = null,
         val identificacao: String = "",
         val preco: String = "",
         val status: String = "DISPONIVEL",
@@ -86,13 +90,95 @@ class EspecimeFormularioViewModel(
     }
 
     fun limparCampos() {
+        uiState = uiState.copy(
+            idEmEdicao = null,
+            identificacao = "",
+            preco = "",
+            status = "DISPONIVEL",
+            observacoes = "",
+            dataEntrada = "",
+            especieId = "",
+            aquarioId = "",
+            erros = emptyMap(),
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun carregar() {
         if (uiState.carregando) return
-        uiState = UiState()
+
+        scope.launch {
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null
+            )
+
+            when (val resultado = repositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        lista = resultado.dados
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun aoEditar(item: EspecimeResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            identificacao = item.identificacao,
+            preco = item.preco.toString(),
+            status = item.status,
+            observacoes = item.observacoes.orEmpty(),
+            dataEntrada = item.dataEntrada,
+            especieId = item.especie.id.toString(),
+            aquarioId = item.aquario?.id?.toString().orEmpty(),
+            erros = emptyMap(),
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null,
+                mensagemSucesso = null
+            )
+
+            when (val resultado = repositorio.apagar(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = "Espécime removido com sucesso!"
+                    )
+                    carregar()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun gravar() {
         if (uiState.carregando) return
-
 
         val dados = uiState
         val erros = mutableMapOf<String, String>()
@@ -152,7 +238,6 @@ class EspecimeFormularioViewModel(
             return
         }
 
-
         val request = EspecimeRequestDto(
             identificacao = identificacao,
             preco = preco!!,
@@ -164,34 +249,42 @@ class EspecimeFormularioViewModel(
             aquarioId = aquarioId
         )
 
-        uiState = uiState.copy(
-            carregando = true,
-            erros = emptyMap(),
-            erroGeral = null,
-            mensagemSucesso = null
-        )
-
         scope.launch {
-            try {
-                when (val resultado = api.criarEspecime(request)) {
-                    is ResultadoApi.Sucesso -> {
-                        // Limpa os campos e preserva a mensagem.
-                        uiState = UiState(
-                            mensagemSucesso =
-                                "Especime cadastrado com sucesso! " +
-                                        "ID: ${resultado.dados.id}"
-                        )
-                    }
+            uiState = uiState.copy(
+                carregando = true,
+                erros = emptyMap(),
+                erroGeral = null,
+                mensagemSucesso = null
+            )
 
-                    is ResultadoApi.Falha -> {
-                        uiState = uiState.copy(
-                            carregando = false,
-                            erroGeral = resultado.mensagem
-                        )
-                    }
+            val idAtual = dados.idEmEdicao
+
+            val resultado = if (idAtual == null) {
+                repositorio.criar(request)
+            } else {
+                repositorio.atualizar(idAtual, request)
+            }
+
+            when (resultado) {
+                is ResultadoApi.Sucesso -> {
+                    limparCampos()
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = if (idAtual == null) {
+                            "Espécime cadastrado com sucesso!"
+                        } else {
+                            "Espécime atualizado com sucesso!"
+                        }
+                    )
+                    carregar()
                 }
-            } finally {
-                uiState = uiState.copy(carregando = false)
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
             }
         }
     }

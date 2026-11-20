@@ -4,6 +4,8 @@ import projeto.integrador.sexto.data.local.AuthStore
 import projeto.integrador.sexto.data.remote.AquaMonitorApi
 import projeto.integrador.sexto.data.repository.AquarioRepositorioRemoto
 import projeto.integrador.sexto.data.repository.LojaRepositorioRemoto
+import projeto.integrador.sexto.data.repository.EspecimeRepositorioRemoto
+import projeto.integrador.sexto.data.repository.AlertaRepositorioRemoto
 
 object ProvedorDependencias {
 
@@ -12,4 +14,6 @@ object ProvedorDependencias {
 
     val aquarioRepositorio: AquarioRepositorioRemoto by lazy { AquarioRepositorioRemoto(api) }
     val lojaRepositorio: LojaRepositorioRemoto by lazy { LojaRepositorioRemoto(api) }
+    val especimeRepositorio: EspecimeRepositorioRemoto by lazy { EspecimeRepositorioRemoto(api) }
+    val alertaRepositorio: AlertaRepositorioRemoto by lazy { AlertaRepositorioRemoto(api) }
 }

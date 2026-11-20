@@ -246,12 +246,76 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun listarEspecimes(): ResultadoApi<List<EspecimeResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/especimes",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarEspecime(id: Long): ResultadoApi<EspecimeResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/especimes/$id",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarEspecime(
+        id: Long,
+        request: EspecimeRequestDto
+    ): ResultadoApi<EspecimeResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/especimes/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirEspecime(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/especimes/$id",
+            requerAutenticacao = true
+        )
+    }
+
     suspend fun criarAlerta(
         request: AlertaRequestDto
     ): ResultadoApi<AlertaResponseDto> {
         return executarChamadaPost(
             caminho = "/api/alertas",
             corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun listarAlertas(): ResultadoApi<List<AlertaResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/alertas",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarAlerta(id: Long): ResultadoApi<AlertaResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/alertas/$id",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarAlerta(
+        id: Long,
+        request: AlertaRequestDto
+    ): ResultadoApi<AlertaResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/alertas/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirAlerta(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/alertas/$id",
             requerAutenticacao = true
         )
     }
