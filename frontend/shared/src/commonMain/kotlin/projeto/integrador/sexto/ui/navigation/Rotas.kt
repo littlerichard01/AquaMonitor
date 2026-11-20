@@ -20,8 +20,6 @@ sealed interface RotaApp : NavKey {
     @Serializable
     data object FormularioLeituraTemperatura : RotaApp
 
-    @Serializable
-    data object FormularioVenda : RotaApp
 
     @Serializable
     data object FormularioEspecie : RotaApp
