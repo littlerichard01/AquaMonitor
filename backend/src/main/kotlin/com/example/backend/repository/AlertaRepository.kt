@@ -1,6 +1,7 @@
 package com.example.backend.repository
 
 import com.example.backend.entity.Alerta
+import com.example.backend.entity.TipoAlerta
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -8,6 +9,8 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface AlertaRepository : JpaRepository<Alerta, Long> {
+
+    fun findFirstByAquarioIdAndTipoAndAtivoTrue(aquarioId: Long, tipo: TipoAlerta): Alerta?
 
     @Query("SELECT a FROM Alerta a JOIN a.aquario aq WHERE aq.loja.id = :lojaId ORDER BY a.severidade DESC, aq.nome ASC")
     fun findAllByLojaId(@Param("lojaId") lojaId: Long): List<Alerta>

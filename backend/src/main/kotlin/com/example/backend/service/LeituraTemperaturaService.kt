@@ -3,6 +3,7 @@ package com.example.backend.service
 import com.example.backend.dto.LeituraTemperaturaRequest
 import com.example.backend.dto.LeituraTemperaturaResponse
 import com.example.backend.entity.LeituraTemperatura
+import com.example.backend.entity.StatusDispositivo
 import com.example.backend.exception.ErroValidacaoException
 import com.example.backend.exception.RegraNaoEncontradoException
 import com.example.backend.repository.DispositivoIoTRepository
@@ -12,6 +13,7 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Service
@@ -21,6 +23,7 @@ class LeituraTemperaturaService(
     private val dispositivoIoTRepository: DispositivoIoTRepository,
     private val dispositivoIoTService: DispositivoIoTService,
     private val lojaService: LojaService,
+    private val alertaAutomaticoService: AlertaAutomaticoService,
     private val mapper: LeituraTemperaturaMapper
 ) {
 
@@ -119,6 +122,30 @@ class LeituraTemperaturaService(
             ?: throw RegraNaoEncontradoException("LeituraTemperatura com id $id nao foi encontrada na sua loja.")
 
         repository.delete(entidade)
+    }
+
+    @Transactional
+    fun registrarLeituraPorTopicoMqtt(topico: String, temperatura: BigDecimal): Boolean {
+        val dispositivo = dispositivoIoTRepository.findByMqttTopic(topico) ?: return false
+        val aquario = dispositivo.aquario ?: return false
+
+        val dataHora = LocalDateTime.now()
+        repository.save(
+            LeituraTemperatura(
+                temperatura = temperatura,
+                dataHora = dataHora,
+                aquario = aquario,
+                dispositivoIoT = dispositivo
+            )
+        )
+
+        dispositivo.status = StatusDispositivo.ONLINE
+        dispositivo.ultimaComunicacao = dataHora
+        dispositivoIoTRepository.save(dispositivo)
+
+        alertaAutomaticoService.avaliarTemperatura(aquario, temperatura)
+
+        return true
     }
 
 }

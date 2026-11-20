@@ -16,7 +16,7 @@ class DispositivoIoT(
     @Column(name = "identificacao", nullable = false, unique = true, length = 150)
     var identificacao: String,
 
-    @Column(name = "mqtt_topic", nullable = false, length = 255)
+    @Column(name = "mqtt_topic", nullable = false, unique = true, length = 255)
     var mqttTopic: String,
 
     @Enumerated(EnumType.STRING)
