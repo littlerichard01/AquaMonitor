@@ -1,3 +1,4 @@
+
 package projeto.integrador.sexto.ui.screens.cadastro
 
 import androidx.compose.foundation.background
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -34,10 +35,12 @@ import projeto.integrador.sexto.generated.resources.lock
 import projeto.integrador.sexto.generated.resources.usuario
 import projeto.integrador.sexto.ui.components.Botao
 import projeto.integrador.sexto.ui.components.CampoTexto
+import projeto.integrador.sexto.ui.theme.AzulEscuro
 import projeto.integrador.sexto.ui.theme.AzulFundo
 import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.CinzaTexto
 import projeto.integrador.sexto.ui.theme.RosaErro
+import androidx.compose.foundation.text.KeyboardOptions
 
 @Composable
 fun CadastroTela(
@@ -54,11 +57,19 @@ fun CadastroTela(
         }
     }
 
+    val fundoDegrade = Brush.verticalGradient(
+        colors = listOf(
+            AzulEscuro,
+            Color(0xFF0A345B),
+            AzulFundo
+        )
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AzulFundo)
-            .padding(24.dp),
+            .background(fundoDegrade)
+            .padding(horizontal = 24.dp, vertical = 32.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -69,6 +80,9 @@ fun CadastroTela(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+
+            Spacer(Modifier.height(20.dp))
+
             Text(
                 text = "Registre seu perfil",
                 color = Color.White,
@@ -76,7 +90,7 @@ fun CadastroTela(
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
 
             Text(
                 text = "Controle e registre dados do seu aquário",
@@ -84,7 +98,7 @@ fun CadastroTela(
                 fontSize = 13.sp
             )
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(32.dp))
 
             CampoTexto(
                 valor = state.nome,
@@ -99,7 +113,7 @@ fun CadastroTela(
                 )
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
             CampoTexto(
                 valor = state.email,
@@ -114,7 +128,7 @@ fun CadastroTela(
                 )
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
             CampoTexto(
                 valor = state.senha,
@@ -130,7 +144,7 @@ fun CadastroTela(
                 )
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
             CampoTexto(
                 valor = state.confirmarSenha,
@@ -146,43 +160,58 @@ fun CadastroTela(
                 )
             )
 
-            state.erroGeral?.let { msg ->
+            state.erroGeral?.let { mensagem ->
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = msg,
-                    color = RosaErro
+                    text = mensagem,
+                    color = RosaErro,
+                    fontSize = 12.sp
                 )
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(24.dp))
 
             Botao(
-                texto = if (state.carregando) "Cadastrando..." else "Criar Conta",
+                texto = if (state.carregando) {
+                    "Cadastrando..."
+                } else {
+                    "Criar Conta"
+                },
                 onClick = { viewModel.tentarCadastrar() },
                 habilitado = !state.carregando
             )
 
             if (state.carregando) {
                 Spacer(Modifier.height(12.dp))
-                CircularProgressIndicator(color = Ciano)
+                CircularProgressIndicator(
+                    color = Ciano,
+                    strokeWidth = 2.dp
+                )
             }
 
             Spacer(Modifier.height(20.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = "Já possui uma conta? ",
                     color = CinzaTexto,
                     fontSize = 13.sp
                 )
+
                 Text(
                     text = "Faça seu login",
                     color = Ciano,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { aoVoltarParaLogin() }
+                    modifier = Modifier.clickable {
+                        aoVoltarParaLogin()
+                    }
                 )
             }
+
+            Spacer(Modifier.height(20.dp))
         }
     }
 }

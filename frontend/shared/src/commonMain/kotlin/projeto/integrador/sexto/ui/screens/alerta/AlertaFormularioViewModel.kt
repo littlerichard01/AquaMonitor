@@ -9,15 +9,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import projeto.integrador.sexto.data.dto.AlertaRequestDto
-import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.dto.AlertaResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.AlertaRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class AlertaFormularioViewModel(
-    private val api: AquaMonitorApi = ProvedorDependencias.api
+    private val repositorio: AlertaRepositorioRemoto =
+        ProvedorDependencias.alertaRepositorio
 ) {
 
     data class UiState(
+        val lista: List<AlertaResponseDto> = emptyList(),
+        val idEmEdicao: Long? = null,
         val tipo: String = "TEMPERATURA",
         val severidade: String = "MEDIA",
         val ativo: Boolean = true,
@@ -72,8 +76,89 @@ class AlertaFormularioViewModel(
     }
 
     fun limparCampos() {
+        uiState = uiState.copy(
+            idEmEdicao = null,
+            tipo = "TEMPERATURA",
+            severidade = "MEDIA",
+            ativo = true,
+            aquarioId = "",
+            erroTipo = null,
+            erroSeveridade = null,
+            erroAquarioId = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun carregar() {
         if (uiState.carregando) return
-        uiState = UiState()
+
+        scope.launch {
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null
+            )
+
+            when (val resultado = repositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        lista = resultado.dados
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun aoEditar(item: AlertaResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            tipo = item.tipo,
+            severidade = item.severidade,
+            ativo = item.ativo,
+            aquarioId = item.aquario.id.toString(),
+            erroTipo = null,
+            erroSeveridade = null,
+            erroAquarioId = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null,
+                mensagemSucesso = null
+            )
+
+            when (val resultado = repositorio.apagar(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = "Alerta removido com sucesso!"
+                    )
+                    carregar()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun gravar() {
@@ -86,21 +171,21 @@ class AlertaFormularioViewModel(
 
         val erroTipo =
             if (tipo !in listOf("TEMPERATURA", "ALIMENTACAO")) {
-                "Selecione um tipo valido."
+                "Selecione um tipo válido."
             } else {
                 null
             }
 
         val erroSeveridade =
             if (severidade !in listOf("BAIXA", "MEDIA", "ALTA")) {
-                "Selecione uma severidade valida."
+                "Selecione uma severidade válida."
             } else {
                 null
             }
 
         val erroAquarioId =
             if (aquarioId == null || aquarioId <= 0L) {
-                "Informe um ID de aquario maior que zero."
+                "Informe um ID de aquário maior que zero."
             } else {
                 null
             }
@@ -127,35 +212,44 @@ class AlertaFormularioViewModel(
             aquarioId = aquarioId!!
         )
 
-        uiState = uiState.copy(
-            carregando = true,
-            erroTipo = null,
-            erroSeveridade = null,
-            erroAquarioId = null,
-            erroGeral = null,
-            mensagemSucesso = null
-        )
-
         scope.launch {
-            try {
-                when (val resultado = api.criarAlerta(request)) {
-                    is ResultadoApi.Sucesso -> {
-                        uiState = UiState(
-                            mensagemSucesso =
-                                "Alerta cadastrado com sucesso! " +
-                                        "ID: ${resultado.dados.id}"
-                        )
-                    }
+            uiState = uiState.copy(
+                carregando = true,
+                erroTipo = null,
+                erroSeveridade = null,
+                erroAquarioId = null,
+                erroGeral = null,
+                mensagemSucesso = null
+            )
 
-                    is ResultadoApi.Falha -> {
-                        uiState = uiState.copy(
-                            carregando = false,
-                            erroGeral = resultado.mensagem
-                        )
-                    }
+            val idAtual = dados.idEmEdicao
+
+            val resultado = if (idAtual == null) {
+                repositorio.criar(request)
+            } else {
+                repositorio.atualizar(idAtual, request)
+            }
+
+            when (resultado) {
+                is ResultadoApi.Sucesso -> {
+                    limparCampos()
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = if (idAtual == null) {
+                            "Alerta cadastrado com sucesso! ID: ${resultado.dados.id}"
+                        } else {
+                            "Alerta atualizado com sucesso!"
+                        }
+                    )
+                    carregar()
                 }
-            } finally {
-                uiState = uiState.copy(carregando = false)
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
             }
         }
     }
