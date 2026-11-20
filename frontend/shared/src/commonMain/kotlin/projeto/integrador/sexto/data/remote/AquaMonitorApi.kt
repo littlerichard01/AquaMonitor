@@ -176,12 +176,76 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun listarCompradores(): ResultadoApi<List<CompradorResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/compradores",
+            requerAutenticacao = true
+        )
+    }
+
+        suspend fun buscarComprador(id: Long): ResultadoApi<CompradorResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/compradores/$id",
+            requerAutenticacao = true
+        )
+    }
+
+        suspend fun atualizarComprador(
+        id: Long,
+        request: CompradorRequestDto
+    ): ResultadoApi<CompradorResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/compradores/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirComprador(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/compradores/$id",
+            requerAutenticacao = true
+        )
+    }
+
     suspend fun criarProgramacaoAlimentacao(
         request: ProgramacaoAlimentacaoRequestDto
     ): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
         return executarChamadaPost(
             caminho = "/api/programacoes-alimentacao",
             corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+       suspend fun listarProgramacoesAlimentacao(): ResultadoApi<List<ProgramacaoAlimentacaoResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/programacoes-alimentacao",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarProgramacaoAlimentacao(id: Long): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/programacoes-alimentacao/$id",
+            requerAutenticacao = true
+        )
+    }
+
+        suspend fun atualizarProgramacaoAlimentacao(
+        id: Long,
+        request: ProgramacaoAlimentacaoRequestDto
+    ): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/programacoes-alimentacao/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirProgramacaoAlimentacao(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/programacoes-alimentacao/$id",
             requerAutenticacao = true
         )
     }
@@ -195,6 +259,39 @@ class AquaMonitorApi(
             requerAutenticacao = true
         )
     }
+
+    suspend fun listarVendas(): ResultadoApi<List<VendaResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/vendas",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarVenda(id: Long): ResultadoApi<VendaResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/vendas/$id",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarVenda(
+        id: Long,
+        request: VendaRequestDto
+    ): ResultadoApi<VendaResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/vendas/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirVenda(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/vendas/$id",
+            requerAutenticacao = true
+        )
+    }
+
 
     suspend fun criarConfiguracaoTemperatura(
         request: ConfiguracaoTemperaturaRequestDto

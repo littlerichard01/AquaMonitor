@@ -9,15 +9,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoRequestDto
-import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.dto.ProgramacaoAlimentacaoResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.ProgramacaoAlimentacaoRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
+
 class ProgramacaoAlimentacaoFormularioViewModel(
-    private val api: AquaMonitorApi = ProvedorDependencias.api
+    private val repositorio: ProgramacaoAlimentacaoRepositorioRemoto = ProvedorDependencias.programacaoAlimentacaoRepositorio
 ) {
 
     data class UiState(
+        val lista: List<ProgramacaoAlimentacaoResponseDto> = emptyList(),
+        val idEmEdicao: Long? = null,
         val horario: String = "",
         val descricao: String = "",
         val aquarioId: String = "",
@@ -75,7 +79,80 @@ class ProgramacaoAlimentacaoFormularioViewModel(
     }
 
     fun limparCampos() {
-        uiState = UiState()
+        uiState = uiState.copy(
+            idEmEdicao = null,
+            horario = "",
+            descricao = "",
+            aquarioId = "",
+            ativo = true,
+            erroHorario = null,
+            erroAquarioId = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun carregar() {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        lista = resultado.dados
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun aoEditar(item: ProgramacaoAlimentacaoResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            horario = item.horario,
+            descricao = item.descricao.orEmpty(),
+            aquarioId = item.aquario.id.toString(),
+            ativo = item.ativo,
+            erroHorario = null,
+            erroAquarioId = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null, mensagemSucesso = null)
+
+            when (val resultado = repositorio.apagar(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = "Programacao de alimentacao removida com sucesso!"
+                    )
+                    carregar()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun gravar() {
@@ -102,6 +179,8 @@ class ProgramacaoAlimentacaoFormularioViewModel(
             return
         }
 
+        val idAtual = uiState.idEmEdicao
+
         scope.launch {
             uiState = uiState.copy(
                 carregando = true,
@@ -116,11 +195,24 @@ class ProgramacaoAlimentacaoFormularioViewModel(
                 aquarioId = aquarioId!!
             )
 
-            when (val resultado = api.criarProgramacaoAlimentacao(request)) {
+            val resultado = if (idAtual == null) {
+                repositorio.criar(request)
+            } else {
+                repositorio.atualizar(idAtual, request)
+            }
+
+            when (resultado) {
                 is ResultadoApi.Sucesso -> {
-                    uiState = UiState(
-                        mensagemSucesso = "Programacao de alimentacao cadastrada com sucesso!"
+                    limparCampos()
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = if (idAtual == null) {
+                            "Programacao de alimentacao cadastrada com sucesso!"
+                        } else {
+                            "Programacao de alimentacao atualizada com sucesso!"
+                        }
                     )
+                    carregar()
                 }
 
                 is ResultadoApi.Falha -> {

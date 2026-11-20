@@ -91,11 +91,11 @@ fun AppNavHost(navController: AppNavController) {
                             "Aquarios" ->
                                 navController.navegarPara(AquarioRotas.formulario)
                             "Compradores" ->
-                                navController.navegarPara(RotaApp.FormularioComprador)
+                                navController.navegarPara(CompradorRotas.formulario)
                             "Programacoes de Alimentacao" ->
-                                navController.navegarPara(RotaApp.FormularioProgramacaoAlimentacao)
+                                navController.navegarPara(ProgramacaoAlimentacaoRotas.formulario)
                             "Vendas" ->
-                                navController.navegarPara(RotaApp.FormularioVenda)
+                                navController.navegarPara(VendaRotas.formulario)
                             "Especies" ->
                                 navController.navegarPara(RotaApp.FormularioEspecie)
                             "Dispositivos IoT" ->
@@ -145,19 +145,19 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
-            entry<RotaApp.FormularioComprador> {
+            entry<CompradorRotas.formulario> {
                 CompradorFormularioTela(
                     aoVoltar = { navController.voltar() }
                 )
             }
 
-            entry<RotaApp.FormularioProgramacaoAlimentacao> {
+            entry<ProgramacaoAlimentacaoRotas.formulario> {
                 ProgramacaoAlimentacaoFormularioTela(
                     aoVoltar = { navController.voltar() }
                 )
             }
 
-            entry<RotaApp.FormularioVenda> {
+            entry<VendaRotas.formulario> {
                 VendaFormularioTela(
                     aoVoltar = { navController.voltar() }
                 )

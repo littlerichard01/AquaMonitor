@@ -9,15 +9,18 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import projeto.integrador.sexto.data.dto.VendaRequestDto
-import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.dto.VendaResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.VendaRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class VendaFormularioViewModel(
-    private val api: AquaMonitorApi = ProvedorDependencias.api
+    private val repositorio: VendaRepositorioRemoto = ProvedorDependencias.vendaRepositorio
 ) {
 
     data class UiState(
+        val lista: List<VendaResponseDto> = emptyList(),
+        val idEmEdicao: Long? = null,
         val valor: String = "",
         val observacoes: String = "",
         val compradorId: String = "",
@@ -85,7 +88,84 @@ class VendaFormularioViewModel(
     }
 
     fun limparCampos() {
-        uiState = UiState()
+        uiState = uiState.copy(
+            idEmEdicao = null,
+            valor = "",
+            observacoes = "",
+            compradorId = "",
+            especimeId = "",
+            aquarioId = "",
+            erroValor = null,
+            erroCompradorId = null,
+            erroItem = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun carregar() {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        lista = resultado.dados
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun aoEditar(item: VendaResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            valor = item.valor.toString(),
+            observacoes = item.observacoes.orEmpty(),
+            compradorId = item.comprador.id.toString(),
+            especimeId = item.especime?.id?.toString().orEmpty(),
+            aquarioId = item.aquario?.id?.toString().orEmpty(),
+            erroValor = null,
+            erroCompradorId = null,
+            erroItem = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null, mensagemSucesso = null)
+
+            when (val resultado = repositorio.apagar(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = "Venda removida com sucesso!"
+                    )
+                    carregar()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun gravar() {
@@ -141,11 +221,25 @@ class VendaFormularioViewModel(
                 aquarioId = aquarioId
             )
 
-            when (val resultado = api.criarVenda(request)) {
+            val idAtual = uiState.idEmEdicao
+            val resultado = if (idAtual == null) {
+                repositorio.criar(request)
+            } else {
+                repositorio.atualizar(idAtual, request)
+            }
+
+            when (resultado) {
                 is ResultadoApi.Sucesso -> {
-                    uiState = UiState(
-                        mensagemSucesso = "Venda registrada com sucesso!"
+                    limparCampos()
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = if (idAtual == null) {
+                            "Venda registrada com sucesso!"
+                        } else {
+                            "Venda atualizada com sucesso!"
+                        }
                     )
+                    carregar()
                 }
 
                 is ResultadoApi.Falha -> {
