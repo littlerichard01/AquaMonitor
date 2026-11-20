@@ -97,9 +97,9 @@ fun AppNavHost(navController: AppNavController) {
                             "Vendas" ->
                                 navController.navegarPara(RotaApp.FormularioVenda)
                             "Especies" ->
-                                navController.navegarPara(RotaApp.FormularioEspecie)
+                                navController.navegarPara(EspecieRotas.formulario)
                             "Dispositivos IoT" ->
-                                navController.navegarPara(RotaApp.FormularioDispositivoIoT)
+                                navController.navegarPara(DispositivoIoTRotas.formulario)
                             "Especimes" ->
                                 navController.navegarPara(RotaApp.FormularioEspecime)
                             "Alertas" ->
@@ -133,7 +133,7 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
-            entry<RotaApp.FormularioEspecie> {
+            entry<EspecieRotas.formulario> {
                 EspecieFormularioTela(
                     aoVoltar = { navController.voltar() }
                 )
@@ -163,7 +163,7 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
-            entry<RotaApp.FormularioDispositivoIoT> {
+            entry<DispositivoIoTRotas.formulario> {
                 DispositivoIoTFormularioTela(
                     aoVoltar = { navController.voltar() }
                 )
