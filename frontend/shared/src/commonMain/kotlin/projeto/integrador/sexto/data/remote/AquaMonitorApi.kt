@@ -260,6 +260,39 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun listarVendas(): ResultadoApi<List<VendaResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/vendas",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarVenda(id: Long): ResultadoApi<VendaResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/vendas/$id",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarVenda(
+        id: Long,
+        request: VendaRequestDto
+    ): ResultadoApi<VendaResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/vendas/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirVenda(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/vendas/$id",
+            requerAutenticacao = true
+        )
+    }
+
+
     suspend fun criarConfiguracaoTemperatura(
         request: ConfiguracaoTemperaturaRequestDto
     ): ResultadoApi<ConfiguracaoTemperaturaResponseDto> {
