@@ -226,12 +226,76 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun listarEspecies(): ResultadoApi<List<EspecieResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/especies",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarEspecie(id: Long): ResultadoApi<EspecieResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/especies/$id",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarEspecie(
+        id: Long,
+        request: EspecieRequestDto
+    ): ResultadoApi<EspecieResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/especies/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirEspecie(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/especies/$id",
+            requerAutenticacao = true
+        )
+    }
+
     suspend fun criarDispositivoIoT(
         request: DispositivoIoTRequestDto
     ): ResultadoApi<DispositivoIoTResponseDto> {
         return executarChamadaPost(
             caminho = "/api/dispositivos-iot",
             corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun listarDispositivosIoT(): ResultadoApi<List<DispositivoIoTResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/dispositivos-iot",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarDispositivoIoT(id: Long): ResultadoApi<DispositivoIoTResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/dispositivos-iot/$id",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun atualizarDispositivoIoT(
+        id: Long,
+        request: DispositivoIoTRequestDto
+    ): ResultadoApi<DispositivoIoTResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/dispositivos-iot/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirDispositivoIoT(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/dispositivos-iot/$id",
             requerAutenticacao = true
         )
     }
