@@ -218,6 +218,38 @@ class AquaMonitorApi(
         )
     }
 
+       suspend fun listarProgramacoesAlimentacao(): ResultadoApi<List<ProgramacaoAlimentacaoResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/programacoes-alimentacao",
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun buscarProgramacaoAlimentacao(id: Long): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
+        return executarChamadaGet(
+            caminho = "/api/programacoes-alimentacao/$id",
+            requerAutenticacao = true
+        )
+    }
+
+        suspend fun atualizarProgramacaoAlimentacao(
+        id: Long,
+        request: ProgramacaoAlimentacaoRequestDto
+    ): ResultadoApi<ProgramacaoAlimentacaoResponseDto> {
+        return executarChamadaPut(
+            caminho = "/api/programacoes-alimentacao/$id",
+            corpo = request,
+            requerAutenticacao = true
+        )
+    }
+
+    suspend fun excluirProgramacaoAlimentacao(id: Long): ResultadoApi<Unit> {
+        return executarChamadaDelete(
+            caminho = "/api/programacoes-alimentacao/$id",
+            requerAutenticacao = true
+        )
+    }
+
     suspend fun criarVenda(
         request: VendaRequestDto
     ): ResultadoApi<VendaResponseDto> {
