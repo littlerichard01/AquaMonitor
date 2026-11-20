@@ -23,6 +23,7 @@ class LeituraTemperaturaService(
     private val dispositivoIoTRepository: DispositivoIoTRepository,
     private val dispositivoIoTService: DispositivoIoTService,
     private val lojaService: LojaService,
+    private val alertaAutomaticoService: AlertaAutomaticoService,
     private val mapper: LeituraTemperaturaMapper
 ) {
 
@@ -123,14 +124,6 @@ class LeituraTemperaturaService(
         repository.delete(entidade)
     }
 
-    /**
-     * Registra uma leitura recebida por MQTT. Diferente de [criar], nao exige loja
-     * autenticada, porque a origem e o dispositivo fisico e nao uma requisicao HTTP.
-     *
-     * O dispositivo e resolvido pelo topico de origem e passa a contar como ONLINE.
-     * Retorna false quando o topico nao pertence a nenhum dispositivo cadastrado ou
-     * quando o dispositivo nao esta alocado a um aquario.
-     */
     @Transactional
     fun registrarLeituraPorTopicoMqtt(topico: String, temperatura: BigDecimal): Boolean {
         val dispositivo = dispositivoIoTRepository.findByMqttTopic(topico) ?: return false
@@ -149,6 +142,8 @@ class LeituraTemperaturaService(
         dispositivo.status = StatusDispositivo.ONLINE
         dispositivo.ultimaComunicacao = dataHora
         dispositivoIoTRepository.save(dispositivo)
+
+        alertaAutomaticoService.avaliarTemperatura(aquario, temperatura)
 
         return true
     }

@@ -47,6 +47,11 @@ class DispositivoIoTService(
             throw ErroValidacaoException("Ja existe um dispositivo com esta identificacao (MAC).")
         }
 
+        val topicoNovo = request.mqttTopic.trim()
+        if (repository.existsByMqttTopic(topicoNovo)) {
+            throw ErroValidacaoException("Ja existe um dispositivo com este topico MQTT.")
+        }
+
         val aquario = request.aquarioId?.let(aquarioService::buscarEntidadeDaLojaOuFalhar)
         if (request.aquarioId != null && aquario == null) {
             throw ErroValidacaoException("Aquario com id ${request.aquarioId} nao pertence a sua loja.")
@@ -63,6 +68,11 @@ class DispositivoIoTService(
         val identificacaoNova = request.identificacao.trim()
         if (repository.existsByIdentificacaoAndIdNot(identificacaoNova, id)) {
             throw ErroValidacaoException("Ja existe outro dispositivo com esta identificacao (MAC).")
+        }
+
+        val topicoNovo = request.mqttTopic.trim()
+        if (repository.existsByMqttTopicAndIdNot(topicoNovo, id)) {
+            throw ErroValidacaoException("Ja existe outro dispositivo com este topico MQTT.")
         }
 
         val aquario = request.aquarioId?.let(aquarioService::buscarEntidadeDaLojaOuFalhar)

@@ -16,18 +16,6 @@ import tools.jackson.databind.ObjectMapper
 import java.math.BigDecimal
 import java.nio.charset.StandardCharsets
 
-/**
- * Escuta o broker MQTT e transforma cada leitura publicada pelo ESP32 em uma
- * LeituraTemperatura no banco.
- *
- * Contrato esperado:
- *  - topico igual ao campo mqttTopic de um DispositivoIoT cadastrado
- *  - payload JSON no formato {"temperatura": 24.56}
- *
- * A conexao roda em background (o cliente Paho usa threads proprias), por isso
- * nao bloqueia a aplicacao. Se o broker estiver fora do ar na subida, apenas
- * registra um aviso e segue; o Paho tenta reconectar sozinho.
- */
 @Component
 class MqttTemperaturaListener(
     private val leituraTemperaturaService: LeituraTemperaturaService,

@@ -6,9 +6,10 @@
  * quanto no simulador Wokwi, sem depender do periferico RMT.
  *
  * Alem da leitura, o firmware conecta no Wi-Fi e publica cada medicao em um
- * topico MQTT, que e o mesmo valor cadastrado no campo mqttTopic do
- * DispositivoIoT no backend. As credenciais ficam em segredos.h, que nao e
- * versionado.
+ * topico MQTT. O topico e montado a partir do MAC da propria placa
+ * (aquamonitor/<MAC>/temperatura), ou seja, cada dispositivo se identifica
+ * sozinho e esse valor e o mesmo cadastrado no campo mqttTopic do
+ * DispositivoIoT no backend. As credenciais de rede ficam em segredos.h.
  */
 
 #include <stdio.h>
@@ -23,22 +24,28 @@
 #include "esp_wifi.h"
 #include "esp_event.h"
 #include "esp_netif.h"
+#include "esp_mac.h"
 #include "nvs_flash.h"
 #include "mqtt_client.h"
 
 #include "segredos.h"
 
+/*
+ * Pino do sensor DS18B20 no barramento 1-Wire.
+ * No dispositivo fisico usamos o GPIO 4. No diagrama (Wokwi) o sensor esta no GPIO 13, pois é o que faz sentido considerando o ESP simulado.
+ */
 #define PINO_ONEWIRE 4
 
 #define TEMPO_CONVERSAO_MS 800
-#define INTERVALO_LEITURA_MS 1250
+#define INTERVALO_LEITURA_MINUTOS 1
+#define INTERVALO_LEITURA_MS (INTERVALO_LEITURA_MINUTOS * 60 * 1000)
 
 #define COMANDO_LER_ROM 0x33
 #define COMANDO_PULAR_ROM 0xCC
 #define COMANDO_CONVERTER_T 0x44
 #define COMANDO_LER_SCRATCHPAD 0xBE
 
-/* Temporizacao do barramento 1-Wire, em microssegundos */
+/* Temporização do barramento 1-Wire, em microssegundos */
 #define T_RESET_BAIXO_US 480
 #define T_AMOSTRA_PRESENCA_US 70
 #define T_RECUPERACAO_RESET_US 480
@@ -133,7 +140,6 @@ static uint8_t barramento_ler_byte(void)
     return valor;
 }
 
-/* CRC8 Dallas/Maxim, usado pelo DS18B20 */
 static uint8_t crc8_dallas(const uint8_t *dados, size_t tamanho)
 {
     uint8_t crc = 0;
@@ -210,13 +216,6 @@ static bool ds18b20_ler_temperatura(float *temperatura)
     return true;
 }
 
-/* ---------------------------------------------------------------------------
- * Wi-Fi
- *
- * A conexao e orientada a eventos: registramos os tratadores, mandamos o driver
- * se conectar e depois esperamos o evento dizendo que a placa recebeu um IP.
- * ------------------------------------------------------------------------- */
-
 #define BIT_WIFI_CONECTADO BIT0
 
 static EventGroupHandle_t grupo_eventos_wifi;
@@ -237,7 +236,6 @@ static void ao_ocorrer_evento_wifi(void *contexto, esp_event_base_t base, int32_
 
 static void wifi_iniciar(void)
 {
-    /* O driver de Wi-Fi guarda dados de calibracao na NVS, por isso ela vem antes. */
     esp_err_t resultado = nvs_flash_init();
     if (resultado == ESP_ERR_NVS_NO_FREE_PAGES || resultado == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         ESP_ERROR_CHECK(nvs_flash_erase());
@@ -276,10 +274,6 @@ static void wifi_aguardar_conexao(void)
     xEventGroupWaitBits(grupo_eventos_wifi, BIT_WIFI_CONECTADO, pdFALSE, pdTRUE, portMAX_DELAY);
 }
 
-/* ---------------------------------------------------------------------------
- * MQTT
- * ------------------------------------------------------------------------- */
-
 static void ao_ocorrer_evento_mqtt(void *contexto, esp_event_base_t base, int32_t id, void *dados)
 {
     switch ((esp_mqtt_event_id_t)id) {
@@ -309,18 +303,28 @@ static esp_mqtt_client_handle_t mqtt_iniciar(void)
     return cliente;
 }
 
-static void publicar_temperatura(esp_mqtt_client_handle_t cliente, float temperatura)
+/* Monta o topico deste dispositivo a partir do MAC da placa. 
+ * Formato: aquamonitor/<MAC>/temperatura */
+static void montar_topico(char *destino, size_t tamanho)
+{
+    uint8_t mac[6];
+    ESP_ERROR_CHECK(esp_read_mac(mac, ESP_MAC_WIFI_STA));
+    snprintf(destino, tamanho, "aquamonitor/%02X%02X%02X%02X%02X%02X/temperatura",
+             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+}
+
+static void publicar_temperatura(esp_mqtt_client_handle_t cliente, const char *topico, float temperatura)
 {
     char payload[64];
     snprintf(payload, sizeof(payload), "{\"temperatura\": %.2f}", temperatura);
 
     /* Tamanho 0 faz o cliente usar o strlen do payload; QoS 0 e sem retencao. */
-    int resultado = esp_mqtt_client_publish(cliente, MQTT_TOPICO, payload, 0, 0, 0);
+    int resultado = esp_mqtt_client_publish(cliente, topico, payload, 0, 0, 0);
 
     if (resultado < 0) {
         ESP_LOGW(TAG, "Temperatura: %.2f C | nada publicado (sem conexao com o broker)", temperatura);
     } else {
-        ESP_LOGI(TAG, "Temperatura: %.2f C | publicado em %s -> %s", temperatura, MQTT_TOPICO, payload);
+        ESP_LOGI(TAG, "Temperatura: %.2f C | publicado em %s -> %s", temperatura, topico, payload);
     }
 }
 
@@ -341,12 +345,16 @@ void app_main(void)
     wifi_iniciar();
     wifi_aguardar_conexao();
 
+    char topico[64];
+    montar_topico(topico, sizeof(topico));
+    ESP_LOGI(TAG, "Topico MQTT deste dispositivo: %s", topico);
+
     esp_mqtt_client_handle_t cliente_mqtt = mqtt_iniciar();
 
     while (1) {
         float temperatura = 0.0f;
         if (ds18b20_ler_temperatura(&temperatura)) {
-            publicar_temperatura(cliente_mqtt, temperatura);
+            publicar_temperatura(cliente_mqtt, topico, temperatura);
         } else {
             ESP_LOGW(TAG, "Falha ao ler o DS18B20");
         }
