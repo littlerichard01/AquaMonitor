@@ -8,6 +8,7 @@ import androidx.navigation3.ui.NavDisplay
 import projeto.integrador.sexto.di.ProvedorDependencias
 import projeto.integrador.sexto.ui.screens.alerta.AlertaFormularioTela
 import projeto.integrador.sexto.ui.screens.aquario.AquarioFormularioTela
+import projeto.integrador.sexto.ui.screens.aquario.MeusAquariosTela
 import projeto.integrador.sexto.ui.screens.cadastro.CadastroTela
 import projeto.integrador.sexto.ui.screens.comprador.CompradorFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
@@ -89,7 +90,7 @@ fun AppNavHost(navController: AppNavController) {
                             "Cadastrar Loja" ->
                                 navController.navegarPara(LojaRotas.formulario)
                             "Aquarios" ->
-                                navController.navegarPara(AquarioRotas.formulario)
+                                navController.navegarPara(AquarioRotas.meusAquarios)
                             "Compradores" ->
                                 navController.navegarPara(RotaApp.FormularioComprador)
                             "Programacoes de Alimentacao" ->
@@ -112,6 +113,13 @@ fun AppNavHost(navController: AppNavController) {
             entry<LojaRotas.formulario> {
                 LojaFormularioTela(
                     aoVoltar = { navController.voltar() }
+                )
+            }
+
+            entry<AquarioRotas.meusAquarios> {
+                MeusAquariosTela(
+                    aoVoltar = { navController.voltar() },
+                    aoNovoAquario = { navController.navegarPara(AquarioRotas.formulario) }
                 )
             }
 
