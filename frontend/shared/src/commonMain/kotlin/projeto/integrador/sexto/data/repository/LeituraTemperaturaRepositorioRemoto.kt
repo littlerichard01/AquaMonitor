@@ -18,6 +18,10 @@ class LeituraTemperaturaRepositorioRemoto(
         return api.buscarLeituraTemperatura(id)
     }
 
+    suspend fun listarPorAquario(aquarioId: Long): ResultadoApi<List<LeituraTemperaturaResponseDto>> {
+        return api.listarLeiturasPorAquario(aquarioId)
+    }
+
     suspend fun criar(request: LeituraTemperaturaRequestDto): ResultadoApi<LeituraTemperaturaResponseDto> {
         return api.criarLeituraTemperatura(request)
     }

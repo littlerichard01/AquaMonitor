@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.round
 import org.jetbrains.compose.resources.painterResource
 import projeto.integrador.sexto.data.dto.AquarioResponseDto
 import projeto.integrador.sexto.generated.resources.Res
@@ -447,7 +448,7 @@ private fun CardAquario(
 
                 aquario.preco?.let { preco ->
                     Text(
-                        text = "R$ ${"%.2f".format(preco).replace('.', ',')}",
+                        text = formatarPreco(preco),
                         color = Ciano,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -456,4 +457,11 @@ private fun CardAquario(
             }
         }
     }
+}
+
+private fun formatarPreco(valor: Double): String {
+    val centavos = round(valor * 100).toLong()
+    val inteiro = centavos / 100
+    val resto = centavos % 100
+    return "R$ $inteiro,${resto.toString().padStart(2, '0')}"
 }

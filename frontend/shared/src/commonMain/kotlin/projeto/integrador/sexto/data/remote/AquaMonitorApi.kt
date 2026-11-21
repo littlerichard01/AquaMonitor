@@ -359,6 +359,13 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun listarLeiturasPorAquario(aquarioId: Long): ResultadoApi<List<LeituraTemperaturaResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/leituras-temperatura/por-aquario/$aquarioId",
+            requerAutenticacao = true
+        )
+    }
+
     suspend fun atualizarLeituraTemperatura(
         id: Long,
         request: LeituraTemperaturaRequestDto
