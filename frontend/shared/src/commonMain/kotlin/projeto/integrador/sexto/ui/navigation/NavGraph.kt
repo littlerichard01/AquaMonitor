@@ -18,6 +18,7 @@ import projeto.integrador.sexto.ui.screens.especime.EspecimeFormularioTela
 import projeto.integrador.sexto.ui.screens.home.HomeTela
 import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperaturaFormularioTela
 import projeto.integrador.sexto.ui.screens.login.LoginTela
+import projeto.integrador.sexto.ui.screens.loja.ConfiguracoesUsuarioTela
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
 import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
@@ -89,6 +90,8 @@ fun AppNavHost(navController: AppNavController) {
                                 navController.navegarPara(RotaApp.FormularioLeituraTemperatura)
                             "Cadastrar Loja" ->
                                 navController.navegarPara(LojaRotas.formulario)
+                            "Configuracoes do Usuario" ->
+                                navController.navegarPara(LojaRotas.configuracoes)
                             "Aquarios" ->
                                 navController.navegarPara(AquarioRotas.meusAquarios)
                             "Compradores" ->
@@ -113,6 +116,15 @@ fun AppNavHost(navController: AppNavController) {
             entry<LojaRotas.formulario> {
                 LojaFormularioTela(
                     aoVoltar = { navController.voltar() }
+                )
+            }
+
+            entry<LojaRotas.configuracoes> {
+                ConfiguracoesUsuarioTela(
+                    aoVoltar = { navController.voltar() },
+                    aoSair = {
+                        navController.navegarELimpar(RotaApp.Login())
+                    }
                 )
             }
 

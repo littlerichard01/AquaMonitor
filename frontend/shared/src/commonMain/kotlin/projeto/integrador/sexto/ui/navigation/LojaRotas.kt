@@ -6,4 +6,7 @@ sealed interface LojaRotas : RotaApp {
 
     @Serializable
     object formulario : LojaRotas
+
+    @Serializable
+    object configuracoes : LojaRotas
 }
