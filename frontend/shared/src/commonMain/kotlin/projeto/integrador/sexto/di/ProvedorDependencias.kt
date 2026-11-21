@@ -6,6 +6,8 @@ import projeto.integrador.sexto.data.repository.AlertaRepositorioRemoto
 import projeto.integrador.sexto.data.repository.AquarioRepositorioRemoto
 import projeto.integrador.sexto.data.repository.CompradorRepositorioRemoto
 import projeto.integrador.sexto.data.repository.ConfiguracaoTemperaturaRepositorioRemoto
+import projeto.integrador.sexto.data.repository.DispositivoIoTRepositorioRemoto
+import projeto.integrador.sexto.data.repository.EspecieRepositorioRemoto
 import projeto.integrador.sexto.data.repository.EspecimeRepositorioRemoto
 import projeto.integrador.sexto.data.repository.LeituraTemperaturaRepositorioRemoto
 import projeto.integrador.sexto.data.repository.LojaRepositorioRemoto
@@ -18,6 +20,8 @@ object ProvedorDependencias {
     val authStore: AuthStore by lazy { AuthStore() }
 
     val aquarioRepositorio: AquarioRepositorioRemoto by lazy { AquarioRepositorioRemoto(api) }
+    val especieRepositorio: EspecieRepositorioRemoto by lazy { EspecieRepositorioRemoto(api) }
+    val dispositivoIoTRepositorio: DispositivoIoTRepositorioRemoto by lazy { DispositivoIoTRepositorioRemoto(api) }
     val lojaRepositorio: LojaRepositorioRemoto by lazy { LojaRepositorioRemoto(api) }
     val configuracaoTemperaturaRepositorio: ConfiguracaoTemperaturaRepositorioRemoto by lazy { ConfiguracaoTemperaturaRepositorioRemoto(api) }
     val leituraTemperaturaRepositorio: LeituraTemperaturaRepositorioRemoto by lazy { LeituraTemperaturaRepositorioRemoto(api) }

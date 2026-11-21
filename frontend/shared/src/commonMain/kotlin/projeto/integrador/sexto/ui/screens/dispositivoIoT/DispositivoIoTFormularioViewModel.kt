@@ -9,19 +9,23 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import projeto.integrador.sexto.data.dto.DispositivoIoTRequestDto
-import projeto.integrador.sexto.data.remote.AquaMonitorApi
+import projeto.integrador.sexto.data.dto.DispositivoIoTResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.DispositivoIoTRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class DispositivoIoTFormularioViewModel(
-    private val api: AquaMonitorApi = ProvedorDependencias.api
+    private val repositorio: DispositivoIoTRepositorioRemoto = ProvedorDependencias.dispositivoIoTRepositorio
 ) {
 
     data class UiState(
+        val lista: List<DispositivoIoTResponseDto> = emptyList(),
+        val idEmEdicao: Long? = null,
         val nome: String = "",
         val identificacao: String = "",
         val mqttTopic: String = "",
         val status: String = "OFFLINE",
+        val aquarioId: Long? = null,
         val carregando: Boolean = false,
         val erroNome: String? = null,
         val erroIdentificacao: String? = null,
@@ -53,7 +57,86 @@ class DispositivoIoTFormularioViewModel(
     }
 
     fun limparCampos() {
-        uiState = UiState()
+        uiState = uiState.copy(
+            idEmEdicao = null,
+            nome = "",
+            identificacao = "",
+            mqttTopic = "",
+            status = "OFFLINE",
+            aquarioId = null,
+            erroNome = null,
+            erroIdentificacao = null,
+            erroMqttTopic = null,
+            erroStatus = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun carregar() {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        lista = resultado.dados
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun aoEditar(item: DispositivoIoTResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            nome = item.nome,
+            identificacao = item.identificacao,
+            mqttTopic = item.mqttTopic,
+            status = item.status,
+            aquarioId = item.aquario?.id,
+            erroNome = null,
+            erroIdentificacao = null,
+            erroMqttTopic = null,
+            erroStatus = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null, mensagemSucesso = null)
+
+            when (val resultado = repositorio.apagar(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        mensagemSucesso = "Dispositivo IoT removido com sucesso!"
+                    )
+                    carregar()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun gravar() {
@@ -93,16 +176,29 @@ class DispositivoIoTFormularioViewModel(
                 nome = uiState.nome.trim(),
                 identificacao = uiState.identificacao.trim(),
                 mqttTopic = uiState.mqttTopic.trim(),
-                status = uiState.status
+                status = uiState.status,
+                aquarioId = uiState.aquarioId
             )
 
-            when (val resultado = api.criarDispositivoIoT(request)) {
+            val idAtual = uiState.idEmEdicao
+            val resultado = if (idAtual == null) {
+                repositorio.criar(request)
+            } else {
+                repositorio.atualizar(idAtual, request)
+            }
+
+            when (resultado) {
                 is ResultadoApi.Sucesso -> {
+                    limparCampos()
                     uiState = uiState.copy(
                         carregando = false,
-                        mensagemSucesso = "Dispositivo IoT cadastrado com sucesso!"
+                        mensagemSucesso = if (idAtual == null) {
+                            "Dispositivo IoT cadastrado com sucesso!"
+                        } else {
+                            "Dispositivo IoT atualizado com sucesso!"
+                        }
                     )
-                    limparCampos()
+                    carregar()
                 }
 
                 is ResultadoApi.Falha -> {

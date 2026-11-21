@@ -6,4 +6,7 @@ sealed interface AquarioRotas : RotaApp {
 
     @Serializable
     object formulario : AquarioRotas
+
+    @Serializable
+    object meusAquarios : AquarioRotas
 }

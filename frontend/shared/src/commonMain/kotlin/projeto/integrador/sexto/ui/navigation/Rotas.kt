@@ -13,10 +13,4 @@ sealed interface RotaApp : NavKey {
 
     @Serializable
     data class Home(val nomeUsuario: String = "Usuario") : RotaApp
-
-    @Serializable
-    data object FormularioEspecie : RotaApp
-
-    @Serializable
-    data object FormularioDispositivoIoT : RotaApp
 }

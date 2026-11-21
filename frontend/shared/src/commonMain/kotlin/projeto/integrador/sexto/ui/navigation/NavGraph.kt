@@ -8,6 +8,7 @@ import androidx.navigation3.ui.NavDisplay
 import projeto.integrador.sexto.di.ProvedorDependencias
 import projeto.integrador.sexto.ui.screens.alerta.AlertaFormularioTela
 import projeto.integrador.sexto.ui.screens.aquario.AquarioFormularioTela
+import projeto.integrador.sexto.ui.screens.aquario.MeusAquariosTela
 import projeto.integrador.sexto.ui.screens.cadastro.CadastroTela
 import projeto.integrador.sexto.ui.screens.comprador.CompradorFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
@@ -17,6 +18,7 @@ import projeto.integrador.sexto.ui.screens.especime.EspecimeFormularioTela
 import projeto.integrador.sexto.ui.screens.home.HomeTela
 import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperaturaFormularioTela
 import projeto.integrador.sexto.ui.screens.login.LoginTela
+import projeto.integrador.sexto.ui.screens.loja.ConfiguracoesUsuarioTela
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
 import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
@@ -88,8 +90,10 @@ fun AppNavHost(navController: AppNavController) {
                                 navController.navegarPara(LeituraTemperaturaRotas.formulario)
                             "Cadastrar Loja" ->
                                 navController.navegarPara(LojaRotas.formulario)
+                            "Configuracoes do Usuario" ->
+                                navController.navegarPara(LojaRotas.configuracoes)
                             "Aquarios" ->
-                                navController.navegarPara(AquarioRotas.formulario)
+                                navController.navegarPara(AquarioRotas.meusAquarios)
                             "Compradores" ->
                                 navController.navegarPara(CompradorRotas.formulario)
                             "Programacoes de Alimentacao" ->
@@ -97,9 +101,9 @@ fun AppNavHost(navController: AppNavController) {
                             "Vendas" ->
                                 navController.navegarPara(VendaRotas.formulario)
                             "Especies" ->
-                                navController.navegarPara(RotaApp.FormularioEspecie)
+                                navController.navegarPara(EspecieRotas.formulario)
                             "Dispositivos IoT" ->
-                                navController.navegarPara(RotaApp.FormularioDispositivoIoT)
+                                navController.navegarPara(DispositivoIoTRotas.formulario)
                             "Especimes" ->
                                 navController.navegarPara(EspecimeRotas.formulario)
                             "Alertas" ->
@@ -112,6 +116,22 @@ fun AppNavHost(navController: AppNavController) {
             entry<LojaRotas.formulario> {
                 LojaFormularioTela(
                     aoVoltar = { navController.voltar() }
+                )
+            }
+
+            entry<LojaRotas.configuracoes> {
+                ConfiguracoesUsuarioTela(
+                    aoVoltar = { navController.voltar() },
+                    aoSair = {
+                        navController.navegarELimpar(RotaApp.Login())
+                    }
+                )
+            }
+
+            entry<AquarioRotas.meusAquarios> {
+                MeusAquariosTela(
+                    aoVoltar = { navController.voltar() },
+                    aoNovoAquario = { navController.navegarPara(AquarioRotas.formulario) }
                 )
             }
 
@@ -133,7 +153,7 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
-            entry<RotaApp.FormularioEspecie> {
+            entry<EspecieRotas.formulario> {
                 EspecieFormularioTela(
                     aoVoltar = { navController.voltar() }
                 )
@@ -163,7 +183,7 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
-            entry<RotaApp.FormularioDispositivoIoT> {
+            entry<DispositivoIoTRotas.formulario> {
                 DispositivoIoTFormularioTela(
                     aoVoltar = { navController.voltar() }
                 )

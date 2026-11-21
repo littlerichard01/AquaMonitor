@@ -25,6 +25,7 @@ import projeto.integrador.sexto.ui.theme.CinzaTexto
 
 private val entidadesDashboard = listOf(
     "Cadastrar Loja",
+    "Configuracoes do Usuario",
     "Especies",
     "Aquarios",
     "Compradores",
