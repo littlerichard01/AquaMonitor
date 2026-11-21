@@ -1,3 +1,4 @@
+
 package projeto.integrador.sexto.ui.components
 
 import androidx.compose.foundation.background
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -46,24 +48,42 @@ fun CampoTexto(
 ) {
     val temErro = !mensagemErro.isNullOrBlank()
     var senhaVisivel by remember { mutableStateOf(false) }
-    val corBorda = if (temErro) RosaErro else Ciano
+
+    val formato = RoundedCornerShape(10.dp)
+    val corBorda = if (temErro) RosaErro else Color.White.copy(alpha = 0.08f)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
     ) {
+        Text(
+            text = rotulo.uppercase(),
+            color = CinzaTexto,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(
+                start = 2.dp,
+                bottom = 6.dp
+            )
+        )
+
         TextField(
             value = valor,
             onValueChange = aoMudarValor,
-            label = { Text(rotulo, color = CinzaTexto) },
-            placeholder = { Text(placeholder, color = CinzaTexto) },
+            placeholder = {
+                Text(
+                    text = placeholder,
+                    color = CinzaTexto.copy(alpha = 0.85f),
+                    fontSize = 13.sp
+                )
+            },
             leadingIcon = if (iconeEsquerda != null) {
                 {
                     Icon(
                         painter = painterResource(iconeEsquerda),
                         contentDescription = rotulo,
-                        tint = Ciano
+                        tint = CinzaTexto
                     )
                 }
             } else null,
@@ -71,10 +91,12 @@ fun CampoTexto(
                 {
                     Text(
                         text = if (senhaVisivel) "Ocultar" else "Ver",
-                        color = Ciano,
-                        fontSize = 12.sp,
+                        color = CinzaTexto,
+                        fontSize = 11.sp,
                         modifier = Modifier
-                            .clickable { senhaVisivel = !senhaVisivel }
+                            .clickable {
+                                senhaVisivel = !senhaVisivel
+                            }
                             .padding(end = 8.dp)
                     )
                 }
@@ -87,27 +109,31 @@ fun CampoTexto(
             keyboardOptions = tecladoOpcoes,
             keyboardActions = acoesTeclado,
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = formato,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = AzulCampo,
                 unfocusedContainerColor = AzulCampo,
                 focusedTextColor = Color.White,
                 unfocusedTextColor = Color.White,
                 focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
+                unfocusedIndicatorColor = Color.Transparent,
+                cursorColor = Ciano
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .background(AzulCampo, shape = RoundedCornerShape(12.dp))
-                .border(1.dp, corBorda, shape = RoundedCornerShape(12.dp))
+                .background(AzulCampo, formato)
+                .border(1.dp, corBorda, formato)
         )
 
         if (temErro) {
             Text(
-                text = mensagemErro ?: "",
+                text = mensagemErro.orEmpty(),
                 color = RosaErro,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                fontSize = 11.sp,
+                modifier = Modifier.padding(
+                    start = 8.dp,
+                    top = 4.dp
+                )
             )
         }
     }
