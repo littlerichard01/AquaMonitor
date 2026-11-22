@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,9 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -46,6 +48,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -55,23 +59,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import projeto.integrador.sexto.ui.theme.BordaDashboard
+import projeto.integrador.sexto.ui.components.BarraLateral
+import projeto.integrador.sexto.ui.theme.AzulCampo
+import projeto.integrador.sexto.ui.theme.AzulEscuro
+import projeto.integrador.sexto.ui.theme.AzulFundo
+import projeto.integrador.sexto.ui.theme.Borda
 import projeto.integrador.sexto.ui.theme.Branco
-import projeto.integrador.sexto.ui.theme.BarraLateralDashboard
-import projeto.integrador.sexto.ui.theme.CianoDashboard
-import projeto.integrador.sexto.ui.theme.CinzaDashboard
-import projeto.integrador.sexto.ui.theme.FundoDashboard
-import projeto.integrador.sexto.ui.theme.PainelDashboard
-import projeto.integrador.sexto.ui.theme.RosaDashboard
+import projeto.integrador.sexto.ui.theme.Ciano
+import projeto.integrador.sexto.ui.theme.CinzaTexto
+import projeto.integrador.sexto.ui.theme.Painel
+import projeto.integrador.sexto.ui.theme.PainelEscuro
 import projeto.integrador.sexto.ui.theme.RosaErro
-import projeto.integrador.sexto.ui.theme.TextoDashboard
-import projeto.integrador.sexto.ui.theme.VerdeDashboard
+import projeto.integrador.sexto.ui.theme.Verde
 
-private val CorNavInativo = Color(0xFF83A8C4)
-private val CorNavAtivoFundo = Color(0xFF0C416D)
-private val CorNavAtivoBorda = Color(0xFF135782)
-private val CorBotaoFundo = Color(0xFF244B7C)
-private val CorBotaoBorda = Color(0xFF4775A1)
+private val CorBotaoFundo = AzulCampo
+private val CorBotaoBorda = Ciano.copy(alpha = 0.35f)
 
 @Composable
 fun HomeTela(
@@ -82,17 +84,30 @@ fun HomeTela(
     val viewModel = remember(nomeUsuario) { HomeViewModel(nomeUsuario) }
     val state = viewModel.uiState
 
+    DisposableEffect(viewModel) {
+        onDispose { viewModel.onCleared() }
+    }
+
     LaunchedEffect(state.indiceSelecionado) {
-        if (state.aquarios.isNotEmpty()) {
+        if (state.aquariosMonitorados.isNotEmpty()) {
             delay(8000)
             viewModel.proximoAquario()
         }
     }
 
-    Scaffold(containerColor = FundoDashboard) { paddingInterno ->
+    Scaffold(containerColor = AzulFundo) { paddingInterno ->
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            AzulEscuro,
+                            Color(0xFF0A345B),
+                            AzulFundo
+                        )
+                    )
+                )
                 .padding(paddingInterno)
         ) {
             if (maxWidth >= 1000.dp) {
@@ -145,262 +160,8 @@ fun HomeTela(
     }
 }
 
-// ---------------------------------------------------------------------------
-// Barra lateral
-// ---------------------------------------------------------------------------
-
-private data class OpcaoSubmenu(
-    val rotulo: String,
-    val aoSelecionar: () -> Unit
-)
-
-@Composable
-private fun BarraLateral(
-    nomeUsuario: String,
-    aoSair: () -> Unit,
-    aoSelecionarEntidade: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    compacta: Boolean = false
-) {
-    Column(
-        modifier = modifier
-            .background(BarraLateralDashboard)
-            .padding(22.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            ItemNav(icone = IcoGrade, texto = "Dashboard", ativo = true, onClick = {})
-
-            ItemNav(icone = IcoAquario, texto = "Meus Aquários") {
-                aoSelecionarEntidade("Aquarios")
-            }
-
-            ItemNavSubmenu(
-                icone = IcoPeixe,
-                texto = "Meus Peixes",
-                opcoes = listOf(
-                    OpcaoSubmenu("Minhas Espécimes") { aoSelecionarEntidade("Especimes") },
-                    OpcaoSubmenu("Minhas Espécies") { aoSelecionarEntidade("Especies") }
-                )
-            )
-
-            ItemNav(icone = IcoMonitor, texto = "Monitoramento") {
-                aoSelecionarEntidade("Leituras de Temperatura")
-            }
-
-            ItemNav(icone = IcoSino, texto = "Alertas") {
-                aoSelecionarEntidade("Alertas")
-            }
-
-            ItemNav(icone = IcoClientes, texto = "Meus Clientes") {
-                aoSelecionarEntidade("Compradores")
-            }
-
-            ItemNav(icone = IcoCarrinho, texto = "Minhas Vendas") {
-                aoSelecionarEntidade("Vendas")
-            }
-
-            ItemNavSubmenu(
-                icone = IcoEngrenagem,
-                texto = "Configurações",
-                opcoes = listOf(
-                    OpcaoSubmenu("Configurações do Usuário") { aoSelecionarEntidade("Configuracoes do Usuario") },
-                    OpcaoSubmenu("Cadastrar Loja") { aoSelecionarEntidade("Cadastrar Loja") },
-                    OpcaoSubmenu("Config. de Temperatura") { aoSelecionarEntidade("Configuracoes de Temperatura") },
-                    OpcaoSubmenu("Programações") { aoSelecionarEntidade("Programacoes de Alimentacao") },
-                    OpcaoSubmenu("Dispositivos IoT") { aoSelecionarEntidade("Dispositivos IoT") }
-                )
-            )
-
-            ItemNav(icone = IcoSetaEsquerda, texto = "Sair", onClick = aoSair)
-        }
-
-        if (compacta) {
-            Spacer(Modifier.height(16.dp))
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
-
-        PerfilUsuario(
-            nomeUsuario = nomeUsuario,
-            aoEditar = { aoSelecionarEntidade("Configuracoes do Usuario") }
-        )
-    }
-}
-
-@Composable
-private fun ItemNav(
-    icone: Painter,
-    texto: String,
-    ativo: Boolean = false,
-    onClick: () -> Unit
-) {
-    val fundo = if (ativo) CorNavAtivoFundo else Color.Transparent
-    val borda = if (ativo) CorNavAtivoBorda else Color.Transparent
-    val cor = if (ativo) Branco else CorNavInativo
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(fundo)
-            .border(1.dp, borda, RoundedCornerShape(13.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(13.dp)
-    ) {
-        Icon(icone, contentDescription = null, tint = cor, modifier = Modifier.size(17.dp))
-        Text(
-            text = texto,
-            color = cor,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        if (ativo) {
-            Box(
-                Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(CianoDashboard)
-            )
-        }
-    }
-}
-
-@Composable
-private fun ItemNavSubmenu(
-    icone: Painter,
-    texto: String,
-    opcoes: List<OpcaoSubmenu>
-) {
-    var expandido by remember { mutableStateOf(false) }
-
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .clip(RoundedCornerShape(13.dp))
-                .background(if (expandido) CorNavAtivoFundo else Color.Transparent)
-                .clickable { expandido = !expandido }
-                .padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(13.dp)
-        ) {
-            Icon(icone, contentDescription = null, tint = CorNavInativo, modifier = Modifier.size(17.dp))
-            Text(
-                text = texto,
-                color = CorNavInativo,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                IcoChevronDireita,
-                contentDescription = null,
-                tint = CorNavInativo,
-                modifier = Modifier
-                    .size(14.dp)
-                    .rotate(if (expandido) 90f else 0f)
-            )
-        }
-
-        if (expandido) {
-            Column(
-                modifier = Modifier.padding(start = 30.dp, top = 4.dp, bottom = 4.dp)
-            ) {
-                opcoes.forEach { opcao ->
-                    Text(
-                        text = opcao.rotulo,
-                        color = CorNavInativo,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .clickable(onClick = opcao.aoSelecionar)
-                            .padding(horizontal = 11.dp, vertical = 9.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PerfilUsuario(
-    nomeUsuario: String,
-    aoEditar: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(0xFF16345A), RoundedCornerShape(15.dp))
-            .border(1.dp, Color(0xFF134B6F), RoundedCornerShape(15.dp))
-            .padding(horizontal = 14.dp, vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(11.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(Color(0xFF0B3C68)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = iniciais(nomeUsuario),
-                color = CianoDashboard,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = nomeUsuario,
-                color = Branco,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = "Curador Principal",
-                color = Color(0xFF7BA8BC),
-                fontSize = 11.sp
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(CorBotaoFundo)
-                .clickable(onClick = aoEditar),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(IcoLapis, contentDescription = "Editar usuário", tint = CinzaDashboard, modifier = Modifier.size(14.dp))
-        }
-    }
-}
-
-private fun iniciais(nome: String): String {
-    return nome.trim()
-        .split(" ")
-        .filter { it.isNotBlank() }
-        .take(2)
-        .joinToString("") { it.first().uppercase() }
-        .ifEmpty { nome.take(2).uppercase() }
+private fun textoAquariosMonitorados(quantidade: Int): String {
+    return if (quantidade == 1) "1 aquário monitorado" else "$quantidade aquários monitorados"
 }
 
 // ---------------------------------------------------------------------------
@@ -423,16 +184,54 @@ private fun ConteudoDashboard(
 
             state.erro != null -> CaixaErro(
                 mensagem = state.erro,
-                aoTentarNovamente = viewModel::carregarDados
+                aoTentarNovamente = { viewModel.carregarDados() }
             )
+
+            state.aquarios.isEmpty() -> CaixaSemAquarios()
 
             else -> {
                 TopbarDashboard(viewModel = viewModel, state = state)
                 SecaoEstatisticas(state = state)
-                PainelGrafico(state = state, aoSelecionarEntidade = aoSelecionarEntidade)
+                if (!state.semAquarioMonitorado) {
+                    PainelGrafico(state = state, aoSelecionarEntidade = aoSelecionarEntidade)
+                }
                 GradeInferior(state = state, aoSelecionarEntidade = aoSelecionarEntidade)
             }
         }
+    }
+}
+
+@Composable
+private fun CaixaSemAquarios() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(19.dp))
+            .background(Painel)
+            .border(1.dp, Borda, RoundedCornerShape(19.dp))
+            .padding(horizontal = 28.dp, vertical = 64.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            painter = IcoAquario,
+            contentDescription = null,
+            tint = CinzaTexto,
+            modifier = Modifier.size(42.dp)
+        )
+        Text(
+            text = "Nenhum aquário disponível para monitoramento",
+            color = Branco,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = "Cadastre um aquário e associe um dispositivo IoT para começar a acompanhar as leituras.",
+            color = CinzaTexto,
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -444,7 +243,7 @@ private fun CaixaCarregando() {
             .height(320.dp),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(color = CianoDashboard)
+        CircularProgressIndicator(color = Ciano)
     }
 }
 
@@ -457,8 +256,8 @@ private fun CaixaErro(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(19.dp))
-            .background(PainelDashboard)
-            .border(1.dp, BordaDashboard, RoundedCornerShape(19.dp))
+            .background(Painel)
+            .border(1.dp, Borda, RoundedCornerShape(19.dp))
             .padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -515,14 +314,14 @@ private fun Saudacao(
     Column(modifier = modifier) {
         Text(
             text = state.saudacao,
-            color = TextoDashboard,
+            color = Branco,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(5.dp))
         Text(
             text = state.subtitulo,
-            color = CinzaDashboard,
+            color = CinzaTexto,
             fontSize = 13.sp
         )
     }
@@ -534,15 +333,15 @@ private fun CarrosselAquarios(
     viewModel: HomeViewModel,
     modifier: Modifier = Modifier
 ) {
-    val nomeSelecionado = state.aquarios.getOrNull(state.indiceSelecionado)?.nome ?: "-"
+    val nomeSelecionado = state.aquariosMonitorados.getOrNull(state.indiceSelecionado)?.nome ?: "Nenhum"
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(58.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(PainelDashboard)
-            .border(1.dp, Color(0xFF3D6593), RoundedCornerShape(12.dp))
+            .background(Painel)
+            .border(1.dp, Borda, RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -557,7 +356,7 @@ private fun CarrosselAquarios(
         ) {
             Text(
                 text = "AQUÁRIO SELECIONADO",
-                color = CinzaDashboard,
+                color = CinzaTexto,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.7.sp
@@ -565,7 +364,7 @@ private fun CarrosselAquarios(
             Spacer(Modifier.height(4.dp))
             Text(
                 text = nomeSelecionado,
-                color = TextoDashboard,
+                color = Branco,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -595,7 +394,7 @@ private fun SetaCarrossel(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icone, contentDescription = descricao, tint = CianoDashboard, modifier = Modifier.size(17.dp))
+        Icon(icone, contentDescription = descricao, tint = Ciano, modifier = Modifier.size(17.dp))
     }
 }
 
@@ -605,11 +404,11 @@ private fun BotaoNotificacao(temAlerta: Boolean) {
         modifier = Modifier
             .size(38.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(PainelDashboard)
-            .border(1.dp, Color(0xFF3D6593), RoundedCornerShape(12.dp)),
+            .background(Painel)
+            .border(1.dp, Borda, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(IcoSino, contentDescription = "Notificações", tint = TextoDashboard, modifier = Modifier.size(19.dp))
+        Icon(IcoSino, contentDescription = "Notificações", tint = Branco, modifier = Modifier.size(19.dp))
         if (temAlerta) {
             Box(
                 modifier = Modifier
@@ -617,7 +416,7 @@ private fun BotaoNotificacao(temAlerta: Boolean) {
                     .padding(top = 8.dp, end = 8.dp)
                     .size(7.dp)
                     .clip(CircleShape)
-                    .background(RosaDashboard)
+                    .background(RosaErro)
             )
         }
     }
@@ -636,48 +435,60 @@ private data class DadosEstatistica(
 
 @Composable
 private fun SecaoEstatisticas(state: HomeViewModel.UiState) {
-    val selecionado = state.aquarios.getOrNull(state.indiceSelecionado)
-    val nomeComAlerta = state.aquarios.firstOrNull { it.foraDoIdeal }?.nome
+    val selecionado = state.aquariosMonitorados.getOrNull(state.indiceSelecionado)
+    val nomeComAlerta = state.aquariosMonitorados.firstOrNull { it.foraDoIdeal }?.nome
 
-    val cartoes = listOf(
-        DadosEstatistica(
-            rotulo = "TEMPERATURA ATUAL",
-            valor = selecionado?.temperatura ?: "-",
-            nota = selecionado?.observacaoTemperatura,
-            corNota = if (selecionado?.foraDoIdeal == true) RosaDashboard else VerdeDashboard,
-            icone = IcoTermometro,
-            fundoIcone = RosaDashboard,
-            corIcone = CianoDashboard
-        ),
-        DadosEstatistica(
-            rotulo = "PH DA ÁGUA",
-            valor = "Indisponível",
-            nota = null,
-            corNota = VerdeDashboard,
-            icone = IcoPh,
-            fundoIcone = Color(0xFF435B91),
-            corIcone = RosaDashboard
-        ),
-        DadosEstatistica(
-            rotulo = "AQUÁRIOS ATIVOS",
-            valor = state.totalAquariosAtivos.toString(),
-            nota = "Todos monitorados",
-            corNota = VerdeDashboard,
-            icone = IcoPeixe,
-            fundoIcone = RosaDashboard,
-            corIcone = CianoDashboard
-        ),
-        DadosEstatistica(
-            rotulo = "ALERTAS PENDENTES",
-            valor = state.totalAlertasAtivos.toString(),
-            nota = nomeComAlerta?.let { "Verificar Aquário $it" },
-            corNota = RosaDashboard,
-            icone = IcoAlertaTriangulo,
-            fundoIcone = Color(0xFF435B91),
-            corIcone = RosaDashboard,
-            bordaAlerta = true
+    val cartoes = buildList {
+        // Temperatura e pH so fazem sentido com algum aquario monitorado.
+        if (!state.semAquarioMonitorado) {
+            add(
+                DadosEstatistica(
+                    rotulo = "TEMPERATURA ATUAL",
+                    valor = selecionado?.temperatura ?: "N/A",
+                    nota = selecionado?.observacaoTemperatura,
+                    corNota = if (selecionado?.monitorado == true && !selecionado.foraDoIdeal) Verde else RosaErro,
+                    icone = IcoTermometro,
+                    fundoIcone = RosaErro,
+                    corIcone = Ciano
+                )
+            )
+            add(
+                DadosEstatistica(
+                    rotulo = "PH DA ÁGUA",
+                    valor = "Indisponível",
+                    nota = null,
+                    corNota = Verde,
+                    icone = IcoPh,
+                    fundoIcone = CorBotaoFundo,
+                    corIcone = RosaErro
+                )
+            )
+        }
+
+        add(
+            DadosEstatistica(
+                rotulo = "AQUÁRIOS ATIVOS",
+                valor = state.totalAquariosAtivos.toString(),
+                nota = textoAquariosMonitorados(state.totalMonitorados),
+                corNota = Verde,
+                icone = IcoPeixe,
+                fundoIcone = RosaErro,
+                corIcone = Ciano
+            )
         )
-    )
+        add(
+            DadosEstatistica(
+                rotulo = "ALERTAS PENDENTES",
+                valor = state.totalAlertasAtivos.toString(),
+                nota = nomeComAlerta?.let { "Verificar Aquário $it" },
+                corNota = RosaErro,
+                icone = IcoAlertaTriangulo,
+                fundoIcone = CorBotaoFundo,
+                corIcone = RosaErro,
+                bordaAlerta = state.totalAlertasAtivos > 0
+            )
+        )
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         when {
@@ -714,13 +525,14 @@ private fun CartaoEstatistica(
     dados: DadosEstatistica,
     modifier: Modifier = Modifier
 ) {
-    val borda = if (dados.bordaAlerta) Color(0xFF76517D) else BordaDashboard
+    // Borda vermelha apenas quando ha alerta ativo; caso contrario usa a borda padrao.
+    val borda = if (dados.bordaAlerta) RosaErro.copy(alpha = 0.7f) else Borda
 
     Column(
         modifier = modifier
-            .heightIn(min = 135.dp)
+            .height(150.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(PainelDashboard)
+            .background(Painel)
             .border(1.dp, borda, RoundedCornerShape(16.dp))
             .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 16.dp)
     ) {
@@ -731,7 +543,7 @@ private fun CartaoEstatistica(
         ) {
             Text(
                 text = dados.rotulo,
-                color = CinzaDashboard,
+                color = CinzaTexto,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -750,7 +562,7 @@ private fun CartaoEstatistica(
 
         Text(
             text = dados.valor,
-            color = TextoDashboard,
+            color = Branco,
             fontSize = 25.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -772,7 +584,7 @@ private fun CartaoEstatistica(
                 )
                 Text(
                     text = dados.nota,
-                    color = CinzaDashboard,
+                    color = CinzaTexto,
                     fontSize = 11.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -787,15 +599,16 @@ private fun PainelGrafico(
     state: HomeViewModel.UiState,
     aoSelecionarEntidade: (String) -> Unit
 ) {
-    val selecionado = state.aquarios.getOrNull(state.indiceSelecionado)
+    val selecionado = state.aquariosMonitorados.getOrNull(state.indiceSelecionado)
+    val faixaIdeal = selecionado?.faixaIdeal
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 350.dp)
             .clip(RoundedCornerShape(19.dp))
-            .background(PainelDashboard)
-            .border(1.dp, BordaDashboard, RoundedCornerShape(19.dp))
+            .background(Painel)
+            .border(1.dp, Borda, RoundedCornerShape(19.dp))
             .padding(start = 22.dp, end = 22.dp, top = 23.dp, bottom = 17.dp)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -806,24 +619,35 @@ private fun PainelGrafico(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     TituloGrafico(nome = selecionado?.nome, modifier = Modifier.weight(1f))
-                    LegendaGrafico()
+                    LegendaGrafico(faixaIdeal = faixaIdeal)
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TituloGrafico(nome = selecionado?.nome)
-                    LegendaGrafico()
+                    LegendaGrafico(faixaIdeal = faixaIdeal)
                 }
             }
         }
 
         Spacer(Modifier.height(10.dp))
 
-        GraficoTemperatura(
-            pontos = selecionado?.pontos ?: emptyList(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(205.dp)
-        )
+        val pontos = selecionado?.pontos.orEmpty()
+        if (pontos.isEmpty()) {
+            GraficoIndisponivel(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(205.dp)
+            )
+        } else {
+            GraficoTemperatura(
+                pontos = pontos,
+                escala = selecionado?.escala.orEmpty(),
+                faixaIdeal = faixaIdeal,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(205.dp)
+            )
+        }
 
         Spacer(Modifier.height(16.dp))
 
@@ -846,24 +670,29 @@ private fun TituloGrafico(
     Column(modifier = modifier) {
         Text(
             text = "Monitoramento de Temperatura — ${nome ?: "-"}",
-            color = TextoDashboard,
+            color = Branco,
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(5.dp))
         Text(
             text = "Parâmetro crítico de estabilidade biológica",
-            color = CinzaDashboard,
+            color = CinzaTexto,
             fontSize = 11.sp
         )
     }
 }
 
 @Composable
-private fun LegendaGrafico() {
+private fun LegendaGrafico(faixaIdeal: FaixaIdealDashboard?) {
     Row(horizontalArrangement = Arrangement.spacedBy(15.dp)) {
-        ItemLegenda(cor = CianoDashboard, texto = "Temp. (°C)")
-        ItemLegenda(cor = Color(0xFF168C91).copy(alpha = 0.55f), texto = "Faixa Ideal (25-27°C)")
+        ItemLegenda(cor = Ciano, texto = "Temp. (°C)")
+        if (faixaIdeal != null) {
+            ItemLegenda(
+                cor = Color(0xFF168C91).copy(alpha = 0.55f),
+                texto = faixaIdeal.texto
+            )
+        }
     }
 }
 
@@ -880,7 +709,7 @@ private fun ItemLegenda(cor: Color, texto: String) {
                 .clip(RoundedCornerShape(2.dp))
                 .background(cor)
         )
-        Text(text = texto, color = CinzaDashboard, fontSize = 10.sp, maxLines = 1)
+        Text(text = texto, color = CinzaTexto, fontSize = 10.sp, maxLines = 1)
     }
 }
 
@@ -894,14 +723,14 @@ private fun BotaoPainel(
             .height(34.dp)
             .clip(RoundedCornerShape(9.dp))
             .background(CorBotaoFundo)
-            .border(1.dp, Color(0xFF39709C), RoundedCornerShape(9.dp))
+            .border(1.dp, CorBotaoBorda, RoundedCornerShape(9.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 15.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = texto,
-            color = CianoDashboard,
+            color = Ciano,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )
@@ -909,18 +738,77 @@ private fun BotaoPainel(
 }
 
 @Composable
+private fun GraficoIndisponivel(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(PainelEscuro)
+            .border(1.dp, Borda, RoundedCornerShape(12.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "INDISPONÍVEL",
+                color = CinzaTexto,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Sem leituras de temperatura para este aquário",
+                color = CinzaTexto,
+                fontSize = 11.sp
+            )
+        }
+    }
+}
+
+@Composable
 private fun GraficoTemperatura(
-    pontos: List<Float>,
+    pontos: List<PontoTemperaturaDashboard>,
+    escala: List<MarcadorEscalaDashboard>,
+    faixaIdeal: FaixaIdealDashboard?,
     modifier: Modifier = Modifier
 ) {
     val medidor = rememberTextMeasurer()
-    val estiloEixo = TextStyle(color = CinzaDashboard, fontSize = 10.sp)
-    val estiloGraduacao = TextStyle(color = Color(0xFF00EF9B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-    val estiloReticula = TextStyle(color = Color(0xFF83A6C2), fontSize = 10.sp)
+    val estiloEixo = TextStyle(color = CinzaTexto, fontSize = 10.sp)
+    val estiloGraduacao = TextStyle(color = CinzaTexto, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+    val estiloFaixa = TextStyle(color = Color(0xFF00EF9B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+    val estiloBalao = TextStyle(color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    val estiloBalaoHora = TextStyle(color = CinzaTexto, fontSize = 9.sp)
 
     val posicoesX = listOf(30f, 170f, 310f, 450f, 590f, 730f, 870f, 1010f, 1150f)
+    var indiceAtivo by remember { mutableStateOf<Int?>(null) }
 
-    Canvas(modifier = modifier) {
+    Canvas(
+        modifier = modifier.pointerInput(pontos) {
+            awaitPointerEventScope {
+                while (true) {
+                    val evento = awaitPointerEvent()
+                    when (evento.type) {
+                        PointerEventType.Move, PointerEventType.Enter -> {
+                            val posicao = evento.changes.firstOrNull()?.position
+                            indiceAtivo = posicao?.let {
+                                localizarPonto(
+                                    x = it.x,
+                                    y = it.y,
+                                    largura = size.width.toFloat(),
+                                    altura = size.height.toFloat(),
+                                    pontos = pontos,
+                                    posicoesX = posicoesX
+                                )
+                            }
+                        }
+
+                        PointerEventType.Exit -> indiceAtivo = null
+                        else -> Unit
+                    }
+                }
+            }
+        }
+    ) {
         val larguraSvg = 1200f
         val alturaSvg = 218f
         val escalaX = size.width / larguraSvg
@@ -929,85 +817,189 @@ private fun GraficoTemperatura(
         fun px(v: Float) = v * escalaX
         fun py(v: Float) = v * escalaY
 
-        drawLine(
-            color = Color(0xFF3B6390),
-            start = Offset(px(0f), py(45f)),
-            end = Offset(px(1170f), py(45f)),
-            strokeWidth = 1f,
-            alpha = 0.55f
-        )
+        if (faixaIdeal != null) {
+            drawRect(
+                color = Color(0xFF087F7C),
+                topLeft = Offset(px(0f), py(faixaIdeal.yTopo)),
+                size = Size(px(1170f), py(faixaIdeal.yBase) - py(faixaIdeal.yTopo)),
+                alpha = 0.22f
+            )
 
-        drawRect(
-            color = Color(0xFF087F7C),
-            topLeft = Offset(px(0f), py(79f)),
-            size = Size(px(1170f), py(147f) - py(79f)),
-            alpha = 0.22f
-        )
+            val tracejado = PathEffect.dashPathEffect(floatArrayOf(4f, 5f))
+            drawLine(
+                color = Color(0xFF00DF9B),
+                start = Offset(px(0f), py(faixaIdeal.yTopo)),
+                end = Offset(px(1170f), py(faixaIdeal.yTopo)),
+                strokeWidth = 1.4f,
+                pathEffect = tracejado,
+                alpha = 0.65f
+            )
+            drawLine(
+                color = Color(0xFF00DF9B),
+                start = Offset(px(0f), py(faixaIdeal.yBase)),
+                end = Offset(px(1170f), py(faixaIdeal.yBase)),
+                strokeWidth = 1.4f,
+                pathEffect = tracejado,
+                alpha = 0.65f
+            )
+        }
 
-        val tracejado = PathEffect.dashPathEffect(floatArrayOf(4f, 5f))
-        drawLine(
-            color = Color(0xFF00DF9B),
-            start = Offset(px(0f), py(79f)),
-            end = Offset(px(1170f), py(79f)),
-            strokeWidth = 1.4f,
-            pathEffect = tracejado,
-            alpha = 0.65f
-        )
-        drawLine(
-            color = Color(0xFF00DF9B),
-            start = Offset(px(0f), py(147f)),
-            end = Offset(px(1170f), py(147f)),
-            strokeWidth = 1.4f,
-            pathEffect = tracejado,
-            alpha = 0.65f
-        )
+        // Marcadores neutros do eixo vertical, no meio termo entre a faixa ideal
+        // e a folga de +/- 3 °C, na cor dos demais numeros do dashboard.
+        escala.forEach { marcador ->
+            val alturaTexto = medidor.measure(marcador.texto, estiloGraduacao).size.height.toFloat()
+            drawText(
+                medidor,
+                marcador.texto,
+                topLeft = Offset(px(7f), py(marcador.y) - alturaTexto / 2f),
+                style = estiloGraduacao
+            )
+        }
 
-        drawText(medidor, "28°C", topLeft = Offset(px(7f), py(24f)), style = estiloReticula)
-        drawText(medidor, "27°C", topLeft = Offset(px(7f), py(74f)), style = estiloGraduacao)
-        drawText(medidor, "25°C", topLeft = Offset(px(7f), py(142f)), style = estiloGraduacao)
+        // Rotulos verdes nos limites da faixa ideal, para identificar a faixa.
+        if (faixaIdeal != null) {
+            listOf(
+                faixaIdeal.rotuloTopo to faixaIdeal.yTopo,
+                faixaIdeal.rotuloBase to faixaIdeal.yBase
+            ).forEach { (rotulo, y) ->
+                val alturaRotulo = medidor.measure(rotulo, estiloFaixa).size.height.toFloat()
+                drawText(
+                    medidor,
+                    rotulo,
+                    topLeft = Offset(px(7f), py(y) - alturaRotulo / 2f),
+                    style = estiloFaixa
+                )
+            }
+        }
 
         if (pontos.isNotEmpty()) {
             val caminho = Path()
-            pontos.forEachIndexed { indice, valorY ->
+            pontos.forEachIndexed { indice, ponto ->
                 val posicao = posicoesX.getOrNull(indice) ?: return@forEachIndexed
                 if (indice == 0) {
-                    caminho.moveTo(px(posicao), py(valorY))
+                    caminho.moveTo(px(posicao), py(ponto.y))
                 } else {
-                    caminho.lineTo(px(posicao), py(valorY))
+                    caminho.lineTo(px(posicao), py(ponto.y))
                 }
             }
 
             drawPath(
                 path = caminho,
-                color = CianoDashboard,
+                color = Ciano,
                 style = Stroke(width = 2.7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
             )
 
-            pontos.forEachIndexed { indice, valorY ->
+            val ativo = indiceAtivo
+            pontos.forEachIndexed { indice, ponto ->
                 val posicao = posicoesX.getOrNull(indice) ?: return@forEachIndexed
-                val centro = Offset(px(posicao), py(valorY))
-                drawCircle(color = CianoDashboard, radius = 2.7f, center = centro)
-                drawCircle(color = PainelDashboard, radius = 2.7f, center = centro, style = Stroke(width = 1.5f))
+                val centro = Offset(px(posicao), py(ponto.y))
+                if (indice == ativo) {
+                    drawCircle(color = Ciano.copy(alpha = 0.28f), radius = 7f, center = centro)
+                }
+                drawCircle(color = Ciano, radius = 2.7f, center = centro)
+                drawCircle(color = Painel, radius = 2.7f, center = centro, style = Stroke(width = 1.5f))
             }
         }
 
-        val rotulosX = listOf(
-            0f to "08:00",
-            153f to "11:00",
-            302f to "14:00",
-            452f to "17:00",
-            597f to "20:00",
-            745f to "23:00",
-            895f to "02:00",
-            1042f to "05:00",
-            1170f to "Agora"
-        )
-        rotulosX.forEachIndexed { indice, (posicao, rotulo) ->
-            val larguraTexto = medidor.measure(rotulo, estiloEixo).size.width.toFloat()
-            val inicio = if (indice == rotulosX.lastIndex) px(posicao) - larguraTexto else px(posicao)
-            drawText(medidor, rotulo, topLeft = Offset(inicio, py(196f)), style = estiloEixo)
+        // Rotulos do eixo horizontal: horario real de cada leitura.
+        pontos.forEachIndexed { indice, ponto ->
+            val posicao = posicoesX.getOrNull(indice) ?: return@forEachIndexed
+            val larguraTexto = medidor.measure(ponto.hora, estiloEixo).size.width.toFloat()
+            val inicio = if (indice == pontos.lastIndex) px(posicao) - larguraTexto else px(posicao)
+            drawText(medidor, ponto.hora, topLeft = Offset(inicio, py(196f)), style = estiloEixo)
+        }
+
+        // Balao com a leitura do ponto sob o cursor.
+        val ativo = indiceAtivo
+        if (ativo != null && ativo in pontos.indices) {
+            val posicao = posicoesX.getOrNull(ativo)
+            if (posicao != null) {
+                val centroX = px(posicao)
+                val centroY = py(pontos[ativo].y)
+
+                val layoutValor = medidor.measure(pontos[ativo].temperatura, estiloBalao)
+                val layoutHora = medidor.measure(pontos[ativo].hora, estiloBalaoHora)
+                val paddingH = 9f
+                val paddingV = 6f
+                val espaco = 3f
+                val larguraConteudo = maxOf(layoutValor.size.width, layoutHora.size.width).toFloat()
+                val larguraCaixa = larguraConteudo + paddingH * 2f
+                val alturaCaixa = layoutValor.size.height + layoutHora.size.height + espaco + paddingV * 2f
+                val caixaX = (centroX - larguraCaixa / 2f)
+                    .coerceIn(0f, (size.width - larguraCaixa).coerceAtLeast(0f))
+                val caixaY = (centroY - alturaCaixa - 16f).coerceAtLeast(0f)
+                val canto = CornerRadius(8f, 8f)
+
+                drawRoundRect(
+                    color = Color(0xFF0C2A46),
+                    topLeft = Offset(caixaX, caixaY),
+                    size = Size(larguraCaixa, alturaCaixa),
+                    cornerRadius = canto
+                )
+                drawRoundRect(
+                    color = Ciano,
+                    topLeft = Offset(caixaX, caixaY),
+                    size = Size(larguraCaixa, alturaCaixa),
+                    cornerRadius = canto,
+                    style = Stroke(width = 1.2f)
+                )
+
+                val seta = Path().apply {
+                    moveTo(centroX, centroY - 3f)
+                    lineTo(centroX - 6f, caixaY + alturaCaixa)
+                    lineTo(centroX + 6f, caixaY + alturaCaixa)
+                    close()
+                }
+                drawPath(seta, color = Color(0xFF0C2A46))
+
+                drawText(
+                    medidor,
+                    pontos[ativo].temperatura,
+                    topLeft = Offset(caixaX + paddingH, caixaY + paddingV),
+                    style = estiloBalao
+                )
+                drawText(
+                    medidor,
+                    pontos[ativo].hora,
+                    topLeft = Offset(caixaX + paddingH, caixaY + paddingV + layoutValor.size.height + espaco),
+                    style = estiloBalaoHora
+                )
+            }
         }
     }
+}
+
+/**
+ * Retorna o indice do ponto mais proximo do cursor, dentro de um raio de
+ * tolerancia, ou null se nenhum ponto estiver sob o ponteiro.
+ */
+private fun localizarPonto(
+    x: Float,
+    y: Float,
+    largura: Float,
+    altura: Float,
+    pontos: List<PontoTemperaturaDashboard>,
+    posicoesX: List<Float>
+): Int? {
+    if (largura <= 0f || altura <= 0f) return null
+
+    val escalaX = largura / 1200f
+    val escalaY = altura / 218f
+    var melhorIndice: Int? = null
+    var melhorDistancia = Float.MAX_VALUE
+
+    pontos.forEachIndexed { indice, ponto ->
+        val posicao = posicoesX.getOrNull(indice) ?: return@forEachIndexed
+        val dx = posicao * escalaX - x
+        val dy = ponto.y * escalaY - y
+        val distancia = dx * dx + dy * dy
+        if (distancia < melhorDistancia) {
+            melhorDistancia = distancia
+            melhorIndice = indice
+        }
+    }
+
+    return if (melhorDistancia <= 24f * 24f) melhorIndice else null
 }
 
 @Composable
@@ -1040,11 +1032,14 @@ private fun CardMeusAquarios(
     aoSelecionarEntidade: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Aquarios VENDIDO ou INATIVO nao aparecem nesta lista.
+    val aquariosVisiveis = state.aquarios.filter { it.ativo }
+
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(19.dp))
-            .background(PainelDashboard)
-            .border(1.dp, BordaDashboard, RoundedCornerShape(19.dp))
+            .background(Painel)
+            .border(1.dp, Borda, RoundedCornerShape(19.dp))
             .padding(start = 22.dp, end = 22.dp, top = 23.dp, bottom = 21.dp)
     ) {
         Row(
@@ -1054,11 +1049,11 @@ private fun CardMeusAquarios(
         ) {
             Text(
                 text = "Meus Aquários",
-                color = TextoDashboard,
+                color = Branco,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
-            LinkSecao(texto = "Ver Todos (${state.aquarios.size})") {
+            LinkSecao(texto = "Ver Todos (${aquariosVisiveis.size})") {
                 aoSelecionarEntidade("Aquarios")
             }
         }
@@ -1066,7 +1061,7 @@ private fun CardMeusAquarios(
         Spacer(Modifier.height(15.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            state.aquarios.forEach { aquario ->
+            aquariosVisiveis.forEach { aquario ->
                 ItemAquario(aquario = aquario)
             }
         }
@@ -1075,12 +1070,27 @@ private fun CardMeusAquarios(
 
 @Composable
 private fun ItemAquario(aquario: AquarioDashboard) {
+    // Icone e cor seguem o estado de monitoramento do aquario:
+    // - monitorado (dispositivo ONLINE) -> peixinho, em verde;
+    // - com dispositivo, mas offline -> peixe cortado, em rosa;
+    // - sem nenhum dispositivo IoT -> icone de aquario (tanque), neutro.
+    val icone = when {
+        aquario.monitorado -> IcoPeixe
+        aquario.possuiDispositivo -> IcoPeixeOffline
+        else -> IcoAquario
+    }
+    val corIcone = when {
+        aquario.monitorado -> Verde
+        aquario.possuiDispositivo -> RosaErro
+        else -> CinzaTexto
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 68.dp)
             .clip(RoundedCornerShape(13.dp))
-            .border(1.dp, Color(0xFF356596), RoundedCornerShape(13.dp))
+            .border(1.dp, Borda, RoundedCornerShape(13.dp))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(11.dp)
@@ -1093,9 +1103,9 @@ private fun ItemAquario(aquario: AquarioDashboard) {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = if (aquario.tipo.contains("Salgada")) IcoCoral else IcoPeixeDoce,
+                painter = icone,
                 contentDescription = null,
-                tint = CianoDashboard,
+                tint = corIcone,
                 modifier = Modifier.size(19.dp)
             )
         }
@@ -1103,7 +1113,7 @@ private fun ItemAquario(aquario: AquarioDashboard) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = aquario.nome,
-                color = TextoDashboard,
+                color = Branco,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -1112,7 +1122,7 @@ private fun ItemAquario(aquario: AquarioDashboard) {
             Spacer(Modifier.height(3.dp))
             Text(
                 text = "${aquario.tipo} · ${aquario.volumeLitros} Litros",
-                color = CinzaDashboard,
+                color = CinzaTexto,
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1121,7 +1131,7 @@ private fun ItemAquario(aquario: AquarioDashboard) {
 
         Text(
             text = aquario.temperatura,
-            color = TextoDashboard,
+            color = Branco,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1
@@ -1131,7 +1141,7 @@ private fun ItemAquario(aquario: AquarioDashboard) {
             Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(if (aquario.foraDoIdeal) RosaDashboard else VerdeDashboard)
+                .background(if (aquario.monitorado) Verde else RosaErro)
         )
     }
 }
@@ -1142,11 +1152,14 @@ private fun CardUltimosAlertas(
     aoSelecionarEntidade: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Borda vermelha apenas quando ha alertas; caso contrario usa a borda padrao.
+    val borda = if (state.alertas.isNotEmpty()) RosaErro.copy(alpha = 0.7f) else Borda
+
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(19.dp))
-            .background(PainelDashboard)
-            .border(1.dp, BordaDashboard, RoundedCornerShape(19.dp))
+            .background(Painel)
+            .border(1.dp, borda, RoundedCornerShape(19.dp))
             .padding(start = 22.dp, end = 22.dp, top = 23.dp, bottom = 21.dp)
     ) {
         Row(
@@ -1156,7 +1169,7 @@ private fun CardUltimosAlertas(
         ) {
             Text(
                 text = "Últimos Alertas",
-                color = TextoDashboard,
+                color = Branco,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -1200,13 +1213,13 @@ private fun ItemAlerta(alerta: AlertaDashboard) {
             modifier = Modifier
                 .size(23.dp)
                 .clip(CircleShape)
-                .background(if (eAlerta) Color(0xFF455B91) else RosaDashboard),
+                .background(if (eAlerta) RosaErro.copy(alpha = 0.18f) else Ciano.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = if (eAlerta) IcoAlertaCirculo else IcoAlimentacao,
                 contentDescription = null,
-                tint = if (eAlerta) RosaDashboard else CianoDashboard,
+                tint = if (eAlerta) RosaErro else Ciano,
                 modifier = Modifier.size(13.dp)
             )
         }
@@ -1214,14 +1227,14 @@ private fun ItemAlerta(alerta: AlertaDashboard) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = alerta.titulo,
-                color = if (eAlerta) RosaDashboard else TextoDashboard,
+                color = if (eAlerta) RosaErro else Branco,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = alerta.detalhe,
-                color = CinzaDashboard,
+                color = CinzaTexto,
                 fontSize = 10.sp
             )
         }
@@ -1235,7 +1248,7 @@ private fun LinkSecao(
 ) {
     Text(
         text = texto,
-        color = CianoDashboard,
+        color = Ciano,
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
         maxLines = 1,

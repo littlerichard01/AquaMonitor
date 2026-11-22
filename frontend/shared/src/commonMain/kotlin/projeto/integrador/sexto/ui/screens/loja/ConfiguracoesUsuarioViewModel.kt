@@ -30,9 +30,13 @@ class ConfiguracoesUsuarioViewModel(
         val relatorioSemanalEmail: Boolean = false,
         val carregandoPerfil: Boolean = false,
         val salvando: Boolean = false,
+        val dialogoExclusao: Boolean = false,
+        val senhaConfirmacao: String = "",
+        val excluindo: Boolean = false,
         val erroNome: String? = null,
         val erroEmail: String? = null,
         val erroSenha: String? = null,
+        val erroSenhaConfirmacao: String? = null,
         val erroGeral: String? = null,
         val mensagemSucesso: String? = null
     ) {
@@ -192,6 +196,78 @@ class ConfiguracoesUsuarioViewModel(
 
     fun sairDaConta() {
         authStore.limparSessao()
+    }
+
+    fun abrirDialogoExclusao() {
+        uiState = uiState.copy(
+            dialogoExclusao = true,
+            senhaConfirmacao = "",
+            erroSenhaConfirmacao = null
+        )
+    }
+
+    fun fecharDialogoExclusao() {
+        if (uiState.excluindo) return
+        uiState = uiState.copy(
+            dialogoExclusao = false,
+            senhaConfirmacao = "",
+            erroSenhaConfirmacao = null
+        )
+    }
+
+    fun aoMudarSenhaConfirmacao(valor: String) {
+        uiState = uiState.copy(senhaConfirmacao = valor, erroSenhaConfirmacao = null)
+    }
+
+    fun confirmarExclusao(aoSucesso: () -> Unit) {
+        if (uiState.excluindo) return
+
+        val idAtual = uiState.lojaId
+        if (idAtual == null) {
+            uiState = uiState.copy(erroSenhaConfirmacao = "Não foi possível identificar o usuário logado.")
+            return
+        }
+
+        if (uiState.senhaConfirmacao.isBlank()) {
+            uiState = uiState.copy(erroSenhaConfirmacao = "Informe sua senha para confirmar.")
+            return
+        }
+
+        scope.launch {
+            uiState = uiState.copy(excluindo = true, erroSenhaConfirmacao = null, erroGeral = null)
+
+            // Valida a senha confirmando as credenciais antes de excluir a conta.
+            val verificacao = api.login(
+                email = uiState.email.trim().lowercase(),
+                senha = uiState.senhaConfirmacao
+            )
+            if (verificacao is ResultadoApi.Falha) {
+                uiState = uiState.copy(
+                    excluindo = false,
+                    erroSenhaConfirmacao = "Senha incorreta. Tente novamente."
+                )
+                return@launch
+            }
+
+            when (val resultado = api.excluirLoja(idAtual)) {
+                is ResultadoApi.Sucesso -> {
+                    authStore.limparSessao()
+                    uiState = uiState.copy(
+                        excluindo = false,
+                        dialogoExclusao = false,
+                        senhaConfirmacao = ""
+                    )
+                    aoSucesso()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        excluindo = false,
+                        erroSenhaConfirmacao = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun onCleared() {

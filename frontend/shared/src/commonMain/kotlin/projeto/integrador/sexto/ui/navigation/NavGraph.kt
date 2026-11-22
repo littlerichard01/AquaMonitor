@@ -44,6 +44,25 @@ class AppNavController {
         pilha.clear()
         pilha.add(rota)
     }
+
+    /** Resolve o destino de um item da barra lateral. */
+    fun abrirEntidade(entidade: String, nomeUsuario: String) {
+        when (entidade) {
+            "Dashboard" -> navegarELimpar(RotaApp.Home(nomeUsuario))
+            "Configuracoes de Temperatura" -> navegarPara(ConfiguracaoTemperaturaRotas.formulario)
+            "Leituras de Temperatura" -> navegarPara(LeituraTemperaturaRotas.formulario)
+            "Cadastrar Loja" -> navegarPara(LojaRotas.formulario)
+            "Configuracoes do Usuario" -> navegarPara(LojaRotas.configuracoes)
+            "Aquarios" -> navegarPara(AquarioRotas.meusAquarios)
+            "Compradores" -> navegarPara(CompradorRotas.formulario)
+            "Programacoes de Alimentacao" -> navegarPara(ProgramacaoAlimentacaoRotas.formulario)
+            "Vendas" -> navegarPara(VendaRotas.formulario)
+            "Especies" -> navegarPara(EspecieRotas.formulario)
+            "Dispositivos IoT" -> navegarPara(DispositivoIoTRotas.formulario)
+            "Especimes" -> navegarPara(EspecimeRotas.formulario)
+            "Alertas" -> navegarPara(AlertaRotas.formulario)
+        }
+    }
 }
 
 @Composable
@@ -83,32 +102,7 @@ fun AppNavHost(navController: AppNavController) {
                         navController.navegarELimpar(RotaApp.Login())
                     },
                     aoSelecionarEntidade = { entidade ->
-                        when (entidade) {
-                            "Configuracoes de Temperatura" ->
-                                navController.navegarPara(ConfiguracaoTemperaturaRotas.formulario)
-                            "Leituras de Temperatura" ->
-                                navController.navegarPara(LeituraTemperaturaRotas.formulario)
-                            "Cadastrar Loja" ->
-                                navController.navegarPara(LojaRotas.formulario)
-                            "Configuracoes do Usuario" ->
-                                navController.navegarPara(LojaRotas.configuracoes)
-                            "Aquarios" ->
-                                navController.navegarPara(AquarioRotas.meusAquarios)
-                            "Compradores" ->
-                                navController.navegarPara(CompradorRotas.formulario)
-                            "Programacoes de Alimentacao" ->
-                                navController.navegarPara(ProgramacaoAlimentacaoRotas.formulario)
-                            "Vendas" ->
-                                navController.navegarPara(VendaRotas.formulario)
-                            "Especies" ->
-                                navController.navegarPara(EspecieRotas.formulario)
-                            "Dispositivos IoT" ->
-                                navController.navegarPara(DispositivoIoTRotas.formulario)
-                            "Especimes" ->
-                                navController.navegarPara(EspecimeRotas.formulario)
-                            "Alertas" ->
-                                navController.navegarPara(AlertaRotas.formulario)
-                        }
+                        navController.abrirEntidade(entidade, rota.nomeUsuario)
                     }
                 )
             }
@@ -120,18 +114,31 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<LojaRotas.configuracoes> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 ConfiguracoesUsuarioTela(
-                    aoVoltar = { navController.voltar() },
+                    nomeUsuario = nomeUsuario,
                     aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
                         navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
                     }
                 )
             }
 
             entry<AquarioRotas.meusAquarios> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 MeusAquariosTela(
-                    aoVoltar = { navController.voltar() },
-                    aoNovoAquario = { navController.navegarPara(AquarioRotas.formulario) }
+                    nomeUsuario = nomeUsuario,
+                    aoNovoAquario = { navController.navegarPara(AquarioRotas.formulario) },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    }
                 )
             }
 

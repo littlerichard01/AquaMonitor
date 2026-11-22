@@ -1,13 +1,16 @@
 package projeto.integrador.sexto.ui.screens.loja
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,26 +19,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,14 +48,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.painterResource
 import projeto.integrador.sexto.generated.resources.Res
 import projeto.integrador.sexto.generated.resources.email
 import projeto.integrador.sexto.generated.resources.lock
 import projeto.integrador.sexto.generated.resources.usuario
-import projeto.integrador.sexto.generated.resources.voltar
+import projeto.integrador.sexto.ui.components.BarraLateral
 import projeto.integrador.sexto.ui.components.Botao
+import projeto.integrador.sexto.ui.components.CampoSelect
 import projeto.integrador.sexto.ui.components.CampoTexto
+import projeto.integrador.sexto.ui.components.EntidadeNav
 import projeto.integrador.sexto.ui.theme.AzulCampo
 import projeto.integrador.sexto.ui.theme.AzulEscuro
 import projeto.integrador.sexto.ui.theme.AzulFundo
@@ -62,121 +65,165 @@ import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.CinzaTexto
 import projeto.integrador.sexto.ui.theme.RosaErro
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfiguracoesUsuarioTela(
-    aoVoltar: () -> Unit,
-    aoSair: () -> Unit
+    nomeUsuario: String,
+    aoSair: () -> Unit,
+    aoSelecionarEntidade: (String) -> Unit
 ) {
     val viewModel = remember { ConfiguracoesUsuarioViewModel() }
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
 
-    val fundoDegrade = Brush.verticalGradient(
-        colors = listOf(
-            AzulEscuro,
-            Color(0xFF0A345B),
-            AzulFundo
-        )
-    )
-
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Configurações do Usuário",
-                        color = Branco,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = aoVoltar) {
-                        Icon(
-                            painter = painterResource(Res.drawable.voltar),
-                            contentDescription = "Voltar",
-                            tint = Ciano
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulFundo
-                )
-            )
-        }
-    ) { paddingInterno ->
-
-        Box(
+    Scaffold(containerColor = AzulFundo) { paddingInterno ->
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(fundoDegrade)
-                .padding(paddingInterno)
-                .verticalScroll(scrollState)
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 1040.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                if (state.carregandoPerfil) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 48.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = Ciano)
-                    }
-                } else {
-                    CardCabecalhoPerfil(
-                        iniciais = state.iniciais,
-                        nome = state.nome.ifBlank { "Usuário" },
-                        email = state.email,
-                        onSair = {
-                            viewModel.sairDaConta()
-                            aoSair()
-                        }
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            AzulEscuro,
+                            Color(0xFF0A345B),
+                            AzulFundo
+                        )
                     )
+                )
+                .padding(paddingInterno)
+        ) {
+            if (maxWidth >= 1000.dp) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    BarraLateral(
+                        nomeUsuario = nomeUsuario,
+                        aoSair = aoSair,
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        itemAtivo = EntidadeNav.CONFIGURACOES_USUARIO,
+                        modifier = Modifier
+                            .width(263.dp)
+                            .fillMaxHeight()
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(scrollState)
+                    ) {
+                        ConteudoConfiguracoesUsuario(
+                            state = state,
+                            viewModel = viewModel,
+                            aoSair = aoSair
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                ) {
+                    BarraLateral(
+                        nomeUsuario = nomeUsuario,
+                        aoSair = aoSair,
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        itemAtivo = EntidadeNav.CONFIGURACOES_USUARIO,
+                        modifier = Modifier.fillMaxWidth(),
+                        compacta = true
+                    )
+                    ConteudoConfiguracoesUsuario(
+                        state = state,
+                        viewModel = viewModel,
+                        aoSair = aoSair
+                    )
+                }
+            }
+        }
+    }
+}
 
-                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                        if (maxWidth >= 760.dp) {
+@Composable
+private fun ConteudoConfiguracoesUsuario(
+    state: ConfiguracoesUsuarioViewModel.UiState,
+    viewModel: ConfiguracoesUsuarioViewModel,
+    aoSair: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 1040.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            if (state.carregandoPerfil) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Ciano)
+                }
+            } else {
+                CardCabecalhoPerfil(
+                    iniciais = state.iniciais,
+                    nome = state.nome.ifBlank { "Usuário" },
+                    email = state.email,
+                    onSair = {
+                        viewModel.sairDaConta()
+                        aoSair()
+                    }
+                )
+
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val larguraDisponivel = maxWidth
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(20.dp)
+                    ) {
+                        if (larguraDisponivel >= 760.dp) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min),
                                 horizontalArrangement = Arrangement.spacedBy(20.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(20.dp)
-                                ) {
-                                    CardDadosPessoais(state = state, viewModel = viewModel)
-                                    CardSobreAquaMonitor()
-                                }
+                                CardDadosPessoais(
+                                    state = state,
+                                    viewModel = viewModel,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                )
 
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(20.dp)
-                                ) {
-                                    CardConfiguracoesAlerta(state = state, viewModel = viewModel)
-                                    CardPreferenciasSistema()
-                                }
+                                CardPreferenciasSistema(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                )
                             }
                         } else {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(20.dp)
-                            ) {
-                                CardDadosPessoais(state = state, viewModel = viewModel)
-                                CardConfiguracoesAlerta(state = state, viewModel = viewModel)
-                                CardPreferenciasSistema()
-                                CardSobreAquaMonitor()
-                            }
+                            CardDadosPessoais(state = state, viewModel = viewModel)
+                            CardPreferenciasSistema()
                         }
+
+                        CardSobreAquaMonitor()
                     }
+                }
+
+                if (state.dialogoExclusao) {
+                    DialogoExclusaoConta(
+                        senha = state.senhaConfirmacao,
+                        erro = state.erroSenhaConfirmacao,
+                        excluindo = state.excluindo,
+                        aoMudarSenha = viewModel::aoMudarSenhaConfirmacao,
+                        aoConfirmar = { viewModel.confirmarExclusao(aoSucesso = aoSair) },
+                        aoCancelar = viewModel::fecharDialogoExclusao
+                    )
                 }
             }
         }
@@ -280,15 +327,13 @@ private fun InfoAvatarPerfil(
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(4.dp))
-            Text(
-                text = if (email.isNotBlank()) {
-                    "$email • Curador do Ecossistema Principal"
-                } else {
-                    "Curador do Ecossistema Principal"
-                },
-                color = CinzaTexto,
-                fontSize = 12.sp
-            )
+            if (email.isNotBlank()) {
+                Text(
+                    text = email,
+                    color = CinzaTexto,
+                    fontSize = 12.sp
+                )
+            }
         }
     }
 }
@@ -319,12 +364,13 @@ private fun BotaoSairConta(
 @Composable
 private fun CardDadosPessoais(
     state: ConfiguracoesUsuarioViewModel.UiState,
-    viewModel: ConfiguracoesUsuarioViewModel
+    viewModel: ConfiguracoesUsuarioViewModel,
+    modifier: Modifier = Modifier
 ) {
     val formatoCard = RoundedCornerShape(18.dp)
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .border(1.dp, Color.White.copy(alpha = 0.08f), formatoCard),
         shape = formatoCard,
@@ -409,6 +455,24 @@ private fun CardDadosPessoais(
                 onClick = { viewModel.salvarAlteracoes() },
                 habilitado = !state.salvando
             )
+
+            Button(
+                onClick = { viewModel.abrirDialogoExclusao() },
+                shape = RoundedCornerShape(26.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = RosaErro
+                ),
+                border = BorderStroke(1.dp, RosaErro.copy(alpha = 0.6f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Deletar Conta",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(vertical = 6.dp)
+                )
+            }
         }
     }
 }
@@ -450,91 +514,18 @@ private fun CardSobreAquaMonitor() {
                     fontSize = 13.sp
                 )
                 Text(
-                    text = "v2.4.0",
+                    text = "1.0",
                     color = Branco,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Status do Hardware Biolume",
-                    color = CinzaTexto,
-                    fontSize = 13.sp
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF1CE882))
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "Online",
-                        color = Color(0xFF1CE882),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-    }
-}
+            Spacer(Modifier.height(4.dp))
 
-@Composable
-private fun CardConfiguracoesAlerta(
-    state: ConfiguracoesUsuarioViewModel.UiState,
-    viewModel: ConfiguracoesUsuarioViewModel
-) {
-    val formatoCard = RoundedCornerShape(18.dp)
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, Color.White.copy(alpha = 0.08f), formatoCard),
-        shape = formatoCard,
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF153F70)
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = "Configurações de Alerta",
-                color = Branco,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            ItemSwitchAlerta(
-                titulo = "Alertas Críticos de pH",
-                subtitulo = "Notificar instantaneamente em variações",
-                marcado = state.alertaPhCritico,
-                aoMudar = viewModel::aoMudarAlertaPhCritico
-            )
-
-            ItemSwitchAlerta(
-                titulo = "Flutuação de Temperatura",
-                subtitulo = "Alertar acima de 1.5°C de diferença",
-                marcado = state.alertaFlutuacaoTemp,
-                aoMudar = viewModel::aoMudarAlertaFlutuacaoTemp
-            )
-
-            ItemSwitchAlerta(
-                titulo = "Relatórios Semanais por E-mail",
-                subtitulo = "Compilado geral de estabilidade",
-                marcado = state.relatorioSemanalEmail,
-                aoMudar = viewModel::aoMudarRelatorioSemanalEmail
+            Botao(
+                texto = "Entre em Contato",
+                onClick = {}
             )
         }
     }
@@ -545,7 +536,8 @@ private fun ItemSwitchAlerta(
     titulo: String,
     subtitulo: String,
     marcado: Boolean,
-    aoMudar: (Boolean) -> Unit
+    aoMudar: (Boolean) -> Unit,
+    habilitado: Boolean = true
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -572,22 +564,28 @@ private fun ItemSwitchAlerta(
         Switch(
             checked = marcado,
             onCheckedChange = aoMudar,
+            enabled = habilitado,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Branco,
                 checkedTrackColor = Ciano,
                 uncheckedThumbColor = CinzaTexto,
-                uncheckedTrackColor = AzulCampo
+                uncheckedTrackColor = AzulCampo,
+                disabledCheckedThumbColor = Branco,
+                disabledCheckedTrackColor = Ciano,
+                disabledUncheckedThumbColor = CinzaTexto,
+                disabledUncheckedTrackColor = AzulCampo
             )
         )
     }
 }
 
 @Composable
-private fun CardPreferenciasSistema() {
+private fun CardPreferenciasSistema(modifier: Modifier = Modifier) {
     val formatoCard = RoundedCornerShape(18.dp)
+    var unidadeTemperatura by remember { mutableStateOf("Celsius (°C)") }
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .border(1.dp, Color.White.copy(alpha = 0.08f), formatoCard),
         shape = formatoCard,
@@ -599,50 +597,109 @@ private fun CardPreferenciasSistema() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Preferências do Sistema",
+                text = "Preferências",
                 color = Branco,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            CampoSelect(
+                valor = unidadeTemperatura,
+                opcoes = listOf("Celsius (°C)", "Fahrenheit (°F)"),
+                aoSelecionar = { unidadeTemperatura = it },
+                rotulo = "Unidade de Temperatura"
+            )
+
+            ItemSwitchAlerta(
+                titulo = "Sons do Sistema",
+                subtitulo = "Efeitos sonoros ao interagir com o sistema",
+                marcado = false,
+                aoMudar = {},
+                habilitado = false
+            )
+
+            ItemSwitchAlerta(
+                titulo = "Notificações no Aplicativo",
+                subtitulo = "Avisos de alertas exibidos dentro do app",
+                marcado = false,
+                aoMudar = {},
+                habilitado = false
+            )
+
+            ItemSwitchAlerta(
+                titulo = "Relatórios Semanais",
+                subtitulo = "Compilado geral de estabilidade dos aquários",
+                marcado = false,
+                aoMudar = {},
+                habilitado = false
+            )
+        }
+    }
+}
+
+@Composable
+private fun DialogoExclusaoConta(
+    senha: String,
+    erro: String?,
+    excluindo: Boolean,
+    aoMudarSenha: (String) -> Unit,
+    aoConfirmar: () -> Unit,
+    aoCancelar: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = aoCancelar,
+        shape = RoundedCornerShape(18.dp),
+        containerColor = Color(0xFF153F70),
+        title = {
+            Text(
+                text = "Deletar Conta",
+                color = Branco,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Unidade de Temperatura",
+                    text = "Esta ação é permanente e removerá todos os seus dados. Confirme sua senha para continuar.",
                     color = CinzaTexto,
                     fontSize = 13.sp
                 )
+
+                CampoTexto(
+                    valor = senha,
+                    aoMudarValor = aoMudarSenha,
+                    rotulo = "SENHA",
+                    placeholder = "••••••••",
+                    iconeEsquerda = Res.drawable.lock,
+                    eSenha = true,
+                    mensagemErro = erro,
+                    tecladoOpcoes = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = aoConfirmar, enabled = !excluindo) {
                 Text(
-                    text = "Celsius (°C)",
-                    color = Branco,
-                    fontSize = 13.sp,
+                    text = if (excluindo) "Deletando..." else "Deletar",
+                    color = RosaErro,
                     fontWeight = FontWeight.Bold
                 )
             }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+        },
+        dismissButton = {
+            TextButton(onClick = aoCancelar, enabled = !excluindo) {
                 Text(
-                    text = "Estilo Visual",
-                    color = CinzaTexto,
-                    fontSize = 13.sp
-                )
-                Text(
-                    text = "Neon Biolume",
-                    color = Ciano,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
+                    text = "Cancelar",
+                    color = CinzaTexto
                 )
             }
         }
-    }
+    )
 }

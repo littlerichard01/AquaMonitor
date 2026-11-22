@@ -75,6 +75,28 @@ class MeusAquariosViewModel(
         }
     }
 
+    fun apagar(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = api.excluirAquario(id)) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(carregando = false)
+                    carregarAquarios()
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
     fun onCleared() {
         scope.cancel()
     }

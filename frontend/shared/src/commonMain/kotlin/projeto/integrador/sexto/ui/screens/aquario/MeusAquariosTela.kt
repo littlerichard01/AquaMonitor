@@ -2,12 +2,14 @@ package projeto.integrador.sexto.ui.screens.aquario
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,36 +21,40 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.round
-import org.jetbrains.compose.resources.painterResource
 import projeto.integrador.sexto.data.dto.AquarioResponseDto
-import projeto.integrador.sexto.generated.resources.Res
-import projeto.integrador.sexto.generated.resources.voltar
+import projeto.integrador.sexto.ui.components.BarraLateral
 import projeto.integrador.sexto.ui.components.Botao
+import projeto.integrador.sexto.ui.components.EntidadeNav
+import projeto.integrador.sexto.ui.screens.home.IcoLapis
+import projeto.integrador.sexto.ui.screens.home.IcoLixeira
+import projeto.integrador.sexto.ui.screens.home.IcoLupa
 import projeto.integrador.sexto.ui.theme.AzulCampo
 import projeto.integrador.sexto.ui.theme.AzulEscuro
 import projeto.integrador.sexto.ui.theme.AzulFundo
@@ -57,44 +63,19 @@ import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.CinzaTexto
 import projeto.integrador.sexto.ui.theme.RosaErro
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeusAquariosTela(
-    aoVoltar: () -> Unit,
-    aoNovoAquario: () -> Unit
+    nomeUsuario: String,
+    aoNovoAquario: () -> Unit,
+    aoSair: () -> Unit,
+    aoSelecionarEntidade: (String) -> Unit
 ) {
     val viewModel = remember { MeusAquariosViewModel() }
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "AquaMonitor",
-                        color = Branco,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = aoVoltar) {
-                        Icon(
-                            painter = painterResource(Res.drawable.voltar),
-                            contentDescription = "Voltar",
-                            tint = Ciano
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulFundo
-                )
-            )
-        }
-    ) { paddingInterno ->
-
-        Box(
+    Scaffold(containerColor = AzulFundo) { paddingInterno ->
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
@@ -107,151 +88,212 @@ fun MeusAquariosTela(
                     )
                 )
                 .padding(paddingInterno)
-                .verticalScroll(scrollState)
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            contentAlignment = Alignment.TopCenter
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 1040.dp)
-                    .fillMaxWidth()
-            ) {
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    if (maxWidth >= 720.dp) {
+            if (maxWidth >= 1000.dp) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    BarraLateral(
+                        nomeUsuario = nomeUsuario,
+                        aoSair = aoSair,
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        itemAtivo = EntidadeNav.AQUARIOS,
+                        modifier = Modifier
+                            .width(263.dp)
+                            .fillMaxHeight()
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(scrollState)
+                    ) {
+                        ConteudoMeusAquarios(
+                            state = state,
+                            viewModel = viewModel,
+                            aoNovoAquario = aoNovoAquario
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                ) {
+                    BarraLateral(
+                        nomeUsuario = nomeUsuario,
+                        aoSair = aoSair,
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        itemAtivo = EntidadeNav.AQUARIOS,
+                        modifier = Modifier.fillMaxWidth(),
+                        compacta = true
+                    )
+                    ConteudoMeusAquarios(
+                        state = state,
+                        viewModel = viewModel,
+                        aoNovoAquario = aoNovoAquario
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConteudoMeusAquarios(
+    state: MeusAquariosViewModel.UiState,
+    viewModel: MeusAquariosViewModel,
+    aoNovoAquario: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var aquarioParaExcluir by remember { mutableStateOf<AquarioResponseDto?>(null) }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 1040.dp)
+                .fillMaxWidth()
+        ) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                if (maxWidth >= 720.dp) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CabecalhoMeusAquarios(total = state.aquarios.size)
+
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            CabecalhoMeusAquarios(total = state.aquarios.size)
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                CampoBuscaAquarios(
-                                    valor = state.busca,
-                                    aoMudarValor = viewModel::aoMudarBusca,
-                                    modifier = Modifier.width(260.dp)
-                                )
-                                Botao(
-                                    texto = "Novo Aquário",
-                                    onClick = aoNovoAquario,
-                                    modifier = Modifier.width(170.dp)
-                                )
-                            }
-                        }
-                    } else {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            CabecalhoMeusAquarios(total = state.aquarios.size)
-
                             CampoBuscaAquarios(
                                 valor = state.busca,
                                 aoMudarValor = viewModel::aoMudarBusca,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.width(260.dp)
                             )
-
                             Botao(
                                 texto = "Novo Aquário",
                                 onClick = aoNovoAquario,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.width(170.dp)
                             )
                         }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        CabecalhoMeusAquarios(total = state.aquarios.size)
+
+                        CampoBuscaAquarios(
+                            valor = state.busca,
+                            aoMudarValor = viewModel::aoMudarBusca,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Botao(
+                            texto = "Novo Aquário",
+                            onClick = aoNovoAquario,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            HorizontalDivider(
+                color = Color.White.copy(alpha = 0.08f),
+                thickness = 1.dp
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            when {
+                state.carregando -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = Ciano)
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
-
-                HorizontalDivider(
-                    color = Color.White.copy(alpha = 0.08f),
-                    thickness = 1.dp
-                )
-
-                Spacer(Modifier.height(24.dp))
-
-                when {
-                    state.carregando -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 48.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(color = Ciano)
-                        }
+                state.erroGeral != null -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = state.erroGeral,
+                            color = RosaErro,
+                            fontSize = 14.sp
+                        )
+                        Botao(
+                            texto = "Tentar novamente",
+                            onClick = { viewModel.carregarAquarios() },
+                            modifier = Modifier.widthIn(max = 220.dp)
+                        )
                     }
+                }
 
-                    state.erroGeral != null -> {
+                state.aquariosFiltrados.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (state.busca.isBlank()) {
+                                "Nenhum aquário cadastrado ainda."
+                            } else {
+                                "Nenhum aquário encontrado para \"${state.busca}\"."
+                            },
+                            color = CinzaTexto,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+
+                else -> {
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        val colunas = when {
+                            maxWidth >= 840.dp -> 3
+                            maxWidth >= 540.dp -> 2
+                            else -> 1
+                        }
+
+                        val linhas = state.aquariosFiltrados.chunked(colunas)
+
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(18.dp)
                         ) {
-                            Text(
-                                text = state.erroGeral,
-                                color = RosaErro,
-                                fontSize = 14.sp
-                            )
-                            Botao(
-                                texto = "Tentar novamente",
-                                onClick = { viewModel.carregarAquarios() },
-                                modifier = Modifier.widthIn(max = 220.dp)
-                            )
-                        }
-                    }
-
-                    state.aquariosFiltrados.isEmpty() -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 48.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = if (state.busca.isBlank()) {
-                                    "Nenhum aquário cadastrado ainda."
-                                } else {
-                                    "Nenhum aquário encontrado para \"${state.busca}\"."
-                                },
-                                color = CinzaTexto,
-                                fontSize = 14.sp
-                            )
-                        }
-                    }
-
-                    else -> {
-                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                            val colunas = when {
-                                maxWidth >= 840.dp -> 3
-                                maxWidth >= 540.dp -> 2
-                                else -> 1
-                            }
-
-                            val linhas = state.aquariosFiltrados.chunked(colunas)
-
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(18.dp)
-                            ) {
-                                linhas.forEach { grupo ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(18.dp)
-                                    ) {
-                                        grupo.forEach { aquario ->
-                                            CardAquario(
-                                                aquario = aquario,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                        }
-                                        repeat(colunas - grupo.size) {
-                                            Spacer(modifier = Modifier.weight(1f))
-                                        }
+                            linhas.forEach { grupo ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(18.dp)
+                                ) {
+                                    grupo.forEach { aquario ->
+                                        CardAquario(
+                                            aquario = aquario,
+                                            aoExcluir = { aquarioParaExcluir = aquario },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                    repeat(colunas - grupo.size) {
+                                        Spacer(modifier = Modifier.weight(1f))
                                     }
                                 }
                             }
@@ -260,6 +302,51 @@ fun MeusAquariosTela(
                 }
             }
         }
+    }
+
+    aquarioParaExcluir?.let { aquario ->
+        AlertDialog(
+            onDismissRequest = { aquarioParaExcluir = null },
+            shape = RoundedCornerShape(18.dp),
+            containerColor = Color(0xFF153F70),
+            title = {
+                Text(
+                    text = "Excluir Aquário",
+                    color = Branco,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Tem certeza que deseja excluir o aquário \"${aquario.nome}\"?",
+                    color = CinzaTexto,
+                    fontSize = 13.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.apagar(aquario.id)
+                        aquarioParaExcluir = null
+                    }
+                ) {
+                    Text(
+                        text = "Excluir",
+                        color = RosaErro,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { aquarioParaExcluir = null }) {
+                    Text(
+                        text = "Cancelar",
+                        color = CinzaTexto
+                    )
+                }
+            }
+        )
     }
 }
 
@@ -275,9 +362,9 @@ private fun CabecalhoMeusAquarios(total: Int) {
         Spacer(Modifier.height(4.dp))
         Text(
             text = if (total == 1) {
-                "1 aquário cadastrado • Sistema Estável"
+                "1 aquário cadastrado"
             } else {
-                "$total aquários cadastrados • Sistema Estável"
+                "$total aquários cadastrados"
             },
             color = CinzaTexto,
             fontSize = 13.sp
@@ -304,11 +391,11 @@ private fun CampoBuscaAquarios(
             )
         },
         leadingIcon = {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(CinzaTexto)
+            Icon(
+                painter = IcoLupa,
+                contentDescription = "Buscar",
+                tint = CinzaTexto,
+                modifier = Modifier.size(18.dp)
             )
         },
         singleLine = true,
@@ -331,6 +418,7 @@ private fun CampoBuscaAquarios(
 @Composable
 private fun CardAquario(
     aquario: AquarioResponseDto,
+    aoExcluir: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val formato = RoundedCornerShape(16.dp)
@@ -446,16 +534,61 @@ private fun CardAquario(
                     )
                 }
 
-                aquario.preco?.let { preco ->
-                    Text(
-                        text = formatarPreco(preco),
-                        color = Ciano,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    aquario.preco?.let { preco ->
+                        Text(
+                            text = formatarPreco(preco),
+                            color = Ciano,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    IconeAcao(
+                        icone = IcoLapis,
+                        descricao = "Editar aquário",
+                        aoClicar = {}
+                    )
+
+                    IconeAcao(
+                        icone = IcoLixeira,
+                        descricao = "Excluir aquário",
+                        cor = RosaErro,
+                        aoClicar = aoExcluir
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun IconeAcao(
+    icone: Painter,
+    descricao: String,
+    cor: Color = CinzaTexto,
+    aoClicar: () -> Unit
+) {
+    val formato = RoundedCornerShape(9.dp)
+
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(formato)
+            .background(AzulCampo)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), formato)
+            .clickable(onClick = aoClicar),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = icone,
+            contentDescription = descricao,
+            tint = cor,
+            modifier = Modifier.size(15.dp)
+        )
     }
 }
 

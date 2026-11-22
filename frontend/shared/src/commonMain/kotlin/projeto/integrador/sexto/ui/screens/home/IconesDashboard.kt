@@ -126,6 +126,16 @@ private val PeixeDoce: ImageVector = vetorIcone(
     preenchidos = listOf("M14 9.2a.8 .8 0 1 0 0 1.6.8 .8 0 1 0 0-1.6")
 )
 
+// Peixe cortado por um traco: representa um aquario ativo cujo dispositivo
+// existe, mas esta offline (sem monitoramento no momento).
+private val PeixeOffline: ImageVector = vetorIcone(
+    nome = "peixeOffline",
+    tracados = listOf(
+        "M3 12c3.5-5 10.5-7 15-3l3-3v12l-3-3c-4.5 4-11.5 2-15-3Z",
+        "M4 4 20 20"
+    )
+)
+
 private val Ph: ImageVector = vetorIcone(
     nome = "ph",
     tracados = listOf(
@@ -139,14 +149,42 @@ private val Coral: ImageVector = vetorIcone(
     preenchidos = listOf("M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16")
 )
 
+private val Lupa: ImageVector = vetorIcone(
+    nome = "lupa",
+    tracados = listOf(
+        "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z",
+        "m16.5 16.5 4.5 4.5"
+    )
+)
+
+private val Lixeira: ImageVector = vetorIcone(
+    nome = "lixeira",
+    tracados = listOf(
+        "M5 7h14",
+        "M10 11v6",
+        "M14 11v6",
+        "M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12",
+        "M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"
+    )
+)
+
 val IcoPeixe: Painter
     @Composable get() = rememberVectorPainter(Peixe)
 
 val IcoPeixeDoce: Painter
     @Composable get() = rememberVectorPainter(PeixeDoce)
 
+val IcoPeixeOffline: Painter
+    @Composable get() = rememberVectorPainter(PeixeOffline)
+
 val IcoPh: Painter
     @Composable get() = rememberVectorPainter(Ph)
 
 val IcoCoral: Painter
     @Composable get() = rememberVectorPainter(Coral)
+
+val IcoLupa: Painter
+    @Composable get() = rememberVectorPainter(Lupa)
+
+val IcoLixeira: Painter
+    @Composable get() = rememberVectorPainter(Lixeira)
