@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +39,7 @@ import projeto.integrador.sexto.generated.resources.email
 import projeto.integrador.sexto.ui.components.Botao
 import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.theme.AzulEscuro
+import projeto.integrador.sexto.ui.theme.AzulFundo
 import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.CinzaTexto
 import projeto.integrador.sexto.ui.theme.RosaErro
@@ -48,10 +50,18 @@ fun RecuperacaoSenhaTela(
 ) {
     var email by remember { mutableStateOf("") }
 
+    val fundoDegrade = Brush.verticalGradient(
+        colors = listOf(
+            AzulEscuro,
+            Color(0xFF0A345B),
+            AzulFundo
+        )
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AzulEscuro)
+            .background(fundoDegrade)
             .padding(horizontal = 28.dp),
         contentAlignment = Alignment.Center
     ) {

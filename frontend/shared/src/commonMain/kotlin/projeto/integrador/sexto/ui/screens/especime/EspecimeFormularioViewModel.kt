@@ -140,12 +140,39 @@ class EspecimeFormularioViewModel(
             status = item.status,
             observacoes = item.observacoes.orEmpty(),
             dataEntrada = item.dataEntrada,
-            especieId = item.especie.id.toString(),
-            aquarioId = item.aquario?.id?.toString().orEmpty(),
+            especieId = item.especieId.toString(),
+            aquarioId = item.aquarioId?.toString().orEmpty(),
             erros = emptyMap(),
             erroGeral = null,
             mensagemSucesso = null
         )
+    }
+
+    fun carregarPorId(id: Long) {
+        if (id <= 0L || uiState.carregando) return
+        if (uiState.idEmEdicao == id && uiState.erroGeral == null) return
+
+        scope.launch {
+            uiState = uiState.copy(
+                carregando = true,
+                erroGeral = null,
+                mensagemSucesso = null
+            )
+
+            when (val resultado = repositorio.buscarPorId(id)) {
+                is ResultadoApi.Sucesso -> {
+                    aoEditar(resultado.dados)
+                    uiState = uiState.copy(carregando = false)
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun apagar(id: Long) {

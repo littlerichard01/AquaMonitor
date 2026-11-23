@@ -14,6 +14,7 @@ import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoT
 import projeto.integrador.sexto.ui.screens.dispositivoiot.DispositivoIoTFormularioTela
 import projeto.integrador.sexto.ui.screens.especie.EspecieFormularioTela
 import projeto.integrador.sexto.ui.screens.especime.EspecimeFormularioTela
+import projeto.integrador.sexto.ui.screens.especime.MeusPeixesTela
 import projeto.integrador.sexto.ui.screens.home.HomeTela
 import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperaturaFormularioTela
 import projeto.integrador.sexto.ui.screens.login.LoginTela
@@ -113,7 +114,7 @@ fun AppNavHost(navController: AppNavController) {
                             "Dispositivos IoT" ->
                                 navController.navegarPara(RotaApp.FormularioDispositivoIoT)
                             "Especimes" ->
-                                navController.navegarPara(EspecimeRotas.formulario)
+                                navController.navegarPara(EspecimeRotas.listagem)
                             "Alertas" ->
                                 navController.navegarPara(AlertaRotas.formulario)
                         }
@@ -139,9 +140,30 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
+            entry<EspecimeRotas.listagem> {
+                MeusPeixesTela(
+                    aoVoltar = { navController.voltar() },
+                    aoNovoPeixe = {
+                        navController.navegarPara(EspecimeRotas.formulario)
+                    },
+                    aoEditarPeixe = { id ->
+                        navController.navegarPara(EspecimeRotas.edicao(id))
+                    }
+                )
+            }
+
             entry<EspecimeRotas.formulario> {
                 EspecimeFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    aoVoltar = { navController.voltar() },
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<EspecimeRotas.edicao> { rota ->
+                EspecimeFormularioTela(
+                    aoVoltar = { navController.voltar() },
+                    idParaEditar = rota.id,
+                    aoConcluir = { navController.voltar() }
                 )
             }
 

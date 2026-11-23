@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +37,9 @@ import projeto.integrador.sexto.ui.components.CampoSelect
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EspecimeFormularioTela(
-    aoVoltar: () -> Unit
+    aoVoltar: () -> Unit,
+    idParaEditar: Long? = null,
+    aoConcluir: () -> Unit = {}
 ) {
     val viewModel = remember { EspecimeFormularioViewModel() }
     val state = viewModel.uiState
@@ -53,10 +56,22 @@ fun EspecimeFormularioTela(
         }
     }
 
+    LaunchedEffect(idParaEditar) {
+        idParaEditar?.let(viewModel::carregarPorId)
+    }
+
+    LaunchedEffect(state.mensagemSucesso) {
+        if (state.mensagemSucesso != null) {
+            aoConcluir()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Cadastrar Especime") },
+                title = {
+                    Text(if (idParaEditar == null) "Cadastrar Espécime" else "Editar Espécime")
+                },
                 navigationIcon = {
                     IconButton(onClick = aoVoltar) {
                         Icon(
@@ -77,6 +92,13 @@ fun EspecimeFormularioTela(
                 .padding(16.dp)
                 .verticalScroll(scrollState)
         ) {
+
+            if (idParaEditar != null && state.carregando && state.idEmEdicao == null) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    color = Ciano
+                )
+            }
 
             CampoTexto(
                 valor = state.identificacao,
@@ -163,7 +185,7 @@ fun EspecimeFormularioTela(
             Text(
                 text = "Informe IDs existentes. Deixe o aquario vazio " +
                         "se o especime ainda nao estiver alocado.",
-                modifier = Modifier.padding(vertical = 4.dp)
+                modifier = Modifier.padding(vertical = 6.dp)
             )
 
             state.erroGeral?.let { mensagem ->
@@ -172,6 +194,13 @@ fun EspecimeFormularioTela(
                     color = RosaErro,
                     modifier = Modifier.padding(vertical = 4.dp)
                 )
+                if (idParaEditar != null && state.idEmEdicao != idParaEditar) {
+                    Botao(
+                        texto = "Tentar carregar novamente",
+                        onClick = { viewModel.carregarPorId(idParaEditar) },
+                        habilitado = !state.carregando
+                    )
+                }
             }
 
             state.mensagemSucesso?.let { mensagem ->
@@ -187,13 +216,15 @@ fun EspecimeFormularioTela(
             Botao(
                 texto = if (state.carregando) "Gravando..." else "Gravar",
                 onClick = { viewModel.gravar() },
-                habilitado = !state.carregando
+                habilitado = !state.carregando &&
+                        (idParaEditar == null || state.idEmEdicao == idParaEditar)
             )
 
             Botao(
                 texto = "Limpar Campos",
                 onClick = { viewModel.limparCampos() },
-                habilitado = !state.carregando
+                habilitado = !state.carregando &&
+                        (idParaEditar == null || state.idEmEdicao == idParaEditar)
             )
 
             if (state.carregando) {

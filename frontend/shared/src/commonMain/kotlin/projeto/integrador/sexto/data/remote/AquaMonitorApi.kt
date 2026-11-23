@@ -387,6 +387,13 @@ class AquaMonitorApi(
         )
     }
 
+    suspend fun listarEspecies(): ResultadoApi<List<EspecieResponseDto>> {
+        return executarChamadaGet(
+            caminho = "/api/especies",
+            requerAutenticacao = true
+        )
+    }
+
     suspend fun criarDispositivoIoT(
         request: DispositivoIoTRequestDto
     ): ResultadoApi<DispositivoIoTResponseDto> {
