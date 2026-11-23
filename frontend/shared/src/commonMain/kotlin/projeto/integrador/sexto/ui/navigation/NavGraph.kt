@@ -15,12 +15,14 @@ import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoT
 import projeto.integrador.sexto.ui.screens.dispositivoiot.DispositivoIoTFormularioTela
 import projeto.integrador.sexto.ui.screens.especie.EspecieFormularioTela
 import projeto.integrador.sexto.ui.screens.especime.EspecimeFormularioTela
+import projeto.integrador.sexto.ui.screens.especime.MeusPeixesTela
 import projeto.integrador.sexto.ui.screens.home.HomeTela
 import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperaturaFormularioTela
 import projeto.integrador.sexto.ui.screens.login.LoginTela
 import projeto.integrador.sexto.ui.screens.loja.ConfiguracoesUsuarioTela
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
+import projeto.integrador.sexto.ui.screens.recuperacaoSenha.RecuperacaoSenhaTela
 import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
 
 class AppNavController {
@@ -59,7 +61,7 @@ class AppNavController {
             "Vendas" -> navegarPara(VendaRotas.formulario)
             "Especies" -> navegarPara(EspecieRotas.formulario)
             "Dispositivos IoT" -> navegarPara(DispositivoIoTRotas.formulario)
-            "Especimes" -> navegarPara(EspecimeRotas.formulario)
+            "Especimes" -> navegarPara(EspecimeRotas.listagem)
             "Alertas" -> navegarPara(AlertaRotas.formulario)
         }
     }
@@ -78,6 +80,9 @@ fun AppNavHost(navController: AppNavController) {
                     },
                     aoNavegarParaCadastro = {
                         navController.navegarPara(RotaApp.Cadastro)
+                    },
+                    aoNavegarParaRecuperacaoSenha = {
+                        navController.navegarPara(RotaApp.RecuperacaoSenha)
                     }
                 )
             }
@@ -90,6 +95,14 @@ fun AppNavHost(navController: AppNavController) {
                     aoRegistrarComSucesso = { nomeUsuario: String ->
                         val mensagem = "Cadastro concluido, $nomeUsuario! Efetue login abaixo."
                         navController.navegarELimpar(RotaApp.Login(mensagemExito = mensagem))
+                    }
+                )
+            }
+
+            entry<RotaApp.RecuperacaoSenha> {
+                RecuperacaoSenhaTela(
+                    aoVoltarParaLogin = {
+                        navController.voltar()
                     }
                 )
             }
@@ -154,9 +167,30 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
+            entry<EspecimeRotas.listagem> {
+                MeusPeixesTela(
+                    aoVoltar = { navController.voltar() },
+                    aoNovoPeixe = {
+                        navController.navegarPara(EspecimeRotas.formulario)
+                    },
+                    aoEditarPeixe = { id ->
+                        navController.navegarPara(EspecimeRotas.edicao(id))
+                    }
+                )
+            }
+
             entry<EspecimeRotas.formulario> {
                 EspecimeFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    aoVoltar = { navController.voltar() },
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<EspecimeRotas.edicao> { rota ->
+                EspecimeFormularioTela(
+                    aoVoltar = { navController.voltar() },
+                    idParaEditar = rota.id,
+                    aoConcluir = { navController.voltar() }
                 )
             }
 

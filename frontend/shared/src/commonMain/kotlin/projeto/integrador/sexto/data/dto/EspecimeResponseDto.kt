@@ -10,9 +10,6 @@ data class EspecimeResponseDto(
     val status: String,
     val observacoes: String? = null,
     val dataEntrada: String,
-    val especie: EspecieResumoDto,
-    val aquario: AquarioResumoDto? = null,
-    val lojaId: Long,
-    val criadoEm: String,
-    val atualizadoEm: String,
+    val especieId: Long,
+    val aquarioId: Long? = null
 )

@@ -43,7 +43,8 @@ import projeto.integrador.sexto.ui.theme.RosaErro
 @Composable
 fun LoginTela(
     aoLogarComSucesso: (nomeUsuario: String) -> Unit,
-    aoNavegarParaCadastro: () -> Unit
+    aoNavegarParaCadastro: () -> Unit,
+    aoNavegarParaRecuperacaoSenha: () -> Unit
 ) {
     val viewModel = remember { LoginViewModel() }
     val state = viewModel.uiState
@@ -155,7 +156,7 @@ fun LoginTela(
                     color = RosaErro,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.clickable { }
+                    modifier = Modifier.clickable { aoNavegarParaRecuperacaoSenha() }
                 )
             }
 
