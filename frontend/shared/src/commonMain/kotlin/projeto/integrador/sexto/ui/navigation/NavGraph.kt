@@ -19,6 +19,7 @@ import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperatura
 import projeto.integrador.sexto.ui.screens.login.LoginTela
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
+import projeto.integrador.sexto.ui.screens.recuperacaoSenha.RecuperacaoSenhaTela
 import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
 
 class AppNavController {
@@ -57,6 +58,9 @@ fun AppNavHost(navController: AppNavController) {
                     },
                     aoNavegarParaCadastro = {
                         navController.navegarPara(RotaApp.Cadastro)
+                    },
+                    aoNavegarParaRecuperacaoSenha = {
+                        navController.navegarPara(RotaApp.RecuperacaoSenha)
                     }
                 )
             }
@@ -69,6 +73,14 @@ fun AppNavHost(navController: AppNavController) {
                     aoRegistrarComSucesso = { nomeUsuario: String ->
                         val mensagem = "Cadastro concluido, $nomeUsuario! Efetue login abaixo."
                         navController.navegarELimpar(RotaApp.Login(mensagemExito = mensagem))
+                    }
+                )
+            }
+
+            entry<RotaApp.RecuperacaoSenha> {
+                RecuperacaoSenhaTela(
+                    aoVoltarParaLogin = {
+                        navController.voltar()
                     }
                 )
             }
