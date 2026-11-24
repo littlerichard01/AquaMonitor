@@ -12,6 +12,7 @@ import projeto.integrador.sexto.ui.screens.aquario.MeusAquariosTela
 import projeto.integrador.sexto.ui.screens.cadastro.CadastroTela
 import projeto.integrador.sexto.ui.screens.comprador.CompradorFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
+import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaListagemTela
 import projeto.integrador.sexto.ui.screens.dispositivoiot.DispositivoIoTFormularioTela
 import projeto.integrador.sexto.ui.screens.especie.EspecieFormularioTela
 import projeto.integrador.sexto.ui.screens.especie.MinhasEspeciesTela
@@ -53,7 +54,7 @@ class AppNavController {
     fun abrirEntidade(entidade: String, nomeUsuario: String) {
         when (entidade) {
             "Dashboard" -> navegarELimpar(RotaApp.Home(nomeUsuario))
-            "Configuracoes de Temperatura" -> navegarPara(ConfiguracaoTemperaturaRotas.formulario)
+            "Configuracoes de Temperatura" -> navegarPara(ConfiguracaoTemperaturaRotas.listagem)
             "Leituras de Temperatura" -> navegarPara(MonitoramentoRotas.listagem)
             "Cadastrar Loja" -> navegarPara(LojaRotas.formulario)
             "Configuracoes do Usuario" -> navegarPara(LojaRotas.configuracoes)
@@ -183,9 +184,36 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
+            entry<ConfiguracaoTemperaturaRotas.listagem> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                ConfiguracaoTemperaturaListagemTela(
+                    nomeUsuario = nomeUsuario,
+                    aoNovaConfiguracao = { navController.navegarPara(ConfiguracaoTemperaturaRotas.formulario) },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoEditarConfiguracao = { config ->
+                        navController.navegarPara(ConfiguracaoTemperaturaRotas.edicao(config.id))
+                    }
+                )
+            }
+
             entry<ConfiguracaoTemperaturaRotas.formulario> {
                 ConfiguracaoTemperaturaFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    aoVoltar = { navController.voltar() },
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<ConfiguracaoTemperaturaRotas.edicao> { rota ->
+                ConfiguracaoTemperaturaFormularioTela(
+                    aoVoltar = { navController.voltar() },
+                    idParaEditar = rota.id,
+                    aoConcluir = { navController.voltar() }
                 )
             }
 

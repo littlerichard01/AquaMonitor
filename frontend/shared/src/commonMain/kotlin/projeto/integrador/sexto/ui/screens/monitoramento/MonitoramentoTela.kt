@@ -130,7 +130,8 @@ fun MonitoramentoTela(
                             state = state,
                             viewModel = viewModel,
                             aoNovaLeitura = aoNovaLeitura,
-                            aoEditarLeitura = aoEditarLeitura
+                            aoEditarLeitura = aoEditarLeitura,
+                            aoSelecionarEntidade = aoSelecionarEntidade
                         )
                     }
                 }
@@ -152,7 +153,8 @@ fun MonitoramentoTela(
                         state = state,
                         viewModel = viewModel,
                         aoNovaLeitura = aoNovaLeitura,
-                        aoEditarLeitura = aoEditarLeitura
+                        aoEditarLeitura = aoEditarLeitura,
+                        aoSelecionarEntidade = aoSelecionarEntidade
                     )
                 }
             }
@@ -166,6 +168,7 @@ private fun ConteudoMonitoramento(
     viewModel: MonitoramentoViewModel,
     aoNovaLeitura: () -> Unit,
     aoEditarLeitura: (Long) -> Unit,
+    aoSelecionarEntidade: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var leituraParaExcluir by remember { mutableStateOf<LeituraTemperaturaResponseDto?>(null) }
@@ -191,7 +194,7 @@ private fun ConteudoMonitoramento(
 
             PainelFiltros(state = state, viewModel = viewModel)
 
-            PainelAcoesRapidas()
+            PainelAcoesRapidas(aoSelecionarEntidade = aoSelecionarEntidade)
 
             BlocoListagem(
                 state = state,
@@ -393,7 +396,7 @@ private fun PainelFiltros(
 }
 
 @Composable
-private fun PainelAcoesRapidas() {
+private fun PainelAcoesRapidas(aoSelecionarEntidade: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -435,8 +438,7 @@ private fun PainelAcoesRapidas() {
                         icone = IcoTermometro,
                         titulo = "Configurar Limites de Temperatura",
                         descricao = "Configuração de Temperatura",
-                        // Navegacao sera ligada para "Configuracoes de Temperatura" futuramente.
-                        onClick = {},
+                        onClick = { aoSelecionarEntidade("Configuracoes de Temperatura") },
                         modifier = Modifier.weight(1f)
                     )
                     BotaoAcaoRapida(
@@ -465,8 +467,7 @@ private fun PainelAcoesRapidas() {
                         icone = IcoTermometro,
                         titulo = "Configurar Limites de Temperatura",
                         descricao = "Configuração de Temperatura",
-                        // Navegacao sera ligada para "Configuracoes de Temperatura" futuramente.
-                        onClick = {},
+                        onClick = { aoSelecionarEntidade("Configuracoes de Temperatura") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     BotaoAcaoRapida(

@@ -8,22 +8,28 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import projeto.integrador.sexto.data.dto.AquarioResponseDto
 import projeto.integrador.sexto.data.dto.ConfiguracaoTemperaturaRequestDto
 import projeto.integrador.sexto.data.dto.ConfiguracaoTemperaturaResponseDto
+import projeto.integrador.sexto.data.remote.AquaMonitorApi
 import projeto.integrador.sexto.data.remote.ResultadoApi
 import projeto.integrador.sexto.data.repository.ConfiguracaoTemperaturaRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class ConfiguracaoTemperaturaFormularioViewModel(
-    private val repositorio: ConfiguracaoTemperaturaRepositorioRemoto = ProvedorDependencias.configuracaoTemperaturaRepositorio
+    private val repositorio: ConfiguracaoTemperaturaRepositorioRemoto = ProvedorDependencias.configuracaoTemperaturaRepositorio,
+    private val api: AquaMonitorApi = ProvedorDependencias.api,
+    idInicial: Long? = null
 ) {
 
     data class UiState(
         val lista: List<ConfiguracaoTemperaturaResponseDto> = emptyList(),
+        val aquariosDisponiveis: List<AquarioResponseDto> = emptyList(),
         val idEmEdicao: Long? = null,
         val temperaturaMinima: String = "",
         val temperaturaMaxima: String = "",
         val aquarioId: String = "",
+        val aquarioSelecionadoLabel: String = "",
         val ativo: Boolean = true,
         val carregando: Boolean = false,
         val erroTemperaturaMinima: String? = null,
@@ -31,12 +37,22 @@ class ConfiguracaoTemperaturaFormularioViewModel(
         val erroAquarioId: String? = null,
         val erroGeral: String? = null,
         val mensagemSucesso: String? = null
-    )
+    ) {
+        val opcoesAquarios: List<String>
+            get() = aquariosDisponiveis.map { formatarOpcaoAquario(it.id, it.nome) }
+    }
 
-    var uiState by mutableStateOf(UiState())
+    var uiState by mutableStateOf(UiState(idEmEdicao = idInicial))
         private set
 
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
+    init {
+        carregarAquarios()
+        if (idInicial != null) {
+            carregarPorId(idInicial)
+        }
+    }
 
     fun aoMudarTemperaturaMinima(valor: String) {
         uiState = uiState.copy(
@@ -60,16 +76,32 @@ class ConfiguracaoTemperaturaFormularioViewModel(
         uiState = uiState.copy(aquarioId = valor, erroAquarioId = null, erroGeral = null, mensagemSucesso = null)
     }
 
+    fun aoSelecionarAquarioOpcao(opcao: String) {
+        val aquarioEncontrado = uiState.aquariosDisponiveis.find {
+            formatarOpcaoAquario(it.id, it.nome) == opcao
+        }
+        val idExtraido = aquarioEncontrado?.id?.toString()
+            ?: opcao.substringAfter("#").substringBefore(" -").trim()
+
+        uiState = uiState.copy(
+            aquarioId = idExtraido,
+            aquarioSelecionadoLabel = opcao,
+            erroAquarioId = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
     fun aoMudarAtivo(novoValor: Boolean) {
         uiState = uiState.copy(ativo = novoValor, erroGeral = null, mensagemSucesso = null)
     }
 
     fun limparCampos() {
         uiState = uiState.copy(
-            idEmEdicao = null,
             temperaturaMinima = "",
             temperaturaMaxima = "",
             aquarioId = "",
+            aquarioSelecionadoLabel = "",
             ativo = true,
             erroTemperaturaMinima = null,
             erroTemperaturaMaxima = null,
@@ -77,6 +109,50 @@ class ConfiguracaoTemperaturaFormularioViewModel(
             erroGeral = null,
             mensagemSucesso = null
         )
+    }
+
+    fun carregarAquarios() {
+        scope.launch {
+            when (val resultado = api.listarAquarios()) {
+                is ResultadoApi.Sucesso -> {
+                    val listaAquarios = resultado.dados
+                    val labelAtualizada = uiState.aquarioId.toLongOrNull()?.let { idAtual ->
+                        listaAquarios.find { it.id == idAtual }?.let { formatarOpcaoAquario(it.id, it.nome) }
+                    } ?: uiState.aquarioSelecionadoLabel
+
+                    uiState = uiState.copy(
+                        aquariosDisponiveis = listaAquarios,
+                        aquarioSelecionadoLabel = labelAtualizada
+                    )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        erroGeral = "Não foi possível carregar os aquários: ${resultado.mensagem}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun carregarPorId(id: Long) {
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.buscarPorId(id)) {
+                is ResultadoApi.Sucesso -> {
+                    aoEditar(resultado.dados)
+                    uiState = uiState.copy(carregando = false)
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun carregar() {
@@ -109,6 +185,7 @@ class ConfiguracaoTemperaturaFormularioViewModel(
             temperaturaMinima = item.temperaturaMinima.toString(),
             temperaturaMaxima = item.temperaturaMaxima.toString(),
             aquarioId = item.aquario.id.toString(),
+            aquarioSelecionadoLabel = formatarOpcaoAquario(item.aquario.id, item.aquario.nome),
             ativo = item.ativo,
             erroTemperaturaMinima = null,
             erroTemperaturaMaxima = null,
@@ -128,7 +205,7 @@ class ConfiguracaoTemperaturaFormularioViewModel(
                 is ResultadoApi.Sucesso -> {
                     uiState = uiState.copy(
                         carregando = false,
-                        mensagemSucesso = "Configuracao de temperatura removida com sucesso!"
+                        mensagemSucesso = "Configuração de temperatura removida com sucesso!"
                     )
                     carregar()
                 }
@@ -143,7 +220,7 @@ class ConfiguracaoTemperaturaFormularioViewModel(
         }
     }
 
-    fun gravar() {
+    fun gravar(aoConcluir: (() -> Unit)? = null) {
         if (uiState.carregando) return
 
         val erros = mutableMapOf<String, String>()
@@ -160,12 +237,11 @@ class ConfiguracaoTemperaturaFormularioViewModel(
 
         val aqIdLong = uiState.aquarioId.toLongOrNull()
         if (aqIdLong == null || aqIdLong <= 0) {
-            erros["aquarioId"] = "Informe um ID de aquário válido."
+            erros["aquarioId"] = "Selecione um aquário."
         }
 
         if (minDouble != null && maxDouble != null && minDouble > maxDouble) {
-            uiState = uiState.copy(erroGeral = "A temperatura mínima não pode ser maior que a máxima.")
-            return
+            erros["temperaturaMaxima"] = "A temperatura máxima deve ser maior ou igual à mínima."
         }
 
         if (erros.isNotEmpty()) {
@@ -200,7 +276,9 @@ class ConfiguracaoTemperaturaFormularioViewModel(
 
             when (resultado) {
                 is ResultadoApi.Sucesso -> {
-                    limparCampos()
+                    if (idAtual == null) {
+                        limparCampos()
+                    }
                     uiState = uiState.copy(
                         carregando = false,
                         mensagemSucesso = if (idAtual == null) {
@@ -209,7 +287,7 @@ class ConfiguracaoTemperaturaFormularioViewModel(
                             "Configuração de temperatura atualizada com sucesso!"
                         }
                     )
-                    carregar()
+                    aoConcluir?.invoke()
                 }
 
                 is ResultadoApi.Falha -> {
@@ -224,5 +302,9 @@ class ConfiguracaoTemperaturaFormularioViewModel(
 
     fun onCleared() {
         scope.cancel()
+    }
+
+    companion object {
+        fun formatarOpcaoAquario(id: Long, nome: String): String = "#$id - $nome"
     }
 }
