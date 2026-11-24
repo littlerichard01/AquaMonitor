@@ -15,7 +15,8 @@ import projeto.integrador.sexto.data.repository.EspecieRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class EspecieFormularioViewModel(
-    private val repositorio: EspecieRepositorioRemoto = ProvedorDependencias.especieRepositorio
+    private val repositorio: EspecieRepositorioRemoto = ProvedorDependencias.especieRepositorio,
+    idInicial: Long? = null
 ) {
 
     data class UiState(
@@ -38,10 +39,16 @@ class EspecieFormularioViewModel(
         val mensagemSucesso: String? = null
     )
 
-    var uiState by mutableStateOf(UiState())
+    var uiState by mutableStateOf(UiState(idEmEdicao = idInicial))
         private set
 
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
+    init {
+        if (idInicial != null) {
+            carregarPorId(idInicial)
+        }
+    }
 
     fun aoMudarNomePopular(valor: String) {
         uiState = uiState.copy(nomePopular = valor, erroNomePopular = null, erroGeral = null, mensagemSucesso = null)
@@ -69,7 +76,6 @@ class EspecieFormularioViewModel(
 
     fun limparCampos() {
         uiState = uiState.copy(
-            idEmEdicao = null,
             nomePopular = "",
             nomeCientifico = "",
             descricao = "",
@@ -85,6 +91,28 @@ class EspecieFormularioViewModel(
             erroGeral = null,
             mensagemSucesso = null
         )
+    }
+
+    fun carregarPorId(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.buscarPorId(id)) {
+                is ResultadoApi.Sucesso -> {
+                    aoEditar(resultado.dados)
+                    uiState = uiState.copy(carregando = false)
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
     }
 
     fun carregar() {
@@ -156,7 +184,7 @@ class EspecieFormularioViewModel(
         }
     }
 
-    fun gravar() {
+    fun gravar(aoConcluir: (() -> Unit)? = null) {
         if (uiState.carregando) return
 
         val erros = mutableMapOf<String, String>()
@@ -229,7 +257,9 @@ class EspecieFormularioViewModel(
 
             when (resultado) {
                 is ResultadoApi.Sucesso -> {
-                    limparCampos()
+                    if (idAtual == null) {
+                        limparCampos()
+                    }
                     uiState = uiState.copy(
                         carregando = false,
                         mensagemSucesso = if (idAtual == null) {
@@ -238,7 +268,7 @@ class EspecieFormularioViewModel(
                             "Espécie atualizada com sucesso!"
                         }
                     )
-                    carregar()
+                    aoConcluir?.invoke()
                 }
 
                 is ResultadoApi.Falha -> {

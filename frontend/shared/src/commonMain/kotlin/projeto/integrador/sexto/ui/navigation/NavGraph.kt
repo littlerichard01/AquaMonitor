@@ -14,6 +14,7 @@ import projeto.integrador.sexto.ui.screens.comprador.CompradorFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
 import projeto.integrador.sexto.ui.screens.dispositivoiot.DispositivoIoTFormularioTela
 import projeto.integrador.sexto.ui.screens.especie.EspecieFormularioTela
+import projeto.integrador.sexto.ui.screens.especie.MinhasEspeciesTela
 import projeto.integrador.sexto.ui.screens.especime.EspecimeFormularioTela
 import projeto.integrador.sexto.ui.screens.especime.MeusPeixesTela
 import projeto.integrador.sexto.ui.screens.home.HomeTela
@@ -60,7 +61,7 @@ class AppNavController {
             "Compradores" -> navegarPara(CompradorRotas.formulario)
             "Programacoes de Alimentacao" -> navegarPara(ProgramacaoAlimentacaoRotas.formulario)
             "Vendas" -> navegarPara(VendaRotas.formulario)
-            "Especies" -> navegarPara(EspecieRotas.formulario)
+            "Especies" -> navegarPara(EspecieRotas.minhasEspecies)
             "Dispositivos IoT" -> navegarPara(DispositivoIoTRotas.formulario)
             "Especimes" -> navegarPara(EspecimeRotas.listagem)
             "Alertas" -> navegarPara(AlertaRotas.formulario)
@@ -217,7 +218,34 @@ fun AppNavHost(navController: AppNavController) {
 
             entry<EspecieRotas.formulario> {
                 EspecieFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    aoVoltar = { navController.voltar() },
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<EspecieRotas.minhasEspecies> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                MinhasEspeciesTela(
+                    nomeUsuario = nomeUsuario,
+                    aoNovaEspecie = { navController.navegarPara(EspecieRotas.formulario) },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoEditarEspecie = { especie ->
+                        navController.navegarPara(EspecieRotas.edicao(especie.id))
+                    }
+                )
+            }
+
+            entry<EspecieRotas.edicao> { rota ->
+                EspecieFormularioTela(
+                    aoVoltar = { navController.voltar() },
+                    idParaEditar = rota.id,
+                    aoConcluir = { navController.voltar() }
                 )
             }
 
