@@ -21,6 +21,7 @@ import projeto.integrador.sexto.ui.screens.leituratemperatura.LeituraTemperatura
 import projeto.integrador.sexto.ui.screens.login.LoginTela
 import projeto.integrador.sexto.ui.screens.loja.ConfiguracoesUsuarioTela
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
+import projeto.integrador.sexto.ui.screens.monitoramento.MonitoramentoTela
 import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
 import projeto.integrador.sexto.ui.screens.recuperacaoSenha.RecuperacaoSenhaTela
 import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
@@ -52,7 +53,7 @@ class AppNavController {
         when (entidade) {
             "Dashboard" -> navegarELimpar(RotaApp.Home(nomeUsuario))
             "Configuracoes de Temperatura" -> navegarPara(ConfiguracaoTemperaturaRotas.formulario)
-            "Leituras de Temperatura" -> navegarPara(LeituraTemperaturaRotas.formulario)
+            "Leituras de Temperatura" -> navegarPara(MonitoramentoRotas.listagem)
             "Cadastrar Loja" -> navegarPara(LojaRotas.formulario)
             "Configuracoes do Usuario" -> navegarPara(LojaRotas.configuracoes)
             "Aquarios" -> navegarPara(AquarioRotas.meusAquarios)
@@ -161,6 +162,26 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
+            entry<MonitoramentoRotas.listagem> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                MonitoramentoTela(
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoNovaLeitura = {
+                        navController.navegarPara(LeituraTemperaturaRotas.formulario)
+                    },
+                    aoEditarLeitura = { id ->
+                        navController.navegarPara(LeituraTemperaturaRotas.edicao(id))
+                    }
+                )
+            }
+
             entry<ConfiguracaoTemperaturaRotas.formulario> {
                 ConfiguracaoTemperaturaFormularioTela(
                     aoVoltar = { navController.voltar() }
@@ -201,8 +222,33 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<LeituraTemperaturaRotas.formulario> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 LeituraTemperaturaFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<LeituraTemperaturaRotas.edicao> { rota ->
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                LeituraTemperaturaFormularioTela(
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    idParaEditar = rota.id,
+                    aoConcluir = { navController.voltar() }
                 )
             }
 

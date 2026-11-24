@@ -168,6 +168,24 @@ private val Lixeira: ImageVector = vetorIcone(
     )
 )
 
+private val Calendario: ImageVector = vetorIcone(
+    nome = "calendario",
+    tracados = listOf(
+        "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z",
+        "M4 10h16",
+        "M8 3v4",
+        "M16 3v4"
+    )
+)
+
+private val Fechar: ImageVector = vetorIcone(
+    nome = "fechar",
+    tracados = listOf(
+        "M6 6 18 18",
+        "m18 6-12 12"
+    )
+)
+
 val IcoPeixe: Painter
     @Composable get() = rememberVectorPainter(Peixe)
 
@@ -188,3 +206,9 @@ val IcoLupa: Painter
 
 val IcoLixeira: Painter
     @Composable get() = rememberVectorPainter(Lixeira)
+
+val IcoCalendario: Painter
+    @Composable get() = rememberVectorPainter(Calendario)
+
+val IcoFechar: Painter
+    @Composable get() = rememberVectorPainter(Fechar)
