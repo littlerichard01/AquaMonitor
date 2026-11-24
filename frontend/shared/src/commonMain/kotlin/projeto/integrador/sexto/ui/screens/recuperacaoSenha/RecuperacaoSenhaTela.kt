@@ -62,13 +62,13 @@ fun RecuperacaoSenhaTela(
         modifier = Modifier
             .fillMaxSize()
             .background(fundoDegrade)
-            .padding(horizontal = 28.dp),
+            .padding(horizontal = 24.dp, vertical = 32.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
                 .widthIn(max = 380.dp)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -119,7 +119,7 @@ fun RecuperacaoSenhaTela(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(24.dp))
 
             CampoTexto(
                 valor = email,
@@ -133,7 +133,7 @@ fun RecuperacaoSenhaTela(
                 )
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(36.dp))
 
             Botao(
                 texto = "Enviar link",
