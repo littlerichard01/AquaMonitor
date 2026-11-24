@@ -189,7 +189,16 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<EspecimeRotas.listagem> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 MeusPeixesTela(
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
                     aoVoltar = { navController.voltar() },
                     aoNovoPeixe = {
                         navController.navegarPara(EspecimeRotas.formulario)
