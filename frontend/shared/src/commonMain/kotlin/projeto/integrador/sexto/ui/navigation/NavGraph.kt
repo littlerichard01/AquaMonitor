@@ -31,7 +31,8 @@ import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
 
 class AppNavController {
 
-    val pilha: NavBackStack<RotaApp> = NavBackStack<RotaApp>(RotaApp.Login())
+    val pilha: NavBackStack<RotaApp> =
+        NavBackStack<RotaApp>(RotaApp.Login())
 
     fun navegarPara(rota: RotaApp) {
         pilha.add(rota)
@@ -97,8 +98,11 @@ fun AppNavHost(navController: AppNavController) {
                         navController.voltar()
                     },
                     aoRegistrarComSucesso = { nomeUsuario: String ->
-                        val mensagem = "Cadastro concluido, $nomeUsuario! Efetue login abaixo."
-                        navController.navegarELimpar(RotaApp.Login(mensagemExito = mensagem))
+                        val mensagem =
+                            "Cadastro concluido, $nomeUsuario! Efetue login abaixo."
+                        navController.navegarELimpar(
+                            RotaApp.Login(mensagemExito = mensagem)
+                        )
                     }
                 )
             }
@@ -131,7 +135,9 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<LojaRotas.configuracoes> {
-                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 ConfiguracoesUsuarioTela(
                     nomeUsuario = nomeUsuario,
                     aoSair = {
@@ -145,10 +151,14 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<AquarioRotas.meusAquarios> {
-                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 MeusAquariosTela(
                     nomeUsuario = nomeUsuario,
-                    aoNovoAquario = { navController.navegarPara(AquarioRotas.formulario) },
+                    aoNovoAquario = {
+                        navController.navegarPara(AquarioRotas.formulario)
+                    },
                     aoSair = {
                         ProvedorDependencias.authStore.limparSessao()
                         navController.navegarELimpar(RotaApp.Login())
@@ -161,7 +171,8 @@ fun AppNavHost(navController: AppNavController) {
 
             // Formulário de cadastro de aquário
             entry<AquarioRotas.formulario> {
-                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
 
                 AquarioFormularioTela(
                     aoVoltar = { navController.voltar() },
@@ -177,7 +188,9 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<MonitoramentoRotas.listagem> {
-                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 MonitoramentoTela(
                     nomeUsuario = nomeUsuario,
                     aoSair = {
@@ -197,11 +210,15 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<ConfiguracaoTemperaturaRotas.listagem> {
-                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 ConfiguracaoTemperaturaListagemTela(
                     nomeUsuario = nomeUsuario,
                     aoNovaConfiguracao = {
-                        navController.navegarPara(ConfiguracaoTemperaturaRotas.formulario)
+                        navController.navegarPara(
+                            ConfiguracaoTemperaturaRotas.formulario
+                        )
                     },
                     aoSair = {
                         ProvedorDependencias.authStore.limparSessao()
@@ -211,7 +228,9 @@ fun AppNavHost(navController: AppNavController) {
                         navController.abrirEntidade(entidade, nomeUsuario)
                     },
                     aoEditarConfiguracao = { config ->
-                        navController.navegarPara(ConfiguracaoTemperaturaRotas.edicao(config.id))
+                        navController.navegarPara(
+                            ConfiguracaoTemperaturaRotas.edicao(config.id)
+                        )
                     }
                 )
             }
@@ -243,16 +262,40 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
+            // Formulário de cadastro de espécime
             entry<EspecimeRotas.formulario> {
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 EspecimeFormularioTela(
                     aoVoltar = { navController.voltar() },
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
                     aoConcluir = { navController.voltar() }
                 )
             }
 
+            // Formulário de edição de espécime
             entry<EspecimeRotas.edicao> { rota ->
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 EspecimeFormularioTela(
                     aoVoltar = { navController.voltar() },
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
                     idParaEditar = rota.id,
                     aoConcluir = { navController.voltar() }
                 )
@@ -266,7 +309,9 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<EspecieRotas.minhasEspecies> {
-                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 MinhasEspeciesTela(
                     nomeUsuario = nomeUsuario,
                     aoNovaEspecie = {
@@ -280,7 +325,9 @@ fun AppNavHost(navController: AppNavController) {
                         navController.abrirEntidade(entidade, nomeUsuario)
                     },
                     aoEditarEspecie = { especie ->
-                        navController.navegarPara(EspecieRotas.edicao(especie.id))
+                        navController.navegarPara(
+                            EspecieRotas.edicao(especie.id)
+                        )
                     }
                 )
             }
@@ -294,7 +341,9 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<LeituraTemperaturaRotas.formulario> {
-                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 LeituraTemperaturaFormularioTela(
                     nomeUsuario = nomeUsuario,
                     aoSair = {
@@ -309,7 +358,9 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<LeituraTemperaturaRotas.edicao> { rota ->
-                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                val nomeUsuario =
+                    ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 LeituraTemperaturaFormularioTela(
                     nomeUsuario = nomeUsuario,
                     aoSair = {

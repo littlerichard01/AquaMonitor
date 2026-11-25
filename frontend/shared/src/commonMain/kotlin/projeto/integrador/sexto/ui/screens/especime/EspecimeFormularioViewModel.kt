@@ -1,3 +1,4 @@
+
 package projeto.integrador.sexto.ui.screens.especime
 
 import androidx.compose.runtime.getValue
@@ -8,9 +9,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import projeto.integrador.sexto.data.dto.AquarioResponseDto
+import projeto.integrador.sexto.data.dto.EspecieResponseDto
 import projeto.integrador.sexto.data.dto.EspecimeRequestDto
 import projeto.integrador.sexto.data.dto.EspecimeResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.AquarioRepositorioRemoto
+import projeto.integrador.sexto.data.repository.EspecieRepositorioRemoto
 import projeto.integrador.sexto.data.repository.EspecimeRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
@@ -19,8 +24,16 @@ class EspecimeFormularioViewModel(
         ProvedorDependencias.especimeRepositorio
 ) {
 
+    private val especieRepositorio = EspecieRepositorioRemoto()
+    private val aquarioRepositorio = AquarioRepositorioRemoto()
+
     data class UiState(
         val lista: List<EspecimeResponseDto> = emptyList(),
+
+        val especies: List<EspecieResponseDto> = emptyList(),
+        val aquarios: List<AquarioResponseDto> = emptyList(),
+        val carregandoOpcoes: Boolean = false,
+
         val idEmEdicao: Long? = null,
         val identificacao: String = "",
         val preco: String = "",
@@ -29,6 +42,7 @@ class EspecimeFormularioViewModel(
         val dataEntrada: String = "",
         val especieId: String = "",
         val aquarioId: String = "",
+
         val carregando: Boolean = false,
         val erros: Map<String, String> = emptyMap(),
         val erroGeral: String? = null,
@@ -87,6 +101,59 @@ class EspecimeFormularioViewModel(
 
     fun aoMudarAquarioId(valor: String) {
         atualizarCampo("aquarioId", uiState.copy(aquarioId = valor))
+    }
+
+    /**
+     * Carrega as espécies e os aquários disponíveis
+     * para preencher os dropdowns do formulário.
+     */
+    fun carregarOpcoes() {
+        if (uiState.carregandoOpcoes) return
+
+        scope.launch {
+            uiState = uiState.copy(
+                carregandoOpcoes = true,
+                erroGeral = null
+            )
+
+            val resultadoEspecies = especieRepositorio.listar()
+            val resultadoAquarios = aquarioRepositorio.listar()
+
+            var especiesAtualizadas = uiState.especies
+            var aquariosAtualizados = uiState.aquarios
+            var mensagemErro: String? = null
+
+            when (resultadoEspecies) {
+                is ResultadoApi.Sucesso -> {
+                    especiesAtualizadas = resultadoEspecies.dados
+                }
+
+                is ResultadoApi.Falha -> {
+                    mensagemErro = resultadoEspecies.mensagem
+                }
+            }
+
+            when (resultadoAquarios) {
+                is ResultadoApi.Sucesso -> {
+                    aquariosAtualizados = resultadoAquarios.dados
+                }
+
+                is ResultadoApi.Falha -> {
+                    mensagemErro = if (mensagemErro == null) {
+                        resultadoAquarios.mensagem
+                    } else {
+                        "$mensagemErro\n${resultadoAquarios.mensagem}"
+                    }
+                }
+            }
+
+            uiState = uiState.copy(
+                especies = especiesAtualizadas,
+                aquarios = aquariosAtualizados,
+                carregandoOpcoes = false,
+                erroGeral = mensagemErro
+            )
+        }
     }
 
     fun limparCampos() {
@@ -211,6 +278,7 @@ class EspecimeFormularioViewModel(
         val erros = mutableMapOf<String, String>()
 
         val identificacao = dados.identificacao.trim()
+
         val preco = dados.preco.trim()
             .replace(',', '.')
             .toDoubleOrNull()
@@ -295,6 +363,7 @@ class EspecimeFormularioViewModel(
             when (resultado) {
                 is ResultadoApi.Sucesso -> {
                     limparCampos()
+
                     uiState = uiState.copy(
                         carregando = false,
                         mensagemSucesso = if (idAtual == null) {
@@ -303,6 +372,7 @@ class EspecimeFormularioViewModel(
                             "Espécime atualizado com sucesso!"
                         }
                     )
+
                     carregar()
                 }
 
