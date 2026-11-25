@@ -204,15 +204,31 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<ConfiguracaoTemperaturaRotas.formulario> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 ConfiguracaoTemperaturaFormularioTela(
-                    aoVoltar = { navController.voltar() },
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
                     aoConcluir = { navController.voltar() }
                 )
             }
 
             entry<ConfiguracaoTemperaturaRotas.edicao> { rota ->
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 ConfiguracaoTemperaturaFormularioTela(
-                    aoVoltar = { navController.voltar() },
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
                     idParaEditar = rota.id,
                     aoConcluir = { navController.voltar() }
                 )
@@ -245,13 +261,6 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
-            entry<EspecieRotas.formulario> {
-                EspecieFormularioTela(
-                    aoVoltar = { navController.voltar() },
-                    aoConcluir = { navController.voltar() }
-                )
-            }
-
             entry<EspecieRotas.minhasEspecies> {
                 val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 MinhasEspeciesTela(
@@ -270,9 +279,32 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
-            entry<EspecieRotas.edicao> { rota ->
+            entry<EspecieRotas.formulario> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 EspecieFormularioTela(
-                    aoVoltar = { navController.voltar() },
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<EspecieRotas.edicao> { rota ->
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                EspecieFormularioTela(
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
                     idParaEditar = rota.id,
                     aoConcluir = { navController.voltar() }
                 )
