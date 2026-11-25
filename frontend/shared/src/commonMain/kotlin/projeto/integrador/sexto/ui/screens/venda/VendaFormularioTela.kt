@@ -21,14 +21,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -55,7 +52,6 @@ import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.CinzaTexto
 import projeto.integrador.sexto.ui.theme.RosaErro
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VendaFormularioTela(
     nomeUsuario: String,
@@ -71,30 +67,7 @@ fun VendaFormularioTela(
     val scrollState = rememberScrollState()
 
     Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "AquaMonitor",
-                        color = Branco,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = aoVoltar) {
-                        Icon(
-                            painter = painterResource(Res.drawable.voltar),
-                            contentDescription = "Voltar",
-                            tint = Ciano
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulFundo
-                )
-            )
-        }
+        containerColor = Color.Transparent
     ) { paddingInterno ->
         BoxWithConstraints(
             modifier = Modifier
@@ -123,20 +96,39 @@ fun VendaFormularioTela(
                             .fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                Text(
-                    text = "Nova Venda",
-                    color = Branco,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    IconButton(
+                        onClick = aoVoltar,
+                        modifier = Modifier.align(Alignment.TopStart)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.voltar),
+                            contentDescription = "Voltar",
+                            tint = Ciano
+                        )
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 48.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Nova Venda",
+                            color = Branco,
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Bold
+                        )
 
-                Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(8.dp))
 
-                Text(
-                    text = "Registre a venda de um aquário ou espécime",
-                    color = CinzaTexto,
-                    fontSize = 13.sp
-                )
+                        Text(
+                            text = "Registre a venda de um aquário ou espécime",
+                            color = CinzaTexto,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
 
                 Spacer(Modifier.height(28.dp))
 

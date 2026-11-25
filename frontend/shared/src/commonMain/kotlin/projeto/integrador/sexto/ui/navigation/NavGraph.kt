@@ -179,6 +179,9 @@ fun AppNavHost(navController: AppNavController) {
                     },
                     aoEditarLeitura = { id ->
                         navController.navegarPara(LeituraTemperaturaRotas.edicao(id))
+                    },
+                    aoProgramarAlimentacao = {
+                        navController.navegarPara(ProgramacaoAlimentacaoRotas.formulario)
                     }
                 )
             }
@@ -269,8 +272,17 @@ fun AppNavHost(navController: AppNavController) {
             }
 
             entry<ProgramacaoAlimentacaoRotas.formulario> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 ProgramacaoAlimentacaoFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    nomeUsuario = nomeUsuario,
+                    aoVoltar = { navController.voltar() },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    }
                 )
             }
 

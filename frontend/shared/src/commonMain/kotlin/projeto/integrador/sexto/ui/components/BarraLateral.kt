@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import projeto.integrador.sexto.ui.screens.home.IcoAquario
+import projeto.integrador.sexto.ui.screens.home.IcoAlimentacao
 import projeto.integrador.sexto.ui.screens.home.IcoCarrinho
 import projeto.integrador.sexto.ui.screens.home.IcoChevronDireita
 import projeto.integrador.sexto.ui.screens.home.IcoClientes
@@ -61,6 +62,7 @@ object EntidadeNav {
     const val AQUARIOS = "Aquarios"
     const val CONFIGURACOES_USUARIO = "Configuracoes do Usuario"
     const val MONITORAMENTO = "Leituras de Temperatura"
+    const val PROGRAMACOES_ALIMENTACAO = "Programacoes de Alimentacao"
 }
 
 @Composable
@@ -117,6 +119,12 @@ fun BarraLateral(
                 texto = "Monitoramento",
                 ativo = itemAtivo == EntidadeNav.MONITORAMENTO
             ) { aoSelecionarEntidade(EntidadeNav.MONITORAMENTO) }
+
+            ItemNav(
+                icone = IcoAlimentacao,
+                texto = "Programações de Alimentação",
+                ativo = itemAtivo == EntidadeNav.PROGRAMACOES_ALIMENTACAO
+            ) { aoSelecionarEntidade(EntidadeNav.PROGRAMACOES_ALIMENTACAO) }
 
             ItemNav(
                 icone = IcoSino,
