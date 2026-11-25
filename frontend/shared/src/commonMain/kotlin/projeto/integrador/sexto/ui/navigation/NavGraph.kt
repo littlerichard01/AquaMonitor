@@ -1,3 +1,4 @@
+
 package projeto.integrador.sexto.ui.navigation
 
 import androidx.compose.runtime.Composable
@@ -158,9 +159,20 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
+            // Formulário de cadastro de aquário
             entry<AquarioRotas.formulario> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+
                 AquarioFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    aoVoltar = { navController.voltar() },
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    }
                 )
             }
 
@@ -188,7 +200,9 @@ fun AppNavHost(navController: AppNavController) {
                 val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 ConfiguracaoTemperaturaListagemTela(
                     nomeUsuario = nomeUsuario,
-                    aoNovaConfiguracao = { navController.navegarPara(ConfiguracaoTemperaturaRotas.formulario) },
+                    aoNovaConfiguracao = {
+                        navController.navegarPara(ConfiguracaoTemperaturaRotas.formulario)
+                    },
                     aoSair = {
                         ProvedorDependencias.authStore.limparSessao()
                         navController.navegarELimpar(RotaApp.Login())
@@ -255,7 +269,9 @@ fun AppNavHost(navController: AppNavController) {
                 val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 MinhasEspeciesTela(
                     nomeUsuario = nomeUsuario,
-                    aoNovaEspecie = { navController.navegarPara(EspecieRotas.formulario) },
+                    aoNovaEspecie = {
+                        navController.navegarPara(EspecieRotas.formulario)
+                    },
                     aoSair = {
                         ProvedorDependencias.authStore.limparSessao()
                         navController.navegarELimpar(RotaApp.Login())
