@@ -8,37 +8,58 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import projeto.integrador.sexto.data.dto.AquarioResponseDto
 import projeto.integrador.sexto.data.dto.AlertaRequestDto
 import projeto.integrador.sexto.data.dto.AlertaResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.AquarioRepositorioRemoto
 import projeto.integrador.sexto.data.repository.AlertaRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class AlertaFormularioViewModel(
     private val repositorio: AlertaRepositorioRemoto =
-        ProvedorDependencias.alertaRepositorio
+        ProvedorDependencias.alertaRepositorio,
+    private val aquarioRepositorio: AquarioRepositorioRemoto =
+        ProvedorDependencias.aquarioRepositorio
 ) {
 
     data class UiState(
         val lista: List<AlertaResponseDto> = emptyList(),
+        val aquarios: List<AquarioResponseDto> = emptyList(),
+        val busca: String = "",
         val idEmEdicao: Long? = null,
         val tipo: String = "TEMPERATURA",
         val severidade: String = "MEDIA",
         val ativo: Boolean = true,
-        val aquarioId: String = "",
+        val aquarioId: Long? = null,
         val carregando: Boolean = false,
         val erroTipo: String? = null,
         val erroSeveridade: String? = null,
         val erroAquarioId: String? = null,
         val erroGeral: String? = null,
         val mensagemSucesso: String? = null
-    )
+    ) {
+        val listaFiltrada: List<AlertaResponseDto>
+            get() = if (busca.isBlank()) lista else {
+                val termo = busca.trim()
+                lista.filter { alerta ->
+                    alerta.tipo.contains(termo, ignoreCase = true) ||
+                            alerta.severidade.contains(termo, ignoreCase = true) ||
+                            alerta.aquario.nome.contains(termo, ignoreCase = true) ||
+                            (if (alerta.ativo) "ativo" else "inativo").contains(termo, ignoreCase = true)
+                }
+            }
+    }
 
     var uiState by mutableStateOf(UiState())
         private set
 
     private val scope =
         CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
+    fun aoMudarBusca(valor: String) {
+        uiState = uiState.copy(busca = valor)
+    }
 
     fun aoMudarTipo(valor: String) {
         uiState = uiState.copy(
@@ -66,7 +87,7 @@ class AlertaFormularioViewModel(
         )
     }
 
-    fun aoMudarAquarioId(valor: String) {
+    fun aoMudarAquarioId(valor: Long?) {
         uiState = uiState.copy(
             aquarioId = valor,
             erroAquarioId = null,
@@ -81,7 +102,7 @@ class AlertaFormularioViewModel(
             tipo = "TEMPERATURA",
             severidade = "MEDIA",
             ativo = true,
-            aquarioId = "",
+            aquarioId = null,
             erroTipo = null,
             erroSeveridade = null,
             erroAquarioId = null,
@@ -117,13 +138,41 @@ class AlertaFormularioViewModel(
         }
     }
 
+    fun inicializar(idParaEditar: Long? = null) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+            var erroInicializacao: String? = null
+
+            when (val resultado = aquarioRepositorio.listar()) {
+                is ResultadoApi.Sucesso -> {
+                    uiState = uiState.copy(aquarios = resultado.dados)
+                }
+                is ResultadoApi.Falha -> erroInicializacao = resultado.mensagem
+            }
+
+            if (idParaEditar != null) {
+                when (val resultado = repositorio.buscarPorId(idParaEditar)) {
+                    is ResultadoApi.Sucesso -> aoEditar(resultado.dados)
+                    is ResultadoApi.Falha -> erroInicializacao = resultado.mensagem
+                }
+            }
+
+            uiState = uiState.copy(
+                carregando = false,
+                erroGeral = erroInicializacao
+            )
+        }
+    }
+
     fun aoEditar(item: AlertaResponseDto) {
         uiState = uiState.copy(
             idEmEdicao = item.id,
             tipo = item.tipo,
             severidade = item.severidade,
             ativo = item.ativo,
-            aquarioId = item.aquario.id.toString(),
+            aquarioId = item.aquario.id,
             erroTipo = null,
             erroSeveridade = null,
             erroAquarioId = null,
@@ -167,7 +216,7 @@ class AlertaFormularioViewModel(
         val dados = uiState
         val tipo = dados.tipo.trim().uppercase()
         val severidade = dados.severidade.trim().uppercase()
-        val aquarioId = dados.aquarioId.trim().toLongOrNull()
+        val aquarioId = dados.aquarioId
 
         val erroTipo =
             if (tipo !in listOf("TEMPERATURA", "ALIMENTACAO")) {
@@ -185,7 +234,7 @@ class AlertaFormularioViewModel(
 
         val erroAquarioId =
             if (aquarioId == null || aquarioId <= 0L) {
-                "Informe um ID de aquário maior que zero."
+                "Selecione um aquário."
             } else {
                 null
             }
@@ -236,7 +285,7 @@ class AlertaFormularioViewModel(
                     uiState = uiState.copy(
                         carregando = false,
                         mensagemSucesso = if (idAtual == null) {
-                            "Alerta cadastrado com sucesso! ID: ${resultado.dados.id}"
+                            "Alerta simulado com sucesso! ID: ${resultado.dados.id}"
                         } else {
                             "Alerta atualizado com sucesso!"
                         }

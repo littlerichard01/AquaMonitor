@@ -430,8 +430,7 @@ private fun PainelAcoesRapidas(aoSelecionarEntidade: (String) -> Unit) {
                         icone = IcoMonitor,
                         titulo = "Configurar Leitores",
                         descricao = "Dispositivos IoT",
-                        // Navegacao sera ligada para "Dispositivos IoT" futuramente.
-                        onClick = {},
+                        onClick = { aoSelecionarEntidade("Dispositivos IoT") },
                         modifier = Modifier.weight(1f)
                     )
                     BotaoAcaoRapida(
@@ -459,8 +458,7 @@ private fun PainelAcoesRapidas(aoSelecionarEntidade: (String) -> Unit) {
                         icone = IcoMonitor,
                         titulo = "Configurar Leitores",
                         descricao = "Dispositivos IoT",
-                        // Navegacao sera ligada para "Dispositivos IoT" futuramente.
-                        onClick = {},
+                        onClick = { aoSelecionarEntidade("Dispositivos IoT") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     BotaoAcaoRapida(
