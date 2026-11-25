@@ -79,7 +79,8 @@ fun MonitoramentoTela(
     aoSair: () -> Unit,
     aoSelecionarEntidade: (String) -> Unit,
     aoNovaLeitura: () -> Unit,
-    aoEditarLeitura: (Long) -> Unit
+    aoEditarLeitura: (Long) -> Unit,
+    aoProgramarAlimentacao: () -> Unit
 ) {
     val viewModel = remember { MonitoramentoViewModel() }
     val state = viewModel.uiState
@@ -131,7 +132,8 @@ fun MonitoramentoTela(
                             viewModel = viewModel,
                             aoNovaLeitura = aoNovaLeitura,
                             aoEditarLeitura = aoEditarLeitura,
-                            aoSelecionarEntidade = aoSelecionarEntidade
+                            aoSelecionarEntidade = aoSelecionarEntidade,
+                            aoProgramarAlimentacao = aoProgramarAlimentacao
                         )
                     }
                 }
@@ -154,7 +156,8 @@ fun MonitoramentoTela(
                         viewModel = viewModel,
                         aoNovaLeitura = aoNovaLeitura,
                         aoEditarLeitura = aoEditarLeitura,
-                        aoSelecionarEntidade = aoSelecionarEntidade
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        aoProgramarAlimentacao = aoProgramarAlimentacao
                     )
                 }
             }
@@ -169,6 +172,7 @@ private fun ConteudoMonitoramento(
     aoNovaLeitura: () -> Unit,
     aoEditarLeitura: (Long) -> Unit,
     aoSelecionarEntidade: (String) -> Unit,
+    aoProgramarAlimentacao: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var leituraParaExcluir by remember { mutableStateOf<LeituraTemperaturaResponseDto?>(null) }
@@ -194,7 +198,10 @@ private fun ConteudoMonitoramento(
 
             PainelFiltros(state = state, viewModel = viewModel)
 
-            PainelAcoesRapidas(aoSelecionarEntidade = aoSelecionarEntidade)
+            PainelAcoesRapidas(
+                aoSelecionarEntidade = aoSelecionarEntidade,
+                aoProgramarAlimentacao = aoProgramarAlimentacao
+            )
 
             BlocoListagem(
                 state = state,
@@ -396,7 +403,10 @@ private fun PainelFiltros(
 }
 
 @Composable
-private fun PainelAcoesRapidas(aoSelecionarEntidade: (String) -> Unit) {
+private fun PainelAcoesRapidas(
+    aoSelecionarEntidade: (String) -> Unit,
+    aoProgramarAlimentacao: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -444,8 +454,7 @@ private fun PainelAcoesRapidas(aoSelecionarEntidade: (String) -> Unit) {
                         icone = IcoAlimentacao,
                         titulo = "Programar Alimentação",
                         descricao = "Programação de Alimentação",
-                        // Navegacao sera ligada para "Programacoes de Alimentacao" futuramente.
-                        onClick = {},
+                        onClick = aoProgramarAlimentacao,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -472,8 +481,7 @@ private fun PainelAcoesRapidas(aoSelecionarEntidade: (String) -> Unit) {
                         icone = IcoAlimentacao,
                         titulo = "Programar Alimentação",
                         descricao = "Programação de Alimentação",
-                        // Navegacao sera ligada para "Programacoes de Alimentacao" futuramente.
-                        onClick = {},
+                        onClick = aoProgramarAlimentacao,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

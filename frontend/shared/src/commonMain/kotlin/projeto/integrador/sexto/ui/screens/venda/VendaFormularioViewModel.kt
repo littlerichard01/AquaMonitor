@@ -8,18 +8,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import projeto.integrador.sexto.data.dto.AquarioResponseDto
+import projeto.integrador.sexto.data.dto.CompradorResponseDto
+import projeto.integrador.sexto.data.dto.EspecimeResponseDto
 import projeto.integrador.sexto.data.dto.VendaRequestDto
 import projeto.integrador.sexto.data.dto.VendaResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.AquarioRepositorioRemoto
+import projeto.integrador.sexto.data.repository.CompradorRepositorioRemoto
+import projeto.integrador.sexto.data.repository.EspecimeRepositorioRemoto
 import projeto.integrador.sexto.data.repository.VendaRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class VendaFormularioViewModel(
-    private val repositorio: VendaRepositorioRemoto = ProvedorDependencias.vendaRepositorio
+    private val repositorio: VendaRepositorioRemoto = ProvedorDependencias.vendaRepositorio,
+    private val compradorRepositorio: CompradorRepositorioRemoto = ProvedorDependencias.compradorRepositorio,
+    private val especimeRepositorio: EspecimeRepositorioRemoto = ProvedorDependencias.especimeRepositorio,
+    private val aquarioRepositorio: AquarioRepositorioRemoto = ProvedorDependencias.aquarioRepositorio
 ) {
 
     data class UiState(
         val lista: List<VendaResponseDto> = emptyList(),
+        val compradores: List<CompradorResponseDto> = emptyList(),
+        val especimes: List<EspecimeResponseDto> = emptyList(),
+        val aquarios: List<AquarioResponseDto> = emptyList(),
         val idEmEdicao: Long? = null,
         val valor: String = "",
         val observacoes: String = "",
@@ -27,17 +39,53 @@ class VendaFormularioViewModel(
         val especimeId: String = "",
         val aquarioId: String = "",
         val carregando: Boolean = false,
+        val carregandoOpcoes: Boolean = false,
+        val erroOpcoes: String? = null,
         val erroValor: String? = null,
         val erroCompradorId: String? = null,
         val erroItem: String? = null,
         val erroGeral: String? = null,
         val mensagemSucesso: String? = null
-    )
+    ) {
+        val opcoesCompradores: List<String>
+            get() = compradores.map { "${it.nome} (#${it.id})" }
+
+        val opcoesEspecimes: List<String>
+            get() = especimes
+                .filterNot { it.status.equals("VENDIDO", ignoreCase = true) }
+                .map { "${it.identificacao} (#${it.id})" }
+
+        val opcoesAquarios: List<String>
+            get() = aquarios
+                .filterNot { it.status.equals("VENDIDO", ignoreCase = true) }
+                .map { "${it.nome} (#${it.id})" }
+
+        val compradorSelecionado: String
+            get() = compradores.firstOrNull { it.id.toString() == compradorId }
+                ?.let { "${it.nome} (#${it.id})" }
+                .orEmpty()
+
+        val especimeSelecionado: String
+            get() = especimes.firstOrNull { it.id.toString() == especimeId }
+                ?.takeUnless { it.status.equals("VENDIDO", ignoreCase = true) }
+                ?.let { "${it.identificacao} (#${it.id})" }
+                .orEmpty()
+
+        val aquarioSelecionado: String
+            get() = aquarios.firstOrNull { it.id.toString() == aquarioId }
+                ?.takeUnless { it.status.equals("VENDIDO", ignoreCase = true) }
+                ?.let { "${it.nome} (#${it.id})" }
+                .orEmpty()
+    }
 
     var uiState by mutableStateOf(UiState())
         private set
 
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
+    init {
+        carregarOpcoes()
+    }
 
     fun aoMudarValor(valor: String) {
         uiState = uiState.copy(
@@ -56,31 +104,43 @@ class VendaFormularioViewModel(
         )
     }
 
-    fun aoMudarCompradorId(valor: String) {
+    fun aoSelecionarComprador(opcao: String) {
+        val comprador = uiState.compradores.firstOrNull {
+            "${it.nome} (#${it.id})" == opcao
+        } ?: return
+
         uiState = uiState.copy(
-            compradorId = valor.filter(Char::isDigit),
+            compradorId = comprador.id.toString(),
             erroCompradorId = null,
             erroGeral = null,
             mensagemSucesso = null
         )
     }
 
-    fun aoMudarEspecimeId(valor: String) {
-        val digitos = valor.filter(Char::isDigit)
+    fun aoSelecionarEspecime(opcao: String) {
+        val especime = uiState.especimes.firstOrNull {
+            "${it.identificacao} (#${it.id})" == opcao &&
+                    !it.status.equals("VENDIDO", ignoreCase = true)
+        } ?: return
+
         uiState = uiState.copy(
-            especimeId = digitos,
-            aquarioId = if (digitos.isNotEmpty()) "" else uiState.aquarioId,
+            especimeId = especime.id.toString(),
+            aquarioId = "",
             erroItem = null,
             erroGeral = null,
             mensagemSucesso = null
         )
     }
 
-    fun aoMudarAquarioId(valor: String) {
-        val digitos = valor.filter(Char::isDigit)
+    fun aoSelecionarAquario(opcao: String) {
+        val aquario = uiState.aquarios.firstOrNull {
+            "${it.nome} (#${it.id})" == opcao &&
+                    !it.status.equals("VENDIDO", ignoreCase = true)
+        } ?: return
+
         uiState = uiState.copy(
-            aquarioId = digitos,
-            especimeId = if (digitos.isNotEmpty()) "" else uiState.especimeId,
+            aquarioId = aquario.id.toString(),
+            especimeId = "",
             erroItem = null,
             erroGeral = null,
             mensagemSucesso = null
@@ -124,6 +184,49 @@ class VendaFormularioViewModel(
                     )
                 }
             }
+        }
+    }
+
+    fun carregarOpcoes() {
+        if (uiState.carregandoOpcoes) return
+
+        scope.launch {
+            uiState = uiState.copy(carregandoOpcoes = true, erroOpcoes = null)
+
+            val resultadoCompradores = compradorRepositorio.listar()
+            val resultadoEspecimes = especimeRepositorio.listar()
+            val resultadoAquarios = aquarioRepositorio.listar()
+            val erros = mutableListOf<String>()
+
+            val compradores = when (resultadoCompradores) {
+                is ResultadoApi.Sucesso -> resultadoCompradores.dados
+                is ResultadoApi.Falha -> {
+                    erros += "Compradores: ${resultadoCompradores.mensagem}"
+                    uiState.compradores
+                }
+            }
+            val especimes = when (resultadoEspecimes) {
+                is ResultadoApi.Sucesso -> resultadoEspecimes.dados
+                is ResultadoApi.Falha -> {
+                    erros += "Espécimes: ${resultadoEspecimes.mensagem}"
+                    uiState.especimes
+                }
+            }
+            val aquarios = when (resultadoAquarios) {
+                is ResultadoApi.Sucesso -> resultadoAquarios.dados
+                is ResultadoApi.Falha -> {
+                    erros += "Aquários: ${resultadoAquarios.mensagem}"
+                    uiState.aquarios
+                }
+            }
+
+            uiState = uiState.copy(
+                compradores = compradores,
+                especimes = especimes,
+                aquarios = aquarios,
+                carregandoOpcoes = false,
+                erroOpcoes = erros.takeIf { it.isNotEmpty() }?.joinToString("\n")
+            )
         }
     }
 

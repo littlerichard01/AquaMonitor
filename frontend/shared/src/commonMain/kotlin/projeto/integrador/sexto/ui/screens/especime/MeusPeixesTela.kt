@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -23,39 +24,39 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import org.jetbrains.compose.resources.painterResource
 import projeto.integrador.sexto.data.dto.EspecimeResponseDto
-import projeto.integrador.sexto.generated.resources.Res
-import projeto.integrador.sexto.generated.resources.voltar
+import projeto.integrador.sexto.ui.components.BarraLateral
 import projeto.integrador.sexto.ui.components.Botao
+import projeto.integrador.sexto.ui.screens.home.IcoLapis
+import projeto.integrador.sexto.ui.screens.home.IcoLixeira
+import projeto.integrador.sexto.ui.screens.home.IcoLupa
 import projeto.integrador.sexto.ui.theme.AzulCampo
 import projeto.integrador.sexto.ui.theme.AzulEscuro
 import projeto.integrador.sexto.ui.theme.AzulFundo
@@ -64,15 +65,18 @@ import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.CinzaTexto
 import projeto.integrador.sexto.ui.theme.RosaErro
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeusPeixesTela(
+    nomeUsuario: String,
+    aoSair: () -> Unit,
+    aoSelecionarEntidade: (String) -> Unit,
     aoVoltar: () -> Unit,
     aoNovoPeixe: () -> Unit,
     aoEditarPeixe: (Long) -> Unit
 ) {
     val viewModel = remember { MeusPeixesViewModel() }
     val state = viewModel.uiState
+    var especimeParaExcluir by remember { mutableStateOf<EspecimeResponseDto?>(null) }
 
     DisposableEffect(viewModel) {
         onDispose { viewModel.onCleared() }
@@ -84,31 +88,8 @@ fun MeusPeixesTela(
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "AquaMonitor",
-                        color = Branco,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = aoVoltar) {
-                        Icon(
-                            painter = painterResource(Res.drawable.voltar),
-                            contentDescription = "Voltar",
-                            tint = Ciano
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulFundo
-                )
-            )
-        }
     ) { paddingInterno ->
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
@@ -117,140 +98,253 @@ fun MeusPeixesTela(
                     )
                 )
                 .padding(paddingInterno)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            contentAlignment = Alignment.TopCenter
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 1040.dp)
-                    .fillMaxWidth()
-            ) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    if (maxWidth >= 720.dp) {
+            if (maxWidth >= 1000.dp) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    BarraLateral(
+                        nomeUsuario = nomeUsuario,
+                        aoSair = aoSair,
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        itemAtivo = "Especimes",
+                        modifier = Modifier
+                            .width(263.dp)
+                            .fillMaxHeight()
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        ConteudoMeusPeixes(
+                            state = state,
+                            viewModel = viewModel,
+                            aoNovoPeixe = aoNovoPeixe,
+                            aoEditarPeixe = aoEditarPeixe,
+                            aoExcluirPeixe = { especimeParaExcluir = it }
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    BarraLateral(
+                        nomeUsuario = nomeUsuario,
+                        aoSair = aoSair,
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        modifier = Modifier.fillMaxWidth(),
+                        compacta = true,
+                        itemAtivo = "Especimes"
+                    )
+                    ConteudoMeusPeixes(
+                        state = state,
+                        viewModel = viewModel,
+                        aoNovoPeixe = aoNovoPeixe,
+                        aoEditarPeixe = aoEditarPeixe,
+                        aoExcluirPeixe = { especimeParaExcluir = it }
+                    )
+                }
+            }
+        }
+    }
+
+    especimeParaExcluir?.let { especime ->
+        AlertDialog(
+            onDismissRequest = { especimeParaExcluir = null },
+            shape = RoundedCornerShape(18.dp),
+            containerColor = Color(0xFF153F70),
+            title = {
+                Text(
+                    text = "Excluir Peixe",
+                    color = Branco,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Tem certeza que deseja excluir o espécime \"${especime.identificacao}\"?",
+                    color = CinzaTexto,
+                    fontSize = 13.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.apagar(especime.id)
+                        especimeParaExcluir = null
+                    }
+                ) {
+                    Text(
+                        text = "Excluir",
+                        color = RosaErro,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { especimeParaExcluir = null }) {
+                    Text(
+                        text = "Cancelar",
+                        color = CinzaTexto
+                    )
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun ConteudoMeusPeixes(
+    state: MeusPeixesViewModel.UiState,
+    viewModel: MeusPeixesViewModel,
+    aoNovoPeixe: () -> Unit,
+    aoEditarPeixe: (Long) -> Unit,
+    aoExcluirPeixe: (EspecimeResponseDto) -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 28.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 1040.dp)
+                .fillMaxWidth()
+        ) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 720.dp) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CabecalhoPeixes(total = state.especimes.size)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            CabecalhoPeixes(total = state.especimes.size)
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                CampoBuscaPeixes(
-                                    valor = state.busca,
-                                    aoMudarValor = viewModel::aoMudarBusca,
-                                    modifier = Modifier.width(260.dp)
-                                )
-                                Botao(
-                                    texto = "Novo Peixe",
-                                    onClick = aoNovoPeixe,
-                                    modifier = Modifier.width(170.dp)
-                                )
-                            }
-                        }
-                    } else {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            CabecalhoPeixes(total = state.especimes.size)
                             CampoBuscaPeixes(
                                 valor = state.busca,
                                 aoMudarValor = viewModel::aoMudarBusca,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.width(260.dp)
                             )
                             Botao(
                                 texto = "Novo Peixe",
-                                onClick = aoNovoPeixe
+                                onClick = aoNovoPeixe,
+                                modifier = Modifier.width(170.dp)
                             )
                         }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        CabecalhoPeixes(total = state.especimes.size)
+                        CampoBuscaPeixes(
+                            valor = state.busca,
+                            aoMudarValor = viewModel::aoMudarBusca,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Botao(
+                            texto = "Novo Peixe",
+                            onClick = aoNovoPeixe
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            androidx.compose.material3.HorizontalDivider(
+                color = Color.White.copy(alpha = 0.08f)
+            )
+            Spacer(Modifier.height(24.dp))
+
+            when {
+                state.carregando && state.especimes.isEmpty() -> {
+                    Box(
+                        Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = Ciano)
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
-                androidx.compose.material3.HorizontalDivider(
-                    color = Color.White.copy(alpha = 0.08f)
-                )
-                Spacer(Modifier.height(24.dp))
-
-                when {
-                    state.carregando && state.especimes.isEmpty() -> {
-                        Box(
-                            Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(color = Ciano)
-                        }
+                state.erroGeral != null -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = state.erroGeral,
+                            color = RosaErro,
+                            fontSize = 14.sp
+                        )
+                        Botao(
+                            texto = "Tentar novamente",
+                            onClick = viewModel::carregarEspecimes,
+                            modifier = Modifier.widthIn(max = 220.dp)
+                        )
                     }
+                }
 
-                    state.erroGeral != null -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(state.erroGeral, color = RosaErro)
-                            Botao(
-                                texto = "Tentar novamente",
-                                onClick = viewModel::carregarEspecimes,
-                                modifier = Modifier.widthIn(max = 220.dp)
-                            )
-                        }
+                state.especimesFiltrados.isEmpty() -> {
+                    Box(
+                        Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (state.busca.isBlank()) {
+                                "Nenhum peixe cadastrado ainda."
+                            } else {
+                                "Nenhum peixe encontrado para \"${state.busca}\"."
+                            },
+                            color = CinzaTexto,
+                            fontSize = 14.sp
+                        )
                     }
+                }
 
-                    state.especimesFiltrados.isEmpty() -> {
-                        Box(
-                            Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
+                else -> {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = AzulCampo)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp)) {
                             Text(
-                                text = if (state.busca.isBlank()) {
-                                    "Nenhum peixe cadastrado ainda."
-                                } else {
-                                    "Nenhum peixe encontrado para \"${state.busca}\"."
-                                },
-                                color = CinzaTexto,
-                                fontSize = 16.sp
+                                text = "Espécimes Cadastrados",
+                                color = Branco,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold
                             )
-                        }
-                    }
+                            Spacer(Modifier.height(12.dp))
 
-                    else -> {
-                        Card(
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = AzulCampo)
-                        ) {
-                            Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                                Text(
-                                    text = "Espécimes Cadastrados",
-                                    color = Branco,
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(Modifier.height(12.dp))
-
-                                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                    val larguraTabela = maxOf(maxWidth, 620.dp)
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .horizontalScroll(rememberScrollState())
-                                    ) {
-                                        Column(Modifier.width(larguraTabela)) {
-                                            CabecalhoTabelaPeixes()
-                                            androidx.compose.material3.HorizontalDivider(
-                                                color = Ciano.copy(alpha = 0.2f)
+                            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                val larguraTabela = maxOf(maxWidth, 620.dp)
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState())
+                                ) {
+                                    Column(Modifier.width(larguraTabela)) {
+                                        CabecalhoTabelaPeixes()
+                                        androidx.compose.material3.HorizontalDivider(
+                                            color = Ciano.copy(alpha = 0.2f)
+                                        )
+                                        state.especimesFiltrados.forEach { especime ->
+                                            LinhaTabelaPeixe(
+                                                especime = especime,
+                                                nomeEspecie = viewModel.nomeEspecie(especime),
+                                                nomeAquario = viewModel.nomeAquario(especime),
+                                                aoEditar = { aoEditarPeixe(especime.id) },
+                                                aoExcluir = { aoExcluirPeixe(especime) }
                                             )
-                                            state.especimesFiltrados.forEach { especime ->
-                                                LinhaTabelaPeixe(
-                                                    especime = especime,
-                                                    nomeEspecie = viewModel.nomeEspecie(especime),
-                                                    nomeAquario = viewModel.nomeAquario(especime),
-                                                    aoEditar = { aoEditarPeixe(especime.id) }
-                                                )
-                                            }
                                         }
                                     }
                                 }
@@ -269,7 +363,7 @@ private fun CabecalhoPeixes(total: Int) {
         Text(
             text = "Meus Peixes",
             color = Branco,
-            fontSize = 30.sp,
+            fontSize = 26.sp,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(4.dp))
@@ -277,7 +371,7 @@ private fun CabecalhoPeixes(total: Int) {
             text = if (total == 1) "1 espécime cadastrado"
             else "$total espécimes cadastrados",
             color = CinzaTexto,
-            fontSize = 15.sp
+            fontSize = 13.sp
         )
     }
 }
@@ -293,14 +387,14 @@ private fun CampoBuscaPeixes(
         value = valor,
         onValueChange = aoMudarValor,
         placeholder = {
-            Text("Buscar peixes...", color = CinzaTexto, fontSize = 13.sp)
+            Text("Buscar peixes...", color = CinzaTexto.copy(alpha = 0.85f), fontSize = 13.sp)
         },
         leadingIcon = {
-            Box(
-                Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(CinzaTexto)
+            Icon(
+                painter = IcoLupa,
+                contentDescription = "Buscar",
+                tint = CinzaTexto,
+                modifier = Modifier.size(18.dp)
             )
         },
         singleLine = true,
@@ -333,7 +427,7 @@ private fun CabecalhoTabelaPeixes() {
         Text(
             text = "NOME & ESPÉCIE",
             color = CinzaTexto,
-            fontSize = 15.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             modifier = Modifier.weight(1.3f)
@@ -341,7 +435,7 @@ private fun CabecalhoTabelaPeixes() {
         Text(
             text = "AQUÁRIO VINCULADO",
             color = CinzaTexto,
-            fontSize = 15.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             modifier = Modifier.weight(1f)
@@ -349,7 +443,7 @@ private fun CabecalhoTabelaPeixes() {
         Text(
             text = "STATUS",
             color = CinzaTexto,
-            fontSize = 15.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             modifier = Modifier.weight(0.8f)
@@ -363,7 +457,8 @@ private fun LinhaTabelaPeixe(
     especime: EspecimeResponseDto,
     nomeEspecie: String,
     nomeAquario: String,
-    aoEditar: () -> Unit
+    aoEditar: () -> Unit,
+    aoExcluir: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -380,7 +475,7 @@ private fun LinhaTabelaPeixe(
         Text(
             text = nomeAquario,
             color = Ciano,
-            fontSize = 15.sp,
+            fontSize = 12.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(end = 8.dp)
@@ -389,7 +484,11 @@ private fun LinhaTabelaPeixe(
             status = especime.status,
             modifier = Modifier.weight(0.8f)
         )
-        AcoesPeixe(especime, aoEditar)
+        AcoesPeixe(
+            especime = especime,
+            aoEditar = aoEditar,
+            aoExcluir = aoExcluir
+        )
     }
 }
 
@@ -414,7 +513,7 @@ private fun IdentificacaoPeixe(
             Text(
                 text = nomeEspecie,
                 color = Branco,
-                fontSize = 15.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -452,7 +551,7 @@ private fun StatusPeixe(
         Text(
             text = texto,
             color = cor,
-            fontSize = 15.sp,
+            fontSize = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -463,19 +562,47 @@ private fun StatusPeixe(
 @Composable
 private fun AcoesPeixe(
     especime: EspecimeResponseDto,
-    aoEditar: () -> Unit
+    aoEditar: () -> Unit,
+    aoExcluir: () -> Unit
 ) {
-    IconButton(
-        onClick = aoEditar,
-        modifier = Modifier.semantics {
-            contentDescription = "Editar espécime ${especime.identificacao}"
-        }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        IconeAcaoPeixe(
+            icone = IcoLapis,
+            descricao = "Editar espécime ${especime.identificacao}",
+            aoClicar = aoEditar
+        )
+        IconeAcaoPeixe(
+            icone = IcoLixeira,
+            descricao = "Excluir espécime ${especime.identificacao}",
+            cor = RosaErro,
+            aoClicar = aoExcluir
+        )
+    }
+}
+
+@Composable
+private fun IconeAcaoPeixe(
+    icone: Painter,
+    descricao: String,
+    cor: Color = CinzaTexto,
+    aoClicar: () -> Unit
+) {
+    val formato = RoundedCornerShape(9.dp)
+
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(formato)
+            .background(AzulCampo)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), formato)
+            .clickable(onClick = aoClicar),
+        contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = "✎",
-            color = Ciano,
-            fontSize = 20.sp,
-            modifier = Modifier.graphicsLayer { scaleX = -1f }
+        Icon(
+            painter = icone,
+            contentDescription = descricao,
+            tint = cor,
+            modifier = Modifier.size(15.dp)
         )
     }
 }
