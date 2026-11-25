@@ -23,6 +23,7 @@ import projeto.integrador.sexto.ui.screens.loja.ConfiguracoesUsuarioTela
 import projeto.integrador.sexto.ui.screens.loja.LojaFormularioTela
 import projeto.integrador.sexto.ui.screens.monitoramento.MonitoramentoTela
 import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
+import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.MinhasProgramacoesAlimentacaoTela
 import projeto.integrador.sexto.ui.screens.recuperacaoSenha.RecuperacaoSenhaTela
 import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
 import projeto.integrador.sexto.ui.screens.venda.MinhasVendasTela
@@ -59,7 +60,7 @@ class AppNavController {
             "Configuracoes do Usuario" -> navegarPara(LojaRotas.configuracoes)
             "Aquarios" -> navegarPara(AquarioRotas.meusAquarios)
             "Compradores" -> navegarPara(CompradorRotas.formulario)
-            "Programacoes de Alimentacao" -> navegarPara(ProgramacaoAlimentacaoRotas.formulario)
+            "Programacoes de Alimentacao" -> navegarPara(ProgramacaoAlimentacaoRotas.listagem)
             "Vendas" -> navegarPara(VendaRotas.listagem)
             "Especies" -> navegarPara(EspecieRotas.formulario)
             "Dispositivos IoT" -> navegarPara(DispositivoIoTRotas.formulario)
@@ -271,6 +272,26 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
+            entry<ProgramacaoAlimentacaoRotas.listagem> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                MinhasProgramacoesAlimentacaoTela(
+                    nomeUsuario = nomeUsuario,
+                    aoNovaProgramacao = {
+                        navController.navegarPara(ProgramacaoAlimentacaoRotas.formulario)
+                    },
+                    aoEditarProgramacao = { id ->
+                        navController.navegarPara(ProgramacaoAlimentacaoRotas.edicao(id))
+                    },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    }
+                )
+            }
+
             entry<ProgramacaoAlimentacaoRotas.formulario> {
                 val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 ProgramacaoAlimentacaoFormularioTela(
@@ -283,6 +304,22 @@ fun AppNavHost(navController: AppNavController) {
                     aoSelecionarEntidade = { entidade ->
                         navController.abrirEntidade(entidade, nomeUsuario)
                     }
+                )
+            }
+
+            entry<ProgramacaoAlimentacaoRotas.edicao> { rota ->
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                ProgramacaoAlimentacaoFormularioTela(
+                    nomeUsuario = nomeUsuario,
+                    aoVoltar = { navController.voltar() },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    idParaEditar = rota.id
                 )
             }
 

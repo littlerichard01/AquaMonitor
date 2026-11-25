@@ -44,7 +44,7 @@ class ProgramacaoAlimentacaoFormularioViewModel(
         val aquarioSelecionado: String
             get() = aquariosDisponiveis.firstOrNull { it.id.toString() == aquarioId }
                 ?.let { "${it.nome} (#${it.id})" }
-                .orEmpty()
+                ?: aquarioId.toLongOrNull()?.let { "Aquário #$it (indisponível)" }.orEmpty()
 
         val aquariosDisponiveis: List<AquarioResponseDto>
             get() = aquarios.filter { it.status.equals("ATIVO", ignoreCase = true) }
@@ -129,6 +129,28 @@ class ProgramacaoAlimentacaoFormularioViewModel(
                         carregando = false,
                         lista = resultado.dados
                     )
+                }
+
+                is ResultadoApi.Falha -> {
+                    uiState = uiState.copy(
+                        carregando = false,
+                        erroGeral = resultado.mensagem
+                    )
+                }
+            }
+        }
+    }
+
+    fun carregarPorId(id: Long) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+
+            when (val resultado = repositorio.buscarPorId(id)) {
+                is ResultadoApi.Sucesso -> {
+                    aoEditar(resultado.dados)
+                    uiState = uiState.copy(carregando = false)
                 }
 
                 is ResultadoApi.Falha -> {

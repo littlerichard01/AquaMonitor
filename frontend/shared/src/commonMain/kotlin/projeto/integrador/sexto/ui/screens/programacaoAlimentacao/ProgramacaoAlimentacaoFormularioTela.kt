@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +61,8 @@ fun ProgramacaoAlimentacaoFormularioTela(
     nomeUsuario: String,
     aoVoltar: () -> Unit,
     aoSair: () -> Unit,
-    aoSelecionarEntidade: (String) -> Unit
+    aoSelecionarEntidade: (String) -> Unit,
+    idParaEditar: Long? = null
 ) {
     val viewModel = remember { ProgramacaoAlimentacaoFormularioViewModel() }
     DisposableEffect(Unit) {
@@ -68,6 +70,15 @@ fun ProgramacaoAlimentacaoFormularioTela(
     }
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
+
+    LaunchedEffect(idParaEditar) {
+        idParaEditar?.let(viewModel::carregarPorId)
+    }
+    LaunchedEffect(state.mensagemSucesso) {
+        if (idParaEditar != null && state.mensagemSucesso != null) {
+            aoVoltar()
+        }
+    }
 
     Scaffold(
         containerColor = Color.Transparent
@@ -117,7 +128,11 @@ fun ProgramacaoAlimentacaoFormularioTela(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Nova Programação de Alimentação",
+                            text = if (idParaEditar == null) {
+                                "Nova Programação de Alimentação"
+                            } else {
+                                "Editar Programação de Alimentação"
+                            },
                             color = Branco,
                             fontSize = 26.sp,
                             fontWeight = FontWeight.Bold
@@ -304,6 +319,20 @@ fun ProgramacaoAlimentacaoFormularioTela(
                             )
                         }
 
+                        if (
+                            idParaEditar != null &&
+                            state.idEmEdicao == null &&
+                            state.erroGeral != null
+                        ) {
+                            TextButton(
+                                onClick = { viewModel.carregarPorId(idParaEditar) },
+                                enabled = !state.carregando,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            ) {
+                                Text("Tentar carregar novamente", color = Ciano)
+                            }
+                        }
+
                         state.mensagemSucesso?.let { mensagem ->
                             Text(
                                 text = mensagem,
@@ -316,23 +345,28 @@ fun ProgramacaoAlimentacaoFormularioTela(
 
                         Botao(
                             texto = if (state.carregando) {
-                                "Cadastrando..."
-                            } else {
+                                if (idParaEditar == null) "Cadastrando..." else "Salvando..."
+                            } else if (idParaEditar == null) {
                                 "Cadastrar Programação"
+                            } else {
+                                "Salvar Alterações"
                             },
                             onClick = viewModel::gravar,
-                            habilitado = !state.carregando
+                            habilitado = !state.carregando &&
+                                    (idParaEditar == null || state.idEmEdicao != null)
                         )
 
-                        TextButton(
-                            onClick = viewModel::limparCampos,
-                            enabled = !state.carregando,
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        ) {
-                            Text(
-                                text = "Limpar campos",
-                                color = CinzaTexto
-                            )
+                        if (idParaEditar == null) {
+                            TextButton(
+                                onClick = viewModel::limparCampos,
+                                enabled = !state.carregando,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            ) {
+                                Text(
+                                    text = "Limpar campos",
+                                    color = CinzaTexto
+                                )
+                            }
                         }
 
                         if (state.carregando) {
