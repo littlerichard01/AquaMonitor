@@ -21,6 +21,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,8 +39,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.painterResource
+import projeto.integrador.sexto.generated.resources.Res
+import projeto.integrador.sexto.generated.resources.voltar
 import projeto.integrador.sexto.ui.components.BarraLateral
 import projeto.integrador.sexto.ui.components.Botao
+import projeto.integrador.sexto.ui.components.CampoData
 import projeto.integrador.sexto.ui.components.CampoSelect
 import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.theme.AzulEscuro
@@ -142,7 +148,8 @@ fun EspecimeFormularioTela(
                         opcoesEspecies = opcoesEspecies,
                         opcoesAquarios = opcoesAquarios,
                         especieSelecionada = especieSelecionada,
-                        aquarioSelecionado = aquarioSelecionado
+                        aquarioSelecionado = aquarioSelecionado,
+                        aoVoltar = aoVoltar
                     )
                 }
             }
@@ -171,7 +178,8 @@ fun EspecimeFormularioTela(
                         opcoesEspecies = opcoesEspecies,
                         opcoesAquarios = opcoesAquarios,
                         especieSelecionada = especieSelecionada,
-                        aquarioSelecionado = aquarioSelecionado
+                        aquarioSelecionado = aquarioSelecionado,
+                        aoVoltar = aoVoltar
                     )
                 }
             }
@@ -186,7 +194,8 @@ private fun ConteudoFormularioEspecime(
     opcoesEspecies: List<String>,
     opcoesAquarios: List<String>,
     especieSelecionada: String,
-    aquarioSelecionado: String
+    aquarioSelecionado: String,
+    aoVoltar: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -194,24 +203,43 @@ private fun ConteudoFormularioEspecime(
             .fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = if (state.idEmEdicao == null) {
-                "Cadastrar Espécime"
-            } else {
-                "Editar Espécime"
-            },
-            color = Branco,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            IconButton(
+                onClick = aoVoltar,
+                modifier = Modifier.align(Alignment.TopStart)
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.voltar),
+                    contentDescription = "Voltar",
+                    tint = Ciano
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 48.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = if (state.idEmEdicao == null) {
+                        "Cadastrar Espécime"
+                    } else {
+                        "Editar Espécime"
+                    },
+                    color = Branco,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
+                )
 
-        Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(8.dp))
 
-        Text(
-            text = "Preencha os dados para cadastrar um espécime",
-            color = CinzaTexto,
-            fontSize = 13.sp
-        )
+                Text(
+                    text = "Preencha os dados para cadastrar um espécime",
+                    color = CinzaTexto,
+                    fontSize = 13.sp
+                )
+            }
+        }
 
         Spacer(Modifier.height(28.dp))
 
@@ -279,16 +307,10 @@ private fun ConteudoFormularioEspecime(
                     )
                 )
 
-                CampoTexto(
+                CampoData(
                     valor = state.dataEntrada,
-                    aoMudarValor = viewModel::aoMudarDataEntrada,
-                    rotulo = "DATA DE ENTRADA",
-                    placeholder = "AAAA-MM-DD",
-                    mensagemErro = state.erros["dataEntrada"],
-                    tecladoOpcoes = KeyboardOptions(
-                        keyboardType = KeyboardType.Text,
-                        imeAction = ImeAction.Next
-                    )
+                    aoSelecionar = viewModel::aoMudarDataEntrada,
+                    rotulo = "DATA DE ENTRADA"
                 )
 
                 CampoSelect(

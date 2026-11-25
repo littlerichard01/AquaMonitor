@@ -16,6 +16,13 @@ import projeto.integrador.sexto.data.repository.AquarioRepositorioRemoto
 import projeto.integrador.sexto.data.repository.AlertaRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
+/** Filtro de status aplicado na listagem de alertas. */
+enum class FiltroAlerta(val rotulo: String) {
+    TODOS("Todos"),
+    ATIVOS("Ativos"),
+    INATIVOS("Inativos")
+}
+
 class AlertaFormularioViewModel(
     private val repositorio: AlertaRepositorioRemoto =
         ProvedorDependencias.alertaRepositorio,
@@ -27,6 +34,7 @@ class AlertaFormularioViewModel(
         val lista: List<AlertaResponseDto> = emptyList(),
         val aquarios: List<AquarioResponseDto> = emptyList(),
         val busca: String = "",
+        val filtro: FiltroAlerta = FiltroAlerta.TODOS,
         val idEmEdicao: Long? = null,
         val tipo: String = "TEMPERATURA",
         val severidade: String = "MEDIA",
@@ -40,9 +48,15 @@ class AlertaFormularioViewModel(
         val mensagemSucesso: String? = null
     ) {
         val listaFiltrada: List<AlertaResponseDto>
-            get() = if (busca.isBlank()) lista else {
+            get() {
+                val porStatus = when (filtro) {
+                    FiltroAlerta.TODOS -> lista
+                    FiltroAlerta.ATIVOS -> lista.filter { it.ativo }
+                    FiltroAlerta.INATIVOS -> lista.filter { !it.ativo }
+                }
+                if (busca.isBlank()) return porStatus
                 val termo = busca.trim()
-                lista.filter { alerta ->
+                return porStatus.filter { alerta ->
                     alerta.tipo.contains(termo, ignoreCase = true) ||
                             alerta.severidade.contains(termo, ignoreCase = true) ||
                             alerta.aquario.nome.contains(termo, ignoreCase = true) ||
@@ -59,6 +73,10 @@ class AlertaFormularioViewModel(
 
     fun aoMudarBusca(valor: String) {
         uiState = uiState.copy(busca = valor)
+    }
+
+    fun aoMudarFiltro(valor: FiltroAlerta) {
+        uiState = uiState.copy(filtro = valor)
     }
 
     fun aoMudarTipo(valor: String) {

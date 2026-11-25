@@ -68,7 +68,8 @@ fun MeusAquariosTela(
     nomeUsuario: String,
     aoNovoAquario: () -> Unit,
     aoSair: () -> Unit,
-    aoSelecionarEntidade: (String) -> Unit
+    aoSelecionarEntidade: (String) -> Unit,
+    aoEditarAquario: (Long) -> Unit = {}
 ) {
     val viewModel = remember { MeusAquariosViewModel() }
     val state = viewModel.uiState
@@ -109,7 +110,8 @@ fun MeusAquariosTela(
                         ConteudoMeusAquarios(
                             state = state,
                             viewModel = viewModel,
-                            aoNovoAquario = aoNovoAquario
+                            aoNovoAquario = aoNovoAquario,
+                            aoEditarAquario = aoEditarAquario
                         )
                     }
                 }
@@ -130,7 +132,8 @@ fun MeusAquariosTela(
                     ConteudoMeusAquarios(
                         state = state,
                         viewModel = viewModel,
-                        aoNovoAquario = aoNovoAquario
+                        aoNovoAquario = aoNovoAquario,
+                        aoEditarAquario = aoEditarAquario
                     )
                 }
             }
@@ -143,6 +146,7 @@ private fun ConteudoMeusAquarios(
     state: MeusAquariosViewModel.UiState,
     viewModel: MeusAquariosViewModel,
     aoNovoAquario: () -> Unit,
+    aoEditarAquario: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var aquarioParaExcluir by remember { mutableStateOf<AquarioResponseDto?>(null) }
@@ -288,6 +292,7 @@ private fun ConteudoMeusAquarios(
                                     grupo.forEach { aquario ->
                                         CardAquario(
                                             aquario = aquario,
+                                            aoEditar = { aoEditarAquario(aquario.id) },
                                             aoExcluir = { aquarioParaExcluir = aquario },
                                             modifier = Modifier.weight(1f)
                                         )
@@ -418,6 +423,7 @@ private fun CampoBuscaAquarios(
 @Composable
 private fun CardAquario(
     aquario: AquarioResponseDto,
+    aoEditar: () -> Unit,
     aoExcluir: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -550,7 +556,7 @@ private fun CardAquario(
                     IconeAcao(
                         icone = IcoLapis,
                         descricao = "Editar aquário",
-                        aoClicar = {}
+                        aoClicar = aoEditar
                     )
 
                     IconeAcao(

@@ -2,6 +2,7 @@ package projeto.integrador.sexto.ui.screens.alerta
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -19,14 +20,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +51,6 @@ import projeto.integrador.sexto.ui.theme.Ciano
 import projeto.integrador.sexto.ui.theme.CinzaTexto
 import projeto.integrador.sexto.ui.theme.RosaErro
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlertaFormularioTela(
     nomeUsuario: String,
@@ -90,27 +88,6 @@ fun AlertaFormularioTela(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "AquaMonitor",
-                        color = Branco,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = aoVoltar) {
-                        Icon(
-                            painter = painterResource(Res.drawable.voltar),
-                            contentDescription = "Voltar",
-                            tint = Ciano
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = AzulFundo)
-            )
-        },
         containerColor = Color.Transparent
     ) { paddingInterno ->
 
@@ -137,7 +114,7 @@ fun AlertaFormularioTela(
                         Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState)
                     ) {
                         ConteudoFormularioAlerta(
-                            state, viewModel, tiposAlerta, severidadesAlerta, idParaEditar
+                            state, viewModel, tiposAlerta, severidadesAlerta, idParaEditar, aoVoltar
                         )
                     }
                 }
@@ -155,7 +132,7 @@ fun AlertaFormularioTela(
                         Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState)
                     ) {
                         ConteudoFormularioAlerta(
-                            state, viewModel, tiposAlerta, severidadesAlerta, idParaEditar
+                            state, viewModel, tiposAlerta, severidadesAlerta, idParaEditar, aoVoltar
                         )
                     }
                 }
@@ -170,7 +147,8 @@ private fun ConteudoFormularioAlerta(
     viewModel: AlertaFormularioViewModel,
     tiposAlerta: List<String>,
     severidadesAlerta: List<String>,
-    idParaEditar: Long?
+    idParaEditar: Long?,
+    aoVoltar: () -> Unit
 ) {
     val opcoesAquarios = state.aquarios.map { "${it.nome} (#${it.id})" }
     val aquarioSelecionado = state.aquarioId?.let { id ->
@@ -187,18 +165,37 @@ private fun ConteudoFormularioAlerta(
             modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = if (idParaEditar == null) "Simular Alerta" else "Editar Alerta",
-                color = Branco,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "Configure e gere um alerta para um aquário",
-                color = CinzaTexto,
-                fontSize = 13.sp
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                IconButton(
+                    onClick = aoVoltar,
+                    modifier = Modifier.align(Alignment.TopStart)
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.voltar),
+                        contentDescription = "Voltar",
+                        tint = Ciano
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = if (idParaEditar == null) "Simular Alerta" else "Editar Alerta",
+                        color = Branco,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "Configure e gere um alerta para um aquário",
+                        color = CinzaTexto,
+                        fontSize = 13.sp
+                    )
+                }
+            }
             Spacer(Modifier.height(28.dp))
 
             Card(
@@ -274,11 +271,16 @@ private fun ConteudoFormularioAlerta(
                         onClick = viewModel::gravar,
                         habilitado = !state.carregando
                     )
-                    Botao(
-                        texto = "Limpar Campos",
+                    TextButton(
                         onClick = viewModel::limparCampos,
-                        habilitado = !state.carregando
-                    )
+                        enabled = !state.carregando,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(
+                            text = "Limpar campos",
+                            color = CinzaTexto
+                        )
+                    }
                     if (state.carregando) {
                         CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.CenterHorizontally),

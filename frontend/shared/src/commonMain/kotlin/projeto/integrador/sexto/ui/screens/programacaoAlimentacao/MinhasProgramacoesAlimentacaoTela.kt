@@ -461,16 +461,17 @@ private fun CardProgramacao(
                 fontSize = 12.sp
             )
 
-            programacao.descricao?.takeIf { it.isNotBlank() }?.let { descricao ->
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = descricao,
-                    color = CinzaTexto,
-                    fontSize = 12.sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = programacao.descricao
+                    ?.takeIf { it.isNotBlank() }
+                    .orEmpty(),
+                color = CinzaTexto,
+                fontSize = 12.sp,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
 
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = Color.White.copy(alpha = 0.08f), thickness = 1.dp)

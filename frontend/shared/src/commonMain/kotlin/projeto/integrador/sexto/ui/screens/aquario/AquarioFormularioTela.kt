@@ -23,10 +23,14 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +41,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.painterResource
+import projeto.integrador.sexto.generated.resources.Res
+import projeto.integrador.sexto.generated.resources.voltar
 import projeto.integrador.sexto.ui.components.BarraLateral
 import projeto.integrador.sexto.ui.components.Botao
 import projeto.integrador.sexto.ui.components.CampoSelect
@@ -56,10 +63,23 @@ fun AquarioFormularioTela(
     aoVoltar: () -> Unit,
     nomeUsuario: String,
     aoSair: () -> Unit,
-    aoSelecionarEntidade: (String) -> Unit
+    aoSelecionarEntidade: (String) -> Unit,
+    idParaEditar: Long? = null
 ) {
     val viewModel = remember { AquarioFormularioViewModel() }
     val scrollState = rememberScrollState()
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.onCleared()
+        }
+    }
+
+    LaunchedEffect(idParaEditar) {
+        if (idParaEditar != null) {
+            viewModel.carregarPorId(idParaEditar)
+        }
+    }
 
     Scaffold(
         containerColor = AzulFundo
@@ -103,7 +123,8 @@ fun AquarioFormularioTela(
                             .verticalScroll(scrollState)
                     ) {
                         ConteudoFormularioAquario(
-                            viewModel = viewModel
+                            viewModel = viewModel,
+                            aoVoltar = aoVoltar
                         )
                     }
                 }
@@ -126,7 +147,8 @@ fun AquarioFormularioTela(
                     )
 
                     ConteudoFormularioAquario(
-                        viewModel = viewModel
+                        viewModel = viewModel,
+                        aoVoltar = aoVoltar
                     )
                 }
             }
@@ -136,9 +158,11 @@ fun AquarioFormularioTela(
 
 @Composable
 private fun ConteudoFormularioAquario(
-    viewModel: AquarioFormularioViewModel
+    viewModel: AquarioFormularioViewModel,
+    aoVoltar: () -> Unit
 ) {
     val state = viewModel.uiState
+    val emEdicao = state.idEmEdicao != null
 
     val tiposAquario = listOf(
         "AGUA_DOCE",
@@ -165,22 +189,45 @@ private fun ConteudoFormularioAquario(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            Text(
-                text = "Novo Aquário",
-                color = Branco,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold
-            )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            IconButton(
+                onClick = aoVoltar,
+                modifier = Modifier.align(Alignment.TopStart)
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.voltar),
+                    contentDescription = "Voltar",
+                    tint = Ciano
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 48.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = if (emEdicao) "Editar Aquário" else "Novo Aquário",
+                    color = Branco,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
+                )
 
-            Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(8.dp))
 
-            Text(
-                text = "Cadastre e configure um novo aquário",
-                color = CinzaTexto,
-                fontSize = 13.sp
-            )
+                Text(
+                    text = if (emEdicao) {
+                        "Atualize os dados do aquário"
+                    } else {
+                        "Cadastre e configure um novo aquário"
+                    },
+                    color = CinzaTexto,
+                    fontSize = 13.sp
+                )
+            }
+        }
 
-            Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(28.dp))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -392,10 +439,11 @@ private fun ConteudoFormularioAquario(
 
                     // CADASTRAR AQUÁRIO
                     Botao(
-                        texto = if (state.carregando) {
-                            "Cadastrando..."
-                        } else {
-                            "Cadastrar Aquário"
+                        texto = when {
+                            state.carregando && emEdicao -> "Atualizando..."
+                            state.carregando -> "Cadastrando..."
+                            emEdicao -> "Atualizar Aquário"
+                            else -> "Cadastrar Aquário"
                         },
                         onClick = {
                             viewModel.gravar()

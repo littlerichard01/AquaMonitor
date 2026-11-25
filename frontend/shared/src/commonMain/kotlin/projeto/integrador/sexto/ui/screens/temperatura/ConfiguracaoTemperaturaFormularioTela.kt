@@ -21,6 +21,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -38,6 +40,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.painterResource
+import projeto.integrador.sexto.generated.resources.Res
+import projeto.integrador.sexto.generated.resources.voltar
 import projeto.integrador.sexto.ui.components.BarraLateral
 import projeto.integrador.sexto.ui.components.Botao
 import projeto.integrador.sexto.ui.components.CampoSelect
@@ -53,6 +58,7 @@ import projeto.integrador.sexto.ui.theme.RosaErro
 @Composable
 fun ConfiguracaoTemperaturaFormularioTela(
     nomeUsuario: String,
+    aoVoltar: () -> Unit,
     aoSair: () -> Unit,
     aoSelecionarEntidade: (String) -> Unit,
     idParaEditar: Long? = null,
@@ -97,24 +103,43 @@ fun ConfiguracaoTemperaturaFormularioTela(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
-                        Text(
-                            text = if (emEdicao) "Editar Limite de Temperatura" else "Novo Limite de Temperatura",
-                            color = Branco,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            IconButton(
+                                onClick = aoVoltar,
+                                modifier = Modifier.align(Alignment.TopStart)
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.voltar),
+                                    contentDescription = "Voltar",
+                                    tint = Ciano
+                                )
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 48.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = if (emEdicao) "Editar Limite de Temperatura" else "Novo Limite de Temperatura",
+                                    color = Branco,
+                                    fontSize = 26.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
 
-                        Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(8.dp))
 
-                        Text(
-                            text = if (emEdicao) {
-                                "Atualize a faixa ideal de temperatura do aquário"
-                            } else {
-                                "Associe um aquário e defina os limites mínimo e máximo de temperatura"
-                            },
-                            color = CinzaTexto,
-                            fontSize = 13.sp
-                        )
+                                Text(
+                                    text = if (emEdicao) {
+                                        "Atualize a faixa ideal de temperatura do aquário"
+                                    } else {
+                                        "Associe um aquário e defina os limites mínimo e máximo de temperatura"
+                                    },
+                                    color = CinzaTexto,
+                                    fontSize = 13.sp
+                                )
+                            }
+                        }
 
                         Spacer(Modifier.height(28.dp))
 

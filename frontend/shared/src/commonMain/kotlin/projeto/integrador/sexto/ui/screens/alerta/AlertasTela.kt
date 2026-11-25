@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import projeto.integrador.sexto.data.dto.AlertaResponseDto
 import projeto.integrador.sexto.ui.components.BarraLateral
 import projeto.integrador.sexto.ui.components.Botao
+import projeto.integrador.sexto.ui.components.CampoSelect
 import projeto.integrador.sexto.ui.components.EntidadeNav
 import projeto.integrador.sexto.ui.screens.home.IcoLapis
 import projeto.integrador.sexto.ui.screens.home.IcoLixeira
@@ -154,6 +155,11 @@ private fun ConteudoAlertas(
                             viewModel::aoMudarBusca,
                             Modifier.weight(1f)
                         )
+                        FiltroStatusAlerta(
+                            filtro = state.filtro,
+                            aoMudarFiltro = viewModel::aoMudarFiltro,
+                            modifier = Modifier.width(150.dp)
+                        )
                         Botao(
                             "Simular Alerta",
                             onClick = aoNovoAlerta,
@@ -166,6 +172,11 @@ private fun ConteudoAlertas(
                             state.busca,
                             viewModel::aoMudarBusca,
                             Modifier.fillMaxWidth()
+                        )
+                        FiltroStatusAlerta(
+                            filtro = state.filtro,
+                            aoMudarFiltro = viewModel::aoMudarFiltro,
+                            modifier = Modifier.fillMaxWidth()
                         )
                         Botao("Simular Alerta", onClick = aoNovoAlerta)
                     }
@@ -195,8 +206,13 @@ private fun ConteudoAlertas(
                 }
 
                 state.listaFiltrada.isEmpty() -> Text(
-                    if (state.busca.isBlank()) "Nenhum alerta cadastrado."
-                    else "Nenhum alerta encontrado para \"${state.busca}\".",
+                    when {
+                        state.busca.isNotBlank() ->
+                            "Nenhum alerta encontrado para \"${state.busca}\"."
+                        state.filtro != FiltroAlerta.TODOS ->
+                            "Nenhum alerta encontrado para o filtro selecionado."
+                        else -> "Nenhum alerta cadastrado."
+                    },
                     color = CinzaTexto,
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(48.dp)
                 )
@@ -238,6 +254,24 @@ private fun ConteudoAlertas(
             }
         )
     }
+}
+
+@Composable
+private fun FiltroStatusAlerta(
+    filtro: FiltroAlerta,
+    aoMudarFiltro: (FiltroAlerta) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    CampoSelect(
+        valor = filtro.rotulo,
+        opcoes = FiltroAlerta.entries.map { it.rotulo },
+        aoSelecionar = { rotulo ->
+            FiltroAlerta.entries.firstOrNull { it.rotulo == rotulo }?.let(aoMudarFiltro)
+        },
+        rotulo = "",
+        placeholder = "Status",
+        modifier = modifier
+    )
 }
 
 @Composable

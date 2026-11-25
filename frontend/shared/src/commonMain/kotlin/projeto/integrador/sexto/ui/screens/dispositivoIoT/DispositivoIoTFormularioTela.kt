@@ -1,5 +1,6 @@
 package projeto.integrador.sexto.ui.screens.dispositivoiot
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -19,13 +20,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -53,7 +52,6 @@ import projeto.integrador.sexto.ui.components.CampoSelect
 import projeto.integrador.sexto.ui.components.BarraLateral
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DispositivoIoTFormularioTela(
     nomeUsuario: String,
@@ -79,27 +77,6 @@ fun DispositivoIoTFormularioTela(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "AquaMonitor",
-                        color = Branco,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = aoVoltar) {
-                        Icon(
-                            painter = painterResource(Res.drawable.voltar),
-                            contentDescription = "Voltar",
-                            tint = Ciano
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = AzulFundo)
-            )
-        },
         containerColor = Color.Transparent
     ) { paddingInterno ->
         BoxWithConstraints(
@@ -125,7 +102,7 @@ fun DispositivoIoTFormularioTela(
                         Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState)
                     ) {
                         ConteudoFormularioDispositivo(
-                            state, viewModel, statusDispositivo, idParaEditar
+                            state, viewModel, statusDispositivo, idParaEditar, aoVoltar
                         )
                     }
                 }
@@ -143,7 +120,7 @@ fun DispositivoIoTFormularioTela(
                         Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState)
                     ) {
                         ConteudoFormularioDispositivo(
-                            state, viewModel, statusDispositivo, idParaEditar
+                            state, viewModel, statusDispositivo, idParaEditar, aoVoltar
                         )
                     }
                 }
@@ -157,7 +134,8 @@ private fun ConteudoFormularioDispositivo(
     state: DispositivoIoTFormularioViewModel.UiState,
     viewModel: DispositivoIoTFormularioViewModel,
     statusDispositivo: List<String>,
-    idParaEditar: Long?
+    idParaEditar: Long?,
+    aoVoltar: () -> Unit
 ) {
     val opcoesAquario = state.aquarios.map { "${it.nome} (#${it.id})" }
     val aquarioSelecionado = state.aquarioId?.let { id ->
@@ -174,18 +152,37 @@ private fun ConteudoFormularioDispositivo(
             modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = if (idParaEditar == null) "Cadastrar Dispositivo IoT" else "Editar Dispositivo IoT",
-                color = Branco,
-                fontSize = 26.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "Configure o dispositivo e associe-o a um aquário",
-                color = CinzaTexto,
-                fontSize = 13.sp
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                IconButton(
+                    onClick = aoVoltar,
+                    modifier = Modifier.align(Alignment.TopStart)
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.voltar),
+                        contentDescription = "Voltar",
+                        tint = Ciano
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = if (idParaEditar == null) "Cadastrar Dispositivo IoT" else "Editar Dispositivo IoT",
+                        color = Branco,
+                        fontSize = 26.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "Configure o dispositivo e associe-o a um aquário",
+                        color = CinzaTexto,
+                        fontSize = 13.sp
+                    )
+                }
+            }
             Spacer(Modifier.height(28.dp))
 
             Card(
@@ -270,11 +267,16 @@ private fun ConteudoFormularioDispositivo(
                         onClick = viewModel::gravar,
                         habilitado = !state.carregando
                     )
-                    Botao(
-                        texto = "Limpar Campos",
+                    TextButton(
                         onClick = viewModel::limparCampos,
-                        habilitado = !state.carregando
-                    )
+                        enabled = !state.carregando,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(
+                            text = "Limpar campos",
+                            color = CinzaTexto
+                        )
+                    }
                     if (state.carregando) {
                         CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.CenterHorizontally),

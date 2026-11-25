@@ -400,6 +400,7 @@ private fun CardVenda(
                 color = Branco,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
+                minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -422,15 +423,17 @@ private fun CardVenda(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            venda.observacoes?.takeIf { it.isNotBlank() }?.let {
-                Text(
-                    text = "Observações: $it",
-                    color = CinzaTexto,
-                    fontSize = 12.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Text(
+                text = venda.observacoes
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { "Observações: $it" }
+                    .orEmpty(),
+                color = CinzaTexto,
+                fontSize = 12.sp,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
 
             Spacer(Modifier.height(4.dp))
             HorizontalDivider(color = Color.White.copy(alpha = 0.08f), thickness = 1.dp)

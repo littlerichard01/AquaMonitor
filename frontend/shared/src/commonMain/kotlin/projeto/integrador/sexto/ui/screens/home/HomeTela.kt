@@ -1181,45 +1181,53 @@ private fun CardUltimosAlertas(
         Spacer(Modifier.height(15.dp))
 
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .drawBehind {
-                    val posicaoX = 11.5.dp.toPx()
-                    drawLine(
-                        color = Color(0xFF47709C),
-                        start = Offset(posicaoX, 12.dp.toPx()),
-                        end = Offset(posicaoX, size.height - 12.dp.toPx()),
-                        strokeWidth = 1.dp.toPx()
-                    )
-                },
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(27.dp)
         ) {
-            state.alertas.forEach { alerta ->
-                ItemAlerta(alerta = alerta)
+            state.alertas.forEachIndexed { index, alerta ->
+                ItemAlerta(
+                    alerta = alerta,
+                    mostrarLinha = index < state.alertas.lastIndex
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ItemAlerta(alerta: AlertaDashboard) {
+private fun ItemAlerta(
+    alerta: AlertaDashboard,
+    mostrarLinha: Boolean
+) {
     val eAlerta = alerta.tipo == TipoAlertaDashboard.ALERTA
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                if (mostrarLinha) {
+                    val posicaoX = 11.5.dp.toPx()
+                    drawLine(
+                        color = Color(0xFF47709C),
+                        start = Offset(posicaoX, 11.5.dp.toPx()),
+                        end = Offset(posicaoX, size.height + 27.dp.toPx()),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+            },
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
             modifier = Modifier
                 .size(23.dp)
                 .clip(CircleShape)
-                .background(if (eAlerta) RosaErro.copy(alpha = 0.18f) else Ciano.copy(alpha = 0.18f)),
+                .background(RosaErro.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = if (eAlerta) IcoAlertaCirculo else IcoAlimentacao,
                 contentDescription = null,
-                tint = if (eAlerta) RosaErro else Ciano,
+                tint = RosaErro,
                 modifier = Modifier.size(13.dp)
             )
         }
@@ -1227,7 +1235,7 @@ private fun ItemAlerta(alerta: AlertaDashboard) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = alerta.titulo,
-                color = if (eAlerta) RosaErro else Branco,
+                color = RosaErro,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )

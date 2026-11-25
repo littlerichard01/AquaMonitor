@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -33,6 +34,7 @@ import projeto.integrador.sexto.ui.components.Botao
 import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.theme.AzulFundo
 import projeto.integrador.sexto.ui.theme.Ciano
+import projeto.integrador.sexto.ui.theme.CinzaTexto
 import projeto.integrador.sexto.ui.theme.RosaErro
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,11 +146,16 @@ fun LojaFormularioTela(
                 habilitado = !state.carregando
             )
 
-            Botao(
-                texto = "Limpar Campos",
+            TextButton(
                 onClick = { viewModel.limparCampos() },
-                habilitado = !state.carregando
-            )
+                enabled = !state.carregando,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(
+                    text = "Limpar campos",
+                    color = CinzaTexto
+                )
+            }
 
             if (state.carregando) {
                 Spacer(Modifier.height(8.dp))

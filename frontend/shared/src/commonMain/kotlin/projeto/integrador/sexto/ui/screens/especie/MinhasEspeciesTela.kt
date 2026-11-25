@@ -494,16 +494,16 @@ private fun CardEspecie(
                 overflow = TextOverflow.Ellipsis
             )
 
-            especie.descricao?.takeIf { it.isNotBlank() }?.let { desc ->
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = desc,
-                    color = CinzaTexto.copy(alpha = 0.9f),
-                    fontSize = 12.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                text = especie.descricao?.takeIf { it.isNotBlank() }.orEmpty(),
+                color = CinzaTexto.copy(alpha = 0.9f),
+                fontSize = 12.sp,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
 
             Spacer(Modifier.height(16.dp))
 

@@ -8,5 +8,8 @@ sealed interface AquarioRotas : RotaApp {
     object formulario : AquarioRotas
 
     @Serializable
+    data class edicao(val id: Long) : AquarioRotas
+
+    @Serializable
     object meusAquarios : AquarioRotas
 }
