@@ -61,6 +61,7 @@ object EntidadeNav {
     const val AQUARIOS = "Aquarios"
     const val CONFIGURACOES_USUARIO = "Configuracoes do Usuario"
     const val MONITORAMENTO = "Leituras de Temperatura"
+    const val ALERTAS = "Alertas"
 }
 
 @Composable
@@ -117,6 +118,12 @@ fun BarraLateral(
                 texto = "Monitoramento",
                 ativo = itemAtivo == EntidadeNav.MONITORAMENTO
             ) { aoSelecionarEntidade(EntidadeNav.MONITORAMENTO) }
+
+            ItemNav(
+                icone = IcoMonitor,
+                texto = "Dispositivos IoT",
+                ativo = itemAtivo == "Dispositivos IoT"
+            ) { aoSelecionarEntidade("Dispositivos IoT") }
 
             ItemNav(
                 icone = IcoSino,

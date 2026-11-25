@@ -8,18 +8,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import projeto.integrador.sexto.data.dto.AquarioResponseDto
 import projeto.integrador.sexto.data.dto.DispositivoIoTRequestDto
 import projeto.integrador.sexto.data.dto.DispositivoIoTResponseDto
 import projeto.integrador.sexto.data.remote.ResultadoApi
+import projeto.integrador.sexto.data.repository.AquarioRepositorioRemoto
 import projeto.integrador.sexto.data.repository.DispositivoIoTRepositorioRemoto
 import projeto.integrador.sexto.di.ProvedorDependencias
 
 class DispositivoIoTFormularioViewModel(
-    private val repositorio: DispositivoIoTRepositorioRemoto = ProvedorDependencias.dispositivoIoTRepositorio
+    private val repositorio: DispositivoIoTRepositorioRemoto = ProvedorDependencias.dispositivoIoTRepositorio,
+    private val aquarioRepositorio: AquarioRepositorioRemoto = ProvedorDependencias.aquarioRepositorio
 ) {
 
     data class UiState(
         val lista: List<DispositivoIoTResponseDto> = emptyList(),
+        val aquarios: List<AquarioResponseDto> = emptyList(),
+        val busca: String = "",
         val idEmEdicao: Long? = null,
         val nome: String = "",
         val identificacao: String = "",
@@ -31,14 +36,31 @@ class DispositivoIoTFormularioViewModel(
         val erroIdentificacao: String? = null,
         val erroMqttTopic: String? = null,
         val erroStatus: String? = null,
+        val erroAquario: String? = null,
         val erroGeral: String? = null,
         val mensagemSucesso: String? = null
-    )
+    ) {
+        val listaFiltrada: List<DispositivoIoTResponseDto>
+            get() = if (busca.isBlank()) lista else {
+                val termo = busca.trim()
+                lista.filter { dispositivo ->
+                    dispositivo.nome.contains(termo, ignoreCase = true) ||
+                            dispositivo.identificacao.contains(termo, ignoreCase = true) ||
+                            dispositivo.mqttTopic.contains(termo, ignoreCase = true) ||
+                            dispositivo.status.contains(termo, ignoreCase = true) ||
+                            dispositivo.aquario?.nome?.contains(termo, ignoreCase = true) == true
+                }
+            }
+    }
 
     var uiState by mutableStateOf(UiState())
         private set
 
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
+    fun aoMudarBusca(valor: String) {
+        uiState = uiState.copy(busca = valor)
+    }
 
     fun aoMudarNome(valor: String) {
         uiState = uiState.copy(nome = valor, erroNome = null, erroGeral = null, mensagemSucesso = null)
@@ -56,6 +78,15 @@ class DispositivoIoTFormularioViewModel(
         uiState = uiState.copy(status = valor, erroStatus = null, erroGeral = null, mensagemSucesso = null)
     }
 
+    fun aoMudarAquario(id: Long?) {
+        uiState = uiState.copy(
+            aquarioId = id,
+            erroAquario = null,
+            erroGeral = null,
+            mensagemSucesso = null
+        )
+    }
+
     fun limparCampos() {
         uiState = uiState.copy(
             idEmEdicao = null,
@@ -68,8 +99,51 @@ class DispositivoIoTFormularioViewModel(
             erroIdentificacao = null,
             erroMqttTopic = null,
             erroStatus = null,
+            erroAquario = null,
             erroGeral = null,
             mensagemSucesso = null
+        )
+    }
+
+    fun inicializar(idParaEditar: Long? = null) {
+        if (uiState.carregando) return
+
+        scope.launch {
+            uiState = uiState.copy(carregando = true, erroGeral = null)
+            var erroInicializacao: String? = null
+
+            when (val resultado = aquarioRepositorio.listar()) {
+                is ResultadoApi.Sucesso -> uiState = uiState.copy(aquarios = resultado.dados)
+                is ResultadoApi.Falha -> erroInicializacao = resultado.mensagem
+            }
+
+            if (idParaEditar != null) {
+                when (val resultado = repositorio.buscarPorId(idParaEditar)) {
+                    is ResultadoApi.Sucesso -> preencherEdicao(resultado.dados)
+                    is ResultadoApi.Falha -> erroInicializacao = resultado.mensagem
+                }
+            }
+
+            uiState = uiState.copy(
+                carregando = false,
+                erroGeral = erroInicializacao
+            )
+        }
+    }
+
+    private fun preencherEdicao(item: DispositivoIoTResponseDto) {
+        uiState = uiState.copy(
+            idEmEdicao = item.id,
+            nome = item.nome,
+            identificacao = item.identificacao,
+            mqttTopic = item.mqttTopic,
+            status = item.status,
+            aquarioId = item.aquario?.id,
+            erroNome = null,
+            erroIdentificacao = null,
+            erroMqttTopic = null,
+            erroStatus = null,
+            erroAquario = null
         )
     }
 
@@ -109,6 +183,7 @@ class DispositivoIoTFormularioViewModel(
             erroIdentificacao = null,
             erroMqttTopic = null,
             erroStatus = null,
+            erroAquario = null,
             erroGeral = null,
             mensagemSucesso = null
         )
@@ -156,11 +231,16 @@ class DispositivoIoTFormularioViewModel(
             erros["mqttTopic"] = "Informe o tópico MQTT do dispositivo."
         }
 
+        if (uiState.aquarioId == null) {
+            erros["aquario"] = "Selecione o aquário associado ao dispositivo."
+        }
+
         if (erros.isNotEmpty()) {
             uiState = uiState.copy(
                 erroNome = erros["nome"],
                 erroIdentificacao = erros["identificacao"],
-                erroMqttTopic = erros["mqttTopic"]
+                erroMqttTopic = erros["mqttTopic"],
+                erroAquario = erros["aquario"]
             )
             return
         }
@@ -169,7 +249,8 @@ class DispositivoIoTFormularioViewModel(
             uiState = uiState.copy(
                 carregando = true,
                 erroGeral = null,
-                mensagemSucesso = null
+                mensagemSucesso = null,
+                erroAquario = null
             )
 
             val request = DispositivoIoTRequestDto(

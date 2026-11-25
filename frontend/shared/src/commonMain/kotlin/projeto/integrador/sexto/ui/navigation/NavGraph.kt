@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import projeto.integrador.sexto.di.ProvedorDependencias
 import projeto.integrador.sexto.ui.screens.alerta.AlertaFormularioTela
+import projeto.integrador.sexto.ui.screens.alerta.AlertasTela
 import projeto.integrador.sexto.ui.screens.aquario.AquarioFormularioTela
 import projeto.integrador.sexto.ui.screens.aquario.MeusAquariosTela
 import projeto.integrador.sexto.ui.screens.cadastro.CadastroTela
@@ -14,6 +15,7 @@ import projeto.integrador.sexto.ui.screens.comprador.CompradorFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaFormularioTela
 import projeto.integrador.sexto.ui.screens.configuracaotemperatura.ConfiguracaoTemperaturaListagemTela
 import projeto.integrador.sexto.ui.screens.dispositivoiot.DispositivoIoTFormularioTela
+import projeto.integrador.sexto.ui.screens.dispositivoiot.DispositivosIoTTela
 import projeto.integrador.sexto.ui.screens.especie.EspecieFormularioTela
 import projeto.integrador.sexto.ui.screens.especie.MinhasEspeciesTela
 import projeto.integrador.sexto.ui.screens.especime.EspecimeFormularioTela
@@ -63,9 +65,9 @@ class AppNavController {
             "Programacoes de Alimentacao" -> navegarPara(ProgramacaoAlimentacaoRotas.formulario)
             "Vendas" -> navegarPara(VendaRotas.formulario)
             "Especies" -> navegarPara(EspecieRotas.minhasEspecies)
-            "Dispositivos IoT" -> navegarPara(DispositivoIoTRotas.formulario)
+            "Dispositivos IoT" -> navegarPara(DispositivoIoTRotas.listagem)
             "Especimes" -> navegarPara(EspecimeRotas.listagem)
-            "Alertas" -> navegarPara(AlertaRotas.formulario)
+            "Alertas" -> navegarPara(AlertaRotas.listagem)
         }
     }
 }
@@ -326,15 +328,105 @@ fun AppNavHost(navController: AppNavController) {
                 )
             }
 
+            entry<DispositivoIoTRotas.listagem> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                DispositivosIoTTela(
+                    nomeUsuario = nomeUsuario,
+                    aoNovoDispositivo = { navController.navegarPara(DispositivoIoTRotas.formulario) },
+                    aoEditarDispositivo = { id ->
+                        navController.navegarPara(DispositivoIoTRotas.edicao(id))
+                    },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    }
+                )
+            }
+
             entry<DispositivoIoTRotas.formulario> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 DispositivoIoTFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoVoltar = { navController.voltar() },
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<DispositivoIoTRotas.edicao> { rota ->
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                DispositivoIoTFormularioTela(
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoVoltar = { navController.voltar() },
+                    idParaEditar = rota.id,
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<AlertaRotas.listagem> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                AlertasTela(
+                    nomeUsuario = nomeUsuario,
+                    aoNovoAlerta = { navController.navegarPara(AlertaRotas.formulario) },
+                    aoEditarAlerta = { id ->
+                        navController.navegarPara(AlertaRotas.edicao(id))
+                    },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    }
                 )
             }
 
             entry<AlertaRotas.formulario> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
                 AlertaFormularioTela(
-                    aoVoltar = { navController.voltar() }
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoVoltar = { navController.voltar() },
+                    aoConcluir = { navController.voltar() }
+                )
+            }
+
+            entry<AlertaRotas.edicao> { rota ->
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                AlertaFormularioTela(
+                    nomeUsuario = nomeUsuario,
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    },
+                    aoVoltar = { navController.voltar() },
+                    idParaEditar = rota.id,
+                    aoConcluir = { navController.voltar() }
                 )
             }
         }
