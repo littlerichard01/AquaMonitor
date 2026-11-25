@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +44,9 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.painterResource
 import projeto.integrador.sexto.generated.resources.Res
 import projeto.integrador.sexto.generated.resources.voltar
+import projeto.integrador.sexto.ui.components.BarraLateral
 import projeto.integrador.sexto.ui.components.Botao
+import projeto.integrador.sexto.ui.components.CampoSelect
 import projeto.integrador.sexto.ui.components.CampoTexto
 import projeto.integrador.sexto.ui.theme.AzulEscuro
 import projeto.integrador.sexto.ui.theme.AzulFundo
@@ -54,7 +58,10 @@ import projeto.integrador.sexto.ui.theme.RosaErro
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VendaFormularioTela(
-    aoVoltar: () -> Unit
+    nomeUsuario: String,
+    aoVoltar: () -> Unit,
+    aoSair: () -> Unit,
+    aoSelecionarEntidade: (String) -> Unit
 ) {
     val viewModel = remember { VendaFormularioViewModel() }
     DisposableEffect(Unit) {
@@ -89,7 +96,7 @@ fun VendaFormularioTela(
             )
         }
     ) { paddingInterno ->
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
@@ -102,16 +109,20 @@ fun VendaFormularioTela(
                     )
                 )
                 .padding(paddingInterno)
-                .verticalScroll(scrollState)
-                .padding(horizontal = 20.dp, vertical = 28.dp),
-            contentAlignment = Alignment.TopCenter
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 760.dp)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+            val conteudoFormulario: @Composable () -> Unit = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 28.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .widthIn(max = 760.dp)
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                 Text(
                     text = "Nova Venda",
                     color = Branco,
@@ -162,16 +173,17 @@ fun VendaFormularioTela(
                                         modifier = Modifier.weight(1f)
                                     )
 
-                                    CampoTexto(
-                                        valor = state.compradorId,
-                                        aoMudarValor = viewModel::aoMudarCompradorId,
-                                        rotulo = "ID DO COMPRADOR",
-                                        placeholder = "Ex.: 1",
+                                    CampoSelect(
+                                        valor = state.compradorSelecionado,
+                                        opcoes = state.opcoesCompradores,
+                                        aoSelecionar = viewModel::aoSelecionarComprador,
+                                        rotulo = "COMPRADOR",
+                                        placeholder = if (state.carregandoOpcoes) {
+                                            "Carregando compradores..."
+                                        } else {
+                                            "Selecione um comprador"
+                                        },
                                         mensagemErro = state.erroCompradorId,
-                                        tecladoOpcoes = KeyboardOptions(
-                                            keyboardType = KeyboardType.Number,
-                                            imeAction = ImeAction.Next
-                                        ),
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -189,16 +201,17 @@ fun VendaFormularioTela(
                                         )
                                     )
 
-                                    CampoTexto(
-                                        valor = state.compradorId,
-                                        aoMudarValor = viewModel::aoMudarCompradorId,
-                                        rotulo = "ID DO COMPRADOR",
-                                        placeholder = "Ex.: 1",
+                                    CampoSelect(
+                                        valor = state.compradorSelecionado,
+                                        opcoes = state.opcoesCompradores,
+                                        aoSelecionar = viewModel::aoSelecionarComprador,
+                                        rotulo = "COMPRADOR",
+                                        placeholder = if (state.carregandoOpcoes) {
+                                            "Carregando compradores..."
+                                        } else {
+                                            "Selecione um comprador"
+                                        },
                                         mensagemErro = state.erroCompradorId,
-                                        tecladoOpcoes = KeyboardOptions(
-                                            keyboardType = KeyboardType.Number,
-                                            imeAction = ImeAction.Next
-                                        )
                                     )
                                 }
                             }
@@ -210,58 +223,99 @@ fun VendaFormularioTela(
                             fontSize = 12.sp
                         )
 
+                        if (state.carregandoOpcoes) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                CircularProgressIndicator(
+                                    color = Ciano,
+                                    modifier = Modifier.height(18.dp)
+                                )
+                                Text(
+                                    text = "Carregando compradores e itens...",
+                                    color = CinzaTexto,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+
+                        state.erroOpcoes?.let { mensagem ->
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = mensagem,
+                                    color = RosaErro,
+                                    fontSize = 13.sp
+                                )
+                                TextButton(
+                                    onClick = viewModel::carregarOpcoes,
+                                    enabled = !state.carregandoOpcoes
+                                ) {
+                                    Text("Tentar carregar novamente", color = Ciano)
+                                }
+                            }
+                        }
+
                         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                             if (maxWidth >= 500.dp) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    CampoTexto(
-                                        valor = state.especimeId,
-                                        aoMudarValor = viewModel::aoMudarEspecimeId,
-                                        rotulo = "ID DO ESPÉCIME",
-                                        placeholder = "Ex.: 12",
-                                        tecladoOpcoes = KeyboardOptions(
-                                            keyboardType = KeyboardType.Number,
-                                            imeAction = ImeAction.Next
-                                        ),
+                                    CampoSelect(
+                                        valor = state.especimeSelecionado,
+                                        opcoes = state.opcoesEspecimes,
+                                        aoSelecionar = viewModel::aoSelecionarEspecime,
+                                        rotulo = "ESPÉCIME",
+                                        placeholder = if (state.carregandoOpcoes) {
+                                            "Carregando espécimes..."
+                                        } else {
+                                            "Selecione um espécime"
+                                        },
                                         modifier = Modifier.weight(1f)
                                     )
 
-                                    CampoTexto(
-                                        valor = state.aquarioId,
-                                        aoMudarValor = viewModel::aoMudarAquarioId,
-                                        rotulo = "ID DO AQUÁRIO",
-                                        placeholder = "Ex.: 3",
-                                        tecladoOpcoes = KeyboardOptions(
-                                            keyboardType = KeyboardType.Number,
-                                            imeAction = ImeAction.Next
-                                        ),
+                                    CampoSelect(
+                                        valor = state.aquarioSelecionado,
+                                        opcoes = state.opcoesAquarios,
+                                        aoSelecionar = viewModel::aoSelecionarAquario,
+                                        rotulo = "AQUÁRIO",
+                                        placeholder = if (state.carregandoOpcoes) {
+                                            "Carregando aquários..."
+                                        } else {
+                                            "Selecione um aquário"
+                                        },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    CampoTexto(
-                                        valor = state.especimeId,
-                                        aoMudarValor = viewModel::aoMudarEspecimeId,
-                                        rotulo = "ID DO ESPÉCIME",
-                                        placeholder = "Ex.: 12",
-                                        tecladoOpcoes = KeyboardOptions(
-                                            keyboardType = KeyboardType.Number,
-                                            imeAction = ImeAction.Next
-                                        )
+                                    CampoSelect(
+                                        valor = state.especimeSelecionado,
+                                        opcoes = state.opcoesEspecimes,
+                                        aoSelecionar = viewModel::aoSelecionarEspecime,
+                                        rotulo = "ESPÉCIME",
+                                        placeholder = if (state.carregandoOpcoes) {
+                                            "Carregando espécimes..."
+                                        } else {
+                                            "Selecione um espécime"
+                                        }
                                     )
 
-                                    CampoTexto(
-                                        valor = state.aquarioId,
-                                        aoMudarValor = viewModel::aoMudarAquarioId,
-                                        rotulo = "ID DO AQUÁRIO",
-                                        placeholder = "Ex.: 3",
-                                        tecladoOpcoes = KeyboardOptions(
-                                            keyboardType = KeyboardType.Number,
-                                            imeAction = ImeAction.Next
-                                        )
+                                    CampoSelect(
+                                        valor = state.aquarioSelecionado,
+                                        opcoes = state.opcoesAquarios,
+                                        aoSelecionar = viewModel::aoSelecionarAquario,
+                                        rotulo = "AQUÁRIO",
+                                        placeholder = if (state.carregandoOpcoes) {
+                                            "Carregando aquários..."
+                                        } else {
+                                            "Selecione um aquário"
+                                        }
                                     )
                                 }
                             }
@@ -335,6 +389,46 @@ fun VendaFormularioTela(
                 }
 
                 Spacer(Modifier.height(24.dp))
+                    }
+                }
+            }
+
+            if (maxWidth >= 1000.dp) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    BarraLateral(
+                        nomeUsuario = nomeUsuario,
+                        aoSair = aoSair,
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        itemAtivo = "Vendas",
+                        modifier = Modifier
+                            .width(263.dp)
+                            .fillMaxHeight()
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(scrollState)
+                    ) {
+                        conteudoFormulario()
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                ) {
+                    BarraLateral(
+                        nomeUsuario = nomeUsuario,
+                        aoSair = aoSair,
+                        aoSelecionarEntidade = aoSelecionarEntidade,
+                        itemAtivo = "Vendas",
+                        modifier = Modifier.fillMaxWidth(),
+                        compacta = true
+                    )
+                    conteudoFormulario()
+                }
             }
         }
     }
