@@ -25,6 +25,7 @@ import projeto.integrador.sexto.ui.screens.monitoramento.MonitoramentoTela
 import projeto.integrador.sexto.ui.screens.programacaoAlimentacao.ProgramacaoAlimentacaoFormularioTela
 import projeto.integrador.sexto.ui.screens.recuperacaoSenha.RecuperacaoSenhaTela
 import projeto.integrador.sexto.ui.screens.venda.VendaFormularioTela
+import projeto.integrador.sexto.ui.screens.venda.MinhasVendasTela
 
 class AppNavController {
 
@@ -59,7 +60,7 @@ class AppNavController {
             "Aquarios" -> navegarPara(AquarioRotas.meusAquarios)
             "Compradores" -> navegarPara(CompradorRotas.formulario)
             "Programacoes de Alimentacao" -> navegarPara(ProgramacaoAlimentacaoRotas.formulario)
-            "Vendas" -> navegarPara(VendaRotas.formulario)
+            "Vendas" -> navegarPara(VendaRotas.listagem)
             "Especies" -> navegarPara(EspecieRotas.formulario)
             "Dispositivos IoT" -> navegarPara(DispositivoIoTRotas.formulario)
             "Especimes" -> navegarPara(EspecimeRotas.listagem)
@@ -270,6 +271,21 @@ fun AppNavHost(navController: AppNavController) {
             entry<ProgramacaoAlimentacaoRotas.formulario> {
                 ProgramacaoAlimentacaoFormularioTela(
                     aoVoltar = { navController.voltar() }
+                )
+            }
+
+            entry<VendaRotas.listagem> {
+                val nomeUsuario = ProvedorDependencias.authStore.obterNomeLoja() ?: "Usuário"
+                MinhasVendasTela(
+                    nomeUsuario = nomeUsuario,
+                    aoNovaVenda = { navController.navegarPara(VendaRotas.formulario) },
+                    aoSair = {
+                        ProvedorDependencias.authStore.limparSessao()
+                        navController.navegarELimpar(RotaApp.Login())
+                    },
+                    aoSelecionarEntidade = { entidade ->
+                        navController.abrirEntidade(entidade, nomeUsuario)
+                    }
                 )
             }
 
