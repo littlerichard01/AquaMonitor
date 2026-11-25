@@ -107,6 +107,7 @@ fun CadastroTela(
                 placeholder = "Nemo Peixoto",
                 iconeEsquerda = Res.drawable.usuario,
                 mensagemErro = state.erroNome,
+                modifier = Modifier.widthIn(max = 380.dp),
                 tecladoOpcoes = KeyboardOptions(
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Next
@@ -122,6 +123,7 @@ fun CadastroTela(
                 placeholder = "peixoto@gmail.com",
                 iconeEsquerda = Res.drawable.email,
                 mensagemErro = state.erroEmail,
+                modifier = Modifier.widthIn(max = 380.dp),
                 tecladoOpcoes = KeyboardOptions(
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next
@@ -138,6 +140,7 @@ fun CadastroTela(
                 iconeEsquerda = Res.drawable.lock,
                 eSenha = true,
                 mensagemErro = state.erroSenha,
+                modifier = Modifier.widthIn(max = 380.dp),
                 tecladoOpcoes = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Next
@@ -154,6 +157,7 @@ fun CadastroTela(
                 iconeEsquerda = Res.drawable.lock,
                 eSenha = true,
                 mensagemErro = state.erroConfirmarSenha,
+                modifier = Modifier.widthIn(max = 380.dp),
                 tecladoOpcoes = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done
@@ -178,6 +182,7 @@ fun CadastroTela(
                     "Criar Conta"
                 },
                 onClick = { viewModel.tentarCadastrar() },
+                modifier = Modifier.widthIn(max = 340.dp),
                 habilitado = !state.carregando
             )
 
