@@ -1,8 +1,12 @@
 # AquaMonitor
 
-ERP para lojas de aquarismo com monitoramento de temperatura via IoT (ESP32 + MQTT).
-
 Repositório: https://github.com/littlerichard01/AquaMonitor
+
+***
+
+## Tema escolhido
+
+ERP (sistema de gestão) para lojas de aquarismo, com monitoramento da temperatura da água via IoT (ESP32 + MQTT).
 
 ***
 
@@ -16,7 +20,11 @@ Repositório: https://github.com/littlerichard01/AquaMonitor
 
 ***
 
-## Entidades por responsável
+## Entidades implementadas e divisão de responsabilidades
+
+Entidades implementadas (11): `Loja`, `Aquario`, `Especie`, `Especime`, `Comprador`, `Venda`, `Alerta`, `DispositivoIoT`, `ConfiguracaoTemperatura`, `ProgramacaoAlimentacao` e `LeituraTemperatura`.
+
+A divisão de responsabilidades por integrante é:
 
 | Entidade                                    | Responsável                    |
 | ------------------------------------------- | ------------------------------ |
@@ -57,6 +65,10 @@ Melhorias trazidas:
 | Persistência                     | Spring Data JPA + Hibernate                              |
 | Banco de dados                   | PostgreSQL serverless (Neon.tech)                        |
 | API                              | REST com autenticação JWT                                |
+| IoT (firmware)                   | ESP32 com ESP-IDF, em linguagem C                        |
+| IoT (sensor)                     | Sensor de temperatura DS18B20 à prova d'água (protocolo 1-Wire) |
+| IoT (comunicação)                | MQTT (broker Mosquitto) — ESP32 publica usando o cliente MQTT do ESP-IDF e o backend assina usando Eclipse Paho |
+| IoT (simulação)                  | Wokwi (simulador de ESP32)                               |
 | Build                            | Gradle (Kotlin DSL)                                      |
 
 ***
@@ -92,7 +104,18 @@ Melhorias trazidas:
 
 Requisitos: JDK 21. O banco fica na nuvem (Neon), então não é preciso instalar PostgreSQL ou qualquer outro banco de dados localmente.
 
-O arquivo `backend/.env` guarda as credenciais do banco e não vai para o repositório. Conforme a entrega do projeto em pastas compactadas, você já deve possuir o .env normalmente, mas caso não tenha: copie o `backend/.env.example` para `backend/.env` e solicite os valores ao grupo.&#x20;
+### Variáveis de ambiente necessárias
+
+O backend lê as credenciais do arquivo `backend/.env`, que não vai para o repositório. Copie o `backend/.env.example` para `backend/.env` e preencha:
+
+| Variável       | Descrição                                                        |
+| -------------- | ---------------------------------------------------------------- |
+| `DB_URL`       | String JDBC do PostgreSQL na nuvem (Neon.tech), com `sslmode=require` |
+| `DB_USER`      | Usuário do banco de dados                                        |
+| `DB_PASSWORD`  | Senha do banco de dados                                          |
+| `JWT_SECRET`   | Segredo usado para gerar e validar os tokens JWT                 |
+
+As configurações de MQTT e de monitoramento já têm valores padrão em `application.properties` e não exigem variáveis de ambiente. Os valores reais das credenciais devem ser solicitados ao nosso grupo.
 
 Backend (API REST na porta 8081):
 
@@ -129,13 +152,12 @@ cd frontend
 # O aplicativo deve ser instalado normalmente
 ```
 
-***
+### Exemplos de usuários/senhas para teste
 
-## Instruções para testes das telas
+Para testar a aplicação sem precisar criar uma conta, use a loja de exemplo:
 
-Para efetivamente testar a tela é necessário o cadastro de uma loja. Ao iniciar a aplicação, faça seu cadastro e então seu login. A partir do login, você verá a tela de Dashboard com botões para todas entidades. 
-
-OBSERVAÇÃO: Algumas entidades, por regra de negócio e lógica de banco de dados, exigem IDs de outras entidades afiliadas à sua loja. Para estas entidades, recomendamos que você use o Swagger (http://localhost:8081/swagger) do projeto para capturar IDs de entidades da sua loja. Desta maneira você consegue inserir os IDs corretos que são pedidos em algumas entidades.
+- **E-mail:** `imperiofish.oficial@gmail.com`
+- **Senha:** `ImperadorFish`
 
 ***
 
