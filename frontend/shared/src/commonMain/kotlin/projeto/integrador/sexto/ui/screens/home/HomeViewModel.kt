@@ -24,7 +24,7 @@ import kotlin.math.round
 import kotlin.math.roundToInt
 
 /** Intervalo entre as atualizacoes automaticas do dashboard. */
-private const val INTERVALO_ATUALIZACAO_MS = 5 * 60 * 1000L
+private const val INTERVALO_ATUALIZACAO_MS = 15 * 1000L
 
 /** Faixa usada quando o aquario nao tem configuracao de temperatura. */
 private const val TEMPERATURA_PADRAO_MINIMA = 25.0
