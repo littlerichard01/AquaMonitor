@@ -2,6 +2,8 @@
 
 Repositório: https://github.com/littlerichard01/AquaMonitor
 
+Vídeo: https://drive.google.com/file/d/1IcXWtj6ZMco2BYvRRJtbQNyp_rWBm0Fk/view?usp=sharing
+
 ***
 
 ## Tema escolhido
